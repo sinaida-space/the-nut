@@ -90,8 +90,6 @@ export async function atlas({ $, $$, make, globe, canvas, surface, paint, chosen
   });
   where.addEventListener('click', () => dive('d-lands'));
   for (const b of $$('[data-land]')) b.addEventListener('click', () => { const d = b.closest('dialog'); d.addEventListener('close', () => country(b.dataset.land), { once: true }); d.close(); });
-  const members = list.filter((c) => !c.status);
-  for (const el of $$('[data-n]')) el.textContent = members.filter((c) => c.level === el.dataset.n).length;
   wrap();
   return wrap;
 }

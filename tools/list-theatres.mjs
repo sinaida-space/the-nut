@@ -26,12 +26,10 @@ map = map.replace(/<details><summary>(.*?)<\/summary>/g, (all, name) => {
   return `<details><summary>${name}<span class="many">${own.length}</span></summary><p class="stages">Who dances it</p><ul class="stages">${own.map(row).join('')}</ul><p class="stages">Sources</p>`;
 });
 if (placed !== houses.length) throw new Error(`${houses.length - placed} theatres have no country on the page`);
-const many = new Set(houses.map((h) => h.country)).size, far = read('far');
+const far = read('far');
 const link = ({ country, name }) => { const h = houses.find((x) => x.country === country && x.name.startsWith(name)); if (!h) throw new Error(`no such theatre: ${name}`); return safe(h.proof ?? h.url); };
-map = map.replace('</h2>\n', `</h2>\n<p id="scale">Here are ${houses.length} theatres, companies, schools and amateur groups in ${many} countries and territories. Each has a link, a word on what kind of company it is and, where it is known, the name of the choreographer. The list is far from&nbsp;complete.</p>
+map = map.replace('</h2>\n', `</h2>\n<p id="scale">Here are theatres, companies, schools and amateur groups, country by&nbsp;country. Each has a link, a word on what kind of company it is and, where it is known, the name of the choreographer. The list is far from&nbsp;complete.</p>
 <section id="far"><h3>Where you might not expect&nbsp;it</h3><ul>${far.map((f) => `<li><b>${f.place}.</b> ${f.text} <a href="${link(f)}">Source</a></li>`).join('')}</ul></section>\n`);
 map = map.trimEnd() + `\n<p id="more"><b>Do you know another Nutcracker?</b> A school show in a small town counts too, and so does a photograph of an old playbill. Write through <a href="https://sinaida.eu">sinaida.eu</a> or leave a note on&nbsp;<a href="https://github.com/sinaida-space/the-nut/issues">GitHub</a>.</p>\n`;
 page = page.slice(0, from) + map + page.slice(to);
-const cited = lands.reduce((n, c) => n + (c.sources?.length ?? 0), 0);
-page = page.replace(/\d+(?:\s|&nbsp;)+for(?:\s|&nbsp;)+the(?:\s|&nbsp;)+map,\s+and(?:\s|&nbsp;)+\d+(?:\s|&nbsp;)+theatres\s+and(?:\s|&nbsp;)+companies/, `${cited} for the map, and ${houses.length} theatres and&nbsp;companies`);
-writeFileSync('sources.html', page); console.log(placed, 'theatres,', many, 'countries,', cited, 'map sources');
+writeFileSync('sources.html', page); console.log(placed, 'theatres');
