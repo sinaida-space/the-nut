@@ -24,17 +24,17 @@ export function gate(door) {
     glow += ((mood === 'silence' ? 0.55 : mood === 'sound' ? 1.18 : 1) - glow) * (calm ? 1 : 0.02);
     ember.style.transform = `translate(${light.x * w}px, ${light.y * h}px) translate(-50%, -50%) scale(${(0.94 + 0.08 * flicker) * (0.8 + 0.2 * glow)})`;
     ember.style.opacity = (glow * flicker).toFixed(3);
-    sky?.draw(calm ? 9 : t + 40, calm ? [0, 0] : [light.x - 0.5, light.y - 0.5]);
+    sky?.draw(calm ? 9 : t + 40, calm ? [0, 0] : [light.x - 0.5, light.y - 0.5], ...(power.phone ? [0.42, 0, 0.4, 0.6] : []));
     const beat = (now - since) / 1000 / EIGHTH;
     const words = letters.map((el, i) => {
       const b = boxes[i];
       // a dancer’s jump: quick off the floor, a moment in the air, a soft landing
       let up = 0; if (mood === 'sound' && !calm) { const p = ((beat - BEAT[i]) % BAR + BAR) % BAR; if (beat > BEAT[i] && p < 1.9) up = Math.sin(Math.PI * (p / 1.9) ** 0.8); }
       hop[i] += (up - hop[i]) * 0.3;
-      const settle = calm ? 1 : Math.min(1, Math.max(0, (t - 0.5 - BEAT[i] * EIGHTH) / 3.4)), drop = (1 - Math.min(1, settle * 3.2)) ** 3;
+      const settle = calm ? 1 : Math.min(1, Math.max(0, power.phone ? (t - BEAT[i] * 0.05) / 0.9 : (t - 0.5 - BEAT[i] * EIGHTH) / 3.4)), drop = (1 - Math.min(1, settle * 3.2)) ** 3;
       return { el, settle, wear: 0, alpha: Math.min(1, settle * 6), pose: { y: -hop[i] * b.height * 0.13 - drop * b.height * 0.12, rx: calm ? 0 : 0.05 * Math.sin(t * 0.5 + i), ry: calm ? 0 : 0.14 * Math.sin(t * 0.42 + i * 0.9) + (light.x - 0.5) * 0.25, blur: 0 } };
     });
-    cloth.draw({ part: 1, words, time: calm ? 9 : t, lamp: [light.x * 1.3 + t * 0.012, light.y], tone: [1, 0.93, 0.83], drift: 0.6, shine: 3 * glow, spot: [light.x * w, Math.min(light.y, name.y + name.h * 0.35) * h, Math.max(w * 0.3, h * 0.26) * (0.75 + 0.25 * glow * flicker), 0.92] });
+    cloth.draw({ part: 1, words, time: calm ? 9 : t, lamp: [light.x * 1.3 + t * 0.012, light.y], tone: [1, 0.93, 0.83], drift: 0.6, dust: power.phone ? 0.2 : 1, shine: 3 * glow, spot: [light.x * w, Math.min(light.y, name.y + name.h * 0.35) * h, Math.max(w * 0.3, h * 0.26) * (0.75 + 0.25 * glow * flicker), 0.92] });
   }
   function still() { paint(performance.now() + 9e3); }
   function run(now) {

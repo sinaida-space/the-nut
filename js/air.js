@@ -3,7 +3,7 @@ import { power } from './power.js';
 
 const FRAG = `#version 300 es
 precision highp float;
-uniform vec2 size, hand; uniform float time, amount, ratio, travel; out vec4 o;
+uniform vec2 size, hand; uniform float time, amount, ratio, travel, few, fine; out vec4 o;
 float hash(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f *= f * (3. - 2. * f);
   return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + 1.), f.x), f.y); }
@@ -13,17 +13,17 @@ vec3 field(vec2 p, float cell, float chance, float depth, float fall, int kind) 
   // going on, the near things spread wider than the far ones
   vec2 q = (p - size * .5) / (1. + travel * (.15 + depth)) + size * .5 + hand * depth * vec2(150., 90.) + vec2(sin(time * .11 + depth * 6.) * 14. * depth, -time * fall);
   vec2 id = floor(q / cell), f = q - (id + .5) * cell;
-  float h = hash(id + depth * 71.); if (h > chance) return vec3(0);
+  float h = hash(id + depth * 71.); if (h > chance * few) return vec3(0);
   f -= (vec2(hash(id + 3.1), hash(id + 8.7)) - .5) * cell * .7;
   float tw = pow(.5 + .5 * sin(time * (.5 + 1.8 * hash(id + 1.3)) + h * 400.), 8.), d = length(f);
   vec3 warm = mix(vec3(1., .84, .62), vec3(1., .95, .92), hash(id + 5.));
   if (kind == 2) {
-    float r = 4. + 7. * depth, a = atan(f.y, f.x) + time * .08 + h * 30.;
+    float r = (4. + 7. * depth) * fine, a = atan(f.y, f.x) + time * .08 + h * 30.;
     a = abs(mod(a, 1.0472) - .5236); vec2 v = vec2(cos(a), sin(a)) * d;
     float arm = exp(-v.y * v.y * 1.6) * step(v.x, r) + exp(-pow(v.y - (v.x - r * .5) * .9, 2.) * 2.) * step(r * .5, v.x) * step(v.x, r * .78);
     return warm * (arm * .42 + exp(-d * d / (r * r)) * .07) * (.7 + .5 * tw);
   }
-  float s = (.7 + 1.5 * hash(id + 2.)) * (.5 + depth);
+  float s = (.7 + 1.5 * hash(id + 2.)) * (.5 + depth) * fine;
   float rays = (exp(-abs(f.x) * 2.2 / s - abs(f.y) * .22 / s) + exp(-abs(f.y) * 2.2 / s - abs(f.x) * .22 / s)) * tw;
   vec3 prism = .75 + .25 * cos(6.2832 * (h * 9. + vec3(0., .33, .67)) + time * .6);
   return warm * (exp(-d * d / (s * s)) * (.35 + .8 * tw) + exp(-d / (s * 5.)) * .08) + mix(warm, prism, kind == 1 ? .7 : .25) * rays * .9;
@@ -58,10 +58,10 @@ export function air(canvas) {
   }
   gl.linkProgram(prog); if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { console.error(gl.getProgramInfoLog(prog)); return null; }
   gl.useProgram(prog); gl.bindVertexArray(gl.createVertexArray());
-  const at = Object.fromEntries(['size', 'hand', 'time', 'amount', 'ratio', 'travel'].map((k) => [k, gl.getUniformLocation(prog, k)]));
+  const at = Object.fromEntries(['size', 'hand', 'time', 'amount', 'ratio', 'travel', 'few', 'fine'].map((k) => [k, gl.getUniformLocation(prog, k)]));
   let w = 0, h = 0, ratio = 1;
   const fit = () => { ratio = Math.min(devicePixelRatio || 1, power.light || power.phone ? 1 : 1.25); w = innerWidth; h = innerHeight; canvas.width = Math.round(w * ratio); canvas.height = Math.round(h * ratio); gl.viewport(0, 0, canvas.width, canvas.height); };
   fit();
-  // hand: where the pointer is, from -0.5 to 0.5; amount: how much glitters
-  return { fit, draw(time, hand, amount = 1, travel = 0) { gl.uniform1f(at.travel, travel); gl.uniform2f(at.size, w, h); gl.uniform2f(at.hand, hand[0], hand[1]); gl.uniform1f(at.time, time); gl.uniform1f(at.amount, amount); gl.uniform1f(at.ratio, ratio); gl.drawArrays(gl.TRIANGLES, 0, 3); } };
+  // hand: where the pointer is, from -0.5 to 0.5; amount: how much glitters; few and fine: how many of them there are, and how large
+  return { fit, draw(time, hand, amount = 1, travel = 0, few = 1, fine = 1) { gl.uniform1f(at.few, few); gl.uniform1f(at.fine, fine); gl.uniform1f(at.travel, travel); gl.uniform2f(at.size, w, h); gl.uniform2f(at.hand, hand[0], hand[1]); gl.uniform1f(at.time, time); gl.uniform1f(at.amount, amount); gl.uniform1f(at.ratio, ratio); gl.drawArrays(gl.TRIANGLES, 0, 3); } };
 }

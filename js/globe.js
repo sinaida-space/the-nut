@@ -81,7 +81,7 @@ export async function atlas({ $, $$, make, globe, canvas, surface, paint, chosen
     const still = hold && hold.far < 5, shape = surface()?.look.ball;
     hold = null;
     if (!still || !shape) return;
-    const w = canvas.clientWidth, h = canvas.clientHeight, x = ((e.clientX - w / 2) / h - shape[0]) / shape[2], y = (0.5 - e.clientY / h - shape[1]) / shape[2], [lon, lat] = globe.turn;
+    const w = canvas.clientWidth, h = canvas.clientHeight, edge = canvas.getBoundingClientRect(), x = ((e.clientX - edge.left - w / 2) / h - shape[0]) / shape[2], y = (0.5 - (e.clientY - edge.top) / h - shape[1]) / shape[2], [lon, lat] = globe.turn;
     const near = lights.map((l) => {
       const v = toward([l.at[0] - lon, l.at[1]]), up = v[1] * Math.cos(lat) - v[2] * Math.sin(lat), front = v[2] * Math.cos(lat) + v[1] * Math.sin(lat);
       return [front > 0.05 ? Math.hypot(v[0] - x, up - y) * shape[2] * h : 1e9, l];

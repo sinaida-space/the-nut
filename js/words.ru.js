@@ -1,5 +1,6 @@
 // What the scripts say on the Russian pages.
 globalThis.NUT_WORDS = {
+"Staged for a large screen. This is the pocket edition.": "Поставлено для большого экрана. Здесь карманное издание.",
 "You found every small light on the way.": "Вы нашли все огоньки по дороге.",
 "You found {n} of {m} small lights. The others are still on the road.": "Вы нашли {n} из {m} огоньков. Остальные ещё на дороге.",
 "Pas de deux, bars 1 to 17": "Па-де-де, такты 1–17",
