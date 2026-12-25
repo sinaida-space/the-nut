@@ -1,0 +1,44 @@
+/* Every road. Four columns and five rows; the light has the upper three rows, the words have the last two. */
+:root { color-scheme: dark; --gutter: clamp(20px, 4vw, 64px); --gap: clamp(16px, 2vw, 32px); }
+* { box-sizing: border-box; }
+html { background: #05060b; -webkit-text-size-adjust: 100%; }
+body { margin: 0; color: #f1eef0; font: 400 18px/1.45 'Old Standard', Georgia, serif; overflow-x: clip; }
+#roads { position: fixed; inset: 0; width: 100%; height: 100vh; height: 100lvh; opacity: 0; transition: opacity 2.2s; }
+.ready #roads { opacity: 1; }
+main { position: fixed; inset: 0; pointer-events: none; }
+main section { position: absolute; inset: 0; padding: 0 var(--gutter); display: grid; grid-template: repeat(5, 1fr) / repeat(4, 1fr); column-gap: var(--gap); opacity: 0; }
+main section::before { content: ''; position: absolute; z-index: -1; inset: 48% 0 0; background: linear-gradient(transparent, rgba(4, 5, 10, 0.72) 46%, rgba(4, 5, 10, 0.86)); }
+main section > * { transform: translateY(calc((1 - var(--come, 1)) * 26px)); }
+.year { grid-area: 4 / 1 / 5 / 2; align-self: start; margin: 0; font: 300 clamp(2.6rem, 5.4vw, 5.6rem)/0.9 Stahlbaum, Georgia, serif; font-size-adjust: none; color: #cfd9ec; }
+h2 { grid-area: 4 / 2 / 5 / 5; align-self: start; margin: 0; max-width: 13em; font-size: clamp(2.6rem, 5.4vw, 5.6rem); line-height: 0.95; text-wrap: balance; }
+.say { grid-area: 5 / 2 / 6 / 3; align-self: start; margin: 0; text-wrap: pretty; }
+dl { grid-area: 5 / 3 / 6 / 5; align-self: start; margin: 0; display: grid; grid-template-columns: repeat(3, 1fr); column-gap: var(--gap); }
+dt { font-size: 0.86rem; color: #b9c0d0; } dd { margin: 0.1rem 0 0; text-wrap: balance; }
+.first h1 { grid-area: 3 / 2 / 5 / 5; align-self: end; margin: 0; padding-bottom: 0.18em; font-size: clamp(4.4rem, 13vw, 13rem); line-height: 0.86; }
+.first .say { grid-area: 5 / 2 / 6 / 4; }
+.end h2 { grid-area: 3 / 1 / 4 / 3; } .end .say { grid-area: 4 / 1 / 5 / 2; } .end #found { grid-area: 4 / 2 / 5 / 3; } .end::before { inset: 0 45% 0 0; background: linear-gradient(90deg, rgba(4, 5, 10, 0.7), transparent); }
+main a, .find a { color: inherit; pointer-events: auto; text-decoration: underline 1px; text-decoration-color: rgba(207, 217, 236, 0.5); text-underline-offset: 0.22em; }
+main a:hover, .find a:hover { text-decoration-color: currentColor; }
+section[style*='hidden'] a { pointer-events: none; }
+#lights { position: fixed; inset: 0; pointer-events: none; }
+.find { position: absolute; left: 0; top: 0; width: 0; height: 0; visibility: hidden; pointer-events: auto; cursor: pointer; }
+.find i { position: absolute; left: -26px; top: -26px; width: 52px; height: 52px; border-radius: 50%; background: radial-gradient(closest-side, #fff 0 5%, rgba(255, 214, 196, 0.75) 9%, rgba(255, 178, 156, 0.22) 34%, transparent 72%); animation: breathe 2.8s ease-in-out infinite alternate; }
+.find p { position: absolute; left: 30px; top: -0.8em; margin: 0; width: min(17rem, 44vw); opacity: 0; visibility: hidden; transition: opacity 0.9s; text-shadow: 0 0 14px #05060b, 0 0 4px #05060b; }
+.find.left p { left: auto; right: 30px; text-align: right; }
+.find.open p { opacity: 1; visibility: inherit; } .find:focus-visible { outline: none; } .find:focus-visible i { outline: 2px solid #f1eef0; outline-offset: -8px; }
+@keyframes breathe { from { transform: scale(0.72); } to { transform: scale(1.12); } }
+@media (max-width: 1100px) and (min-width: 760px) { .say { grid-column: 1 / 3; } .first .say { grid-column: 1 / 4; } .first h1 { grid-column: 1 / 5; } dl { font-size: 0.95em; } .end .say { grid-area: 4 / 1 / 5 / 3; } .end #found { grid-area: 5 / 1 / 6 / 3; } }
+@media (max-width: 759px) {
+  body { font-size: 17px; }
+  main section { grid-template: none; display: flex; flex-direction: column; justify-content: flex-end; padding-bottom: max(26px, env(safe-area-inset-bottom)); }
+  main section::before, .end::before { inset: 40% 0 0; background: linear-gradient(transparent, rgba(4, 5, 10, 0.72) 46%, rgba(4, 5, 10, 0.86)); }
+  .year { font-size: 1.9rem; margin-bottom: 1rem; } h2 { font-size: min(12vw, 3.2rem); margin-bottom: 0.8rem; } .first h1 { font-size: 21vw; align-self: start; }
+  dl { width: 100%; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); grid-auto-flow: column; margin-top: 0.9rem; font-size: 0.94rem; line-height: 1.3; } dt { font-size: 0.8rem; } .end #found { margin-top: 0.8rem; }
+}
+@media (max-height: 500px) { body { font-size: 14px; } .year, h2 { font-size: 2.1rem; } .first h1 { font-size: 5rem; } }
+@media (prefers-reduced-motion: reduce) { .find i { animation: none; } main section > * { transform: none; } }
+.calm .find i { animation: none; } .calm main section > * { transform: none; }
+/* without the picture everything is a page to read */
+.plain #roads, .plain #way { display: none; } .plain main, .plain #lights { position: static; pointer-events: auto; } .plain main { padding-top: 5rem; }
+.plain main section { position: static; display: block; opacity: 1; margin-bottom: 4rem; max-width: 60rem; } .plain main section::before, .plain .find i { display: none; } .plain dl, .plain .say { margin-top: 1rem; }
+.plain #lights { padding: 0 var(--gutter); } .plain .find { position: static; width: auto; height: auto; visibility: visible; cursor: auto; } .plain .find p { position: static; opacity: 1; visibility: visible; width: auto; margin: 0 0 0.8rem; }

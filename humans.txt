@@ -1,0 +1,22 @@
+/* TEAM */
+Maker: Sinaida Krivchenko
+Role: concept, art direction, research, editing (assembled with agentic coding tools)
+Site: https://sinaida.eu
+Contact: https://sinaida.eu/#contact
+Location: Prague, Czechia
+
+/* THANKS */
+E. T. A. Hoffmann, for a tale with teeth (1816).
+Alexandre Dumas, for making it kinder.
+Pyotr Tchaikovsky, for eight notes that go down and still lift people up.
+Marius Petipa and Lev Ivanov, for the plan and the snow.
+The dancers, the stagehands and whoever sweeps up the paper snow at night.
+The museums that give their pictures to everyone; each one is listed in sources.html.
+
+/* SITE */
+Standards: HTML5, CSS3, JavaScript (ES modules), WebGL2, Web Audio API
+Components: no frameworks, no cookies, nothing loaded from other sites
+Typeface: Stahlbaum, made for this project, and Old Standard
+Hidden: console commands, and things that answer when you touch them.
+
+Krak!

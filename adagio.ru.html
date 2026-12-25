@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><script src="js/words.ru.js"></script><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Адажио, The Nut</title>
+<link rel="icon" href="favicon.ico" sizes="32x32"><link rel="icon" href="assets/icons/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png"><link rel="manifest" href="site.webmanifest"><meta name="theme-color" content="#0a0610">
+<meta name="description" content="Восемь нот вниз и почему люди плачут. Автор: sinaida.eu"><meta name="author" content="sinaida.eu"><link rel="author" href="humans.txt" type="text/plain"><link rel="canonical" href="https://the-nut.sinaida.eu/adagio.ru.html">
+<meta property="og:locale" content="ru_RU"><meta property="og:type" content="website"><meta property="og:site_name" content="The Nut, проект sinaida.eu"><meta property="og:title" content="Адажио из «Щелкунчика»"><meta property="og:description" content="Восемь нот вниз и почему люди плачут. Автор: sinaida.eu"><meta property="og:url" content="https://the-nut.sinaida.eu/adagio.ru.html"><meta property="og:image" content="https://the-nut.sinaida.eu/assets/og.jpg"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="The Nut, арт-проект sinaida.eu о «Щелкунчике»"><meta name="twitter:card" content="summary_large_image">
+<style>
+* { box-sizing: border-box; margin: 0; }
+:root { --display: Stahlbaum, Georgia, serif; --ui: 'Old Standard', Georgia, serif; --g: clamp(20px, 5vw, 84px); --ink: #fff0e4; --soft: #e7d5cb; --blush: #ffb39c; }
+html { background: #08050a; color: #f3e8de; font: 450 1.05rem/1.5 var(--ui); -webkit-font-smoothing: antialiased; }
+.scene { position: relative; } .hold { position: sticky; top: 0; height: 100svh; overflow: hidden; }
+#adagio { height: 460vh; } #end { height: 170vh; }
+#staff, #last, #air { position: absolute; inset: 0; width: 100%; height: 100%; }
+.words { position: absolute; left: var(--g); top: 50%; translate: 0 -50%; width: min(36vw, 38rem); z-index: 3; }
+.words[inert] { visibility: hidden; }
+.title { font: 400 clamp(2.7rem, min(5vw, 9.6vh), 5.8rem)/0.98 var(--display); letter-spacing: -0.03em; color: var(--ink); text-wrap: balance; }
+.words p { margin-top: 1.4rem; max-width: 30em; font-size: clamp(1.08rem, 1.3vw, 1.3rem); }
+a { color: inherit; text-decoration-color: var(--blush); text-underline-offset: 0.2em; }
+.acts { display: flex; flex-wrap: wrap; gap: 0.4rem 1.6rem; margin-top: 1.3rem; }
+.acts button, #study button, .shut { font: 650 1.08rem/1.4 var(--ui); min-height: 44px; padding: 0.35rem 0; color: var(--ink); background: none; border: 0; border-bottom: 2px solid var(--blush); cursor: pointer; }
+:focus-visible { outline: 3px solid var(--blush); outline-offset: 5px; }
+.bars { pointer-events: none; position: absolute; right: var(--g); bottom: 6.6rem; z-index: 3; text-align: right; color: var(--soft); max-width: 34em; }
+#end .hold { isolation: isolate; background: #000; } #last { mix-blend-mode: screen; }
+#end .words { top: auto; bottom: 7.4rem; translate: none; }
+#keys { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
+#keys button { position: absolute; translate: -50% -50%; width: clamp(46px, 5.4vw, 96px); height: clamp(64px, 8vw, 130px); border: 0; border-radius: 12px; background: none; cursor: pointer; pointer-events: auto; }
+#said { position: absolute; z-index: 3; left: var(--g); bottom: 7.4rem; max-width: 21em; font: 400 clamp(1.6rem, min(2.7vw, 5.2vh), 3rem)/1.14 var(--display); letter-spacing: -0.015em; color: var(--ink); text-wrap: balance; pointer-events: none; }
+#said.asks { bottom: auto; top: 13%; max-width: 8.4em; font-size: clamp(2.8rem, min(6vw, 11.5vh), 7rem); line-height: 1; letter-spacing: -0.03em; }
+#study { position: fixed; z-index: 6; inset: auto 0 0; padding: 0.5rem var(--g) 0.8rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.5rem; background: linear-gradient(0deg, rgba(6, 4, 10, 0.92), rgba(6, 4, 10, 0.6) 70%, transparent); }
+#study button { font-size: 1rem; border-color: transparent; color: var(--soft); } #study [aria-pressed=true] { border-color: var(--blush); color: #fff; }
+dialog { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; border: 0; padding: clamp(5rem, 12vh, 8rem) var(--g) 6rem; background: rgba(10, 6, 14, 0.97); color: #f3e8de; overflow: auto; overscroll-behavior: contain; }
+dialog > article { max-width: 44rem; margin: 0 auto; } dialog h2 { font: 400 clamp(2.4rem, 5vw, 4.6rem)/1 var(--display); letter-spacing: -0.03em; color: var(--ink); text-wrap: balance; } dialog h3 { margin-top: 2.6rem; font: 700 1.35rem/1.3 var(--ui); color: var(--ink); } dialog p, dialog li { margin-top: 0.9rem; font-size: 1.12rem; line-height: 1.6; } dialog ul { padding-left: 1.1em; } .shut { position: fixed; top: 1.2rem; right: var(--g); background: #0a060e; padding-inline: 0.4rem; z-index: 2; }
+@media (max-width: 760px) {
+  .words { width: auto; right: var(--g); top: auto; bottom: 9.2rem; translate: none; } .words p { margin-top: 0.9rem; } .acts { margin-top: 0.7rem; } .title { font-size: clamp(2.2rem, 11vw, 3.4rem); }
+  .bars { top: 1rem; bottom: auto; left: var(--g); text-align: left; font-size: 0.95rem; }
+  #said { right: var(--g); bottom: 6.6rem; } #said.asks { top: 68%; font-size: clamp(2.6rem, 13vw, 4rem); }
+  #keys button { width: 46px; height: 60px; }
+  #study { gap: 0 1rem; } #study button { font-size: 0.95rem; }
+}
+@media (prefers-reduced-motion: reduce) { #adagio { height: 330vh; } }
+/* the titles of the first scene are printed on the page itself */
+#adagio .hold::after { content: ''; position: absolute; inset: auto 0 0; height: 46%; background: linear-gradient(0deg, rgba(8, 5, 10, 0.94) 22%, rgba(8, 5, 10, 0.72) 55%, transparent); pointer-events: none; }
+#adagio .words { top: auto; bottom: 5.6rem; translate: none; width: min(44vw, 34rem); } #adagio .words p { margin-top: 0; } #adagio .bars { bottom: 6.3rem; }
+.printed #adagio .title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@media (max-width: 760px) { #adagio .words { width: auto; bottom: 7.4rem; } #adagio .bars { bottom: auto; } }
+</style><link rel="stylesheet" href="css/room.css"><link rel="alternate" hreflang="en" href="https://the-nut.sinaida.eu/adagio.html"><link rel="alternate" hreflang="ru" href="https://the-nut.sinaida.eu/adagio.ru.html"><link rel="alternate" hreflang="x-default" href="https://the-nut.sinaida.eu/adagio.html">
+</head><body><noscript><p class="noscript" style="position:fixed;z-index:99;inset:0 0 auto;margin:0;padding:1rem;background:#f1e6d0;color:#2b1a1a;font:1.1rem/1.5 Georgia,serif">Эта страница рисуется на JavaScript, но он сейчас отключён. Вся история рассказана и <a style="color:#7d1a28" href="text.ru.html">одними словами</a>, с <a style="color:#7d1a28" href="sources.ru.html">источниками</a> и <a style="color:#7d1a28" href="privacy.ru.html">политикой конфиденциальности</a>.</p></noscript><main>
+<section class="scene" id="adagio" aria-label="Адажио"><div class="hold">
+  <canvas id="staff" role="img" aria-label="Ноты, тиснённые золотом по синей ткани, при свете свечи. Тема: соль, фа-диез, ми, ре, до, си, ля, соль, по ступеньке сверху вниз"></canvas>
+  <div class="words" data-from="-0.3" data-to="0.27"><h2 class="title">Гамма идёт вниз</h2><p>После цветов вступают две арфы. Затем <a href="https://archive.org/details/31761034106393">партитура</a> отдаёт виолончелям восемь нот подряд, сверху вниз.</p><div class="acts"><button type="button" data-play="adagio">Послушать гамму</button></div></div>
+  <div class="words" data-from="0.33" data-to="0.62"><h2 class="title">Многие здесь плачут</h2><p><span id="author" hidden>И автор этого сайта тоже. </span>В <a href="https://www.nature.com/articles/srep46063">одном эксперименте</a> с другой музыкой вместе со слезами дыхание становилось медленнее, сердце билось чаще, а слушатели испытывали удовольствие.</p><div class="acts"><button type="button" data-open="d-cry">Почему это трогает</button></div></div>
+  <div class="words" data-from="0.68" data-to="1.3"><h2 class="title">Гамма возвращается, очень громко</h2><p>Ближе к концу те же ноты берут трубы. В партитуре стоит <i style="font-style:normal;font-weight:700">ffff</i>, четырежды «громко».</p><div class="acts"><button type="button" data-play="adagioPeak">Послушать возвращение</button></div></div>
+  <p class="bars" id="bars"></p>
+</div></section>
+
+<section class="scene" id="end" aria-label="Последняя нота"><div class="hold">
+  <canvas id="air" aria-hidden="true"></canvas><canvas id="last" role="img" aria-label="Те же восемь нот, тиснённые золотом"></canvas>
+  <div class="words"><h2 class="title">Ещё раз, тихо</h2><div class="acts"><button type="button" data-play="adagioBreak">Послушать</button><button type="button" data-open="d-dates">Три даты</button></div></div>
+  <p id="said" aria-live="polite"></p><div id="keys"></div>
+</div></section>
+</main>
+
+<nav id="study" hidden aria-label="Управление разбором"><button type="button" data-to="adagio">Начало</button><button type="button" data-to="end">Конец</button><button type="button" id="line" aria-pressed="false">Строка автора</button></nav>
+
+<dialog id="d-cry" aria-labelledby="t-cry"><button type="button" class="shut">Закрыть</button><article>
+  <h2 id="t-cry">Почему это трогает</h2>
+  <p>Исследования ниже касаются музыки вообще. Ни в одной из работ, прочитанных целиком, «Щелкунчик» не упомянут. Они подсказывают, почему эта сцена может так действовать, и ничего о ней не доказывают.</p>
+  <h3>Что в нотах</h3>
+  <p>Тема строится на нисходящей гамме соль мажор: соль, фа-диез, ми, ре, до, си, ля, соль. Пятая нота тянется через долю, поэтому спуск один раз медлит, прежде чем завершиться. Через четыре такта тот же рисунок начинается снова, на терцию ниже. Всё это можно увидеть в <a href="https://archive.org/details/31761034106393">полной партитуре</a>, начиная с 4-го такта.</p>
+  <p>В 1991 году Джон Слобода спросил у 83 слушателей, какие фрагменты неизменно вызывают у них телесную реакцию. <a href="https://doi.org/10.1177/0305735691192002">Он пишет</a>, что слёзы чаще всего были связаны с секвенциями (когда рисунок повторяется на другой высоте) и с апподжатурами (нотами, которые опираются на соседнюю). Слушатели сами выбирали фрагменты, поэтому речь идёт лишь о тенденции.</p>
+  <h3>Что делает тело</h3>
+  <p>В 2017 году Кадзума Мори и Макото Иванага <a href="https://www.nature.com/articles/srep46063">сравнили мурашки и слёзы</a>. При слезах дыхание замедлялось, сердце начинало биться чаще, а люди говорили об удовольствии. Песни, вызывавшие слёзы, воспринимались как грустные и спокойные. Всё это были японские поп- и рок-песни, которые выбрали студенты. Слушателей, назвавших классические произведения, в эксперимент не включили.</p>
+  <h3>Растроганность</h3>
+  <p>В <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5359245/">двух экспериментах</a> Йонны Вуоскоски и Туомаса Ээролы грустная музыка нравилась людям благодаря чувству растроганности. Одна лишь грусть этого не объясняла. В <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5025521/">другом исследовании</a> 102 человека слушали незнакомые грустные пьесы. Сильнее всего они трогали людей с высокой эмпатией.</p>
+  <h3>Память</h3>
+  <p>Музыка, с которой встречаешься каждую зиму, копит годы. Сара Хеннесси и её коллеги <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11907061/">просканировали мозг 57 человек</a> и выяснили, что ностальгические песни сильнее, чем другие знакомые, задействуют сети мозга, связанные с памятью, образом себя и системой вознаграждения.</p>
+  <h3>Что говорит против простых ответов</h3>
+  <p>Слёзы не гарантируют облегчения. В <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4608976/">исследовании с грустным фильмом</a> люди, которые плакали, сразу после просмотра чувствовали себя хуже, приходили в норму через 20 минут и только через 90 начинали чувствовать себя лучше, чем до фильма.</p>
+  <p>От грустной музыки бывает и просто больно. В <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4907454/">опросах более 2400 человек</a> чаще всего называли утешение и светлую печаль, но и обычная скорбь встречалась нередко. А некоторым слушателям <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7270397/">грустная музыка вовсе не доставляет удовольствия</a>.</p>
+  <h3>Молитва в ритме?</h3>
+  <p>Музыковед Роланд Джон Уайли слышит в ритме этой темы строку православной панихиды «Со святыми упокой» и скрытую дань памяти сестре композитора. Это его прочтение, пересказанное здесь по программке <a href="https://nac-cna.ca/en/event/notes/40367">Национального центра искусств Канады</a>. Ни одного письма Чайковского, подтверждающего такую трактовку, для этой страницы не нашлось.</p>
+  <p>На следующий день после того, как в апреле 1891 года до него дошла весть о её смерти, он действительно написал, что чувствует «<a href="https://en.tchaikovsky-research.net/pages/The_Nutcracker">полную неспособность воспроизвести музыкально Confiturenbourg</a>». Так называется страна сладостей, где происходит этот танец.</p>
+  <h3>История, которую часто рассказывают</h3>
+  <p>Нью-Йорк Сити балет пересказывает <a href="https://www.nycballet.com/discover/stories/tschaikovsky-and-the-land-of-sweets">легенду</a>: друг поспорил с Чайковским, что тот не сможет сложить мелодию из обычной гаммы. Сама труппа называет это легендой.</p>
+</article></dialog>
+<dialog id="d-dates" aria-labelledby="t-dates"><button type="button" class="shut">Закрыть</button><article>
+  <h2 id="t-dates">Три даты</h2>
+  <p>В апреле 1891 года Чайковский уже работал над балетом, когда узнал о смерти своей сестры Александры. На следующий день он написал, что чувствует «полную неспособность» положить страну сладостей на музыку, отмечает <a href="https://en.tchaikovsky-research.net/pages/The_Nutcracker">Tchaikovsky Research</a>.</p>
+  <p>Евгения Петипа училась на танцовщицу. Она умерла от рака в 1892 году в пятнадцать лет, пишет <a href="https://peterkoppers.substack.com/p/lubov-petipa-the-would-be-ballerina">Питер Копперс</a>. Её отец уже составил план балета. Танцы поставил Лев Иванов.</p>
+  <p>Премьера состоялась 18 декабря 1892 года по новому стилю. <a href="https://petipasociety.com/the-nutcracker/">Общество Мариуса Петипа</a> собрало то, что писали газеты.</p>
+  <p>Эти события произошли близко по времени. Ни один источник не утверждает, что одно вызвало другое.</p>
+</article></dialog>
+<script type="module" src="js/adagio.js"></script>
+<script type="module" src="js/room.js"></script>
+</body></html>

@@ -1,0 +1,43 @@
+/* Ballet 101. Four columns and five rows: the theatre has the upper three rows, the words have the last two, the evening's steps stand in the first column. A step has several spreads: its title stands alone, then the notes come, one to a field. */
+:root { color-scheme: dark; --gutter: clamp(20px, 4vw, 64px); --gap: clamp(16px, 2vw, 32px); --col: calc((100vw - 2 * var(--gutter) - 3 * var(--gap)) / 4); }
+* { box-sizing: border-box; }
+html { background: #0a070d; -webkit-text-size-adjust: 100%; }
+body { margin: 0; color: #f6efea; font: 400 18px/1.45 'Old Standard', Georgia, serif; overflow-x: clip; }
+#house { position: fixed; inset: 0; width: 100%; height: 100vh; height: 100lvh; opacity: 0; transition: opacity 2.4s; } .ready #house { opacity: 1; }
+main a, #steps a { color: inherit; text-decoration: underline 1px; text-decoration-color: rgba(255, 214, 190, 0.5); text-underline-offset: 0.22em; } main a:hover { text-decoration-color: currentColor; }
+h1, h2, h3, p, ul, ol { margin: 0; padding: 0; } ul, ol { list-style: none; }
+h2 { font-size: clamp(2.6rem, 6vw, 6.4rem); text-wrap: balance; } .say { text-wrap: pretty; } h1 { font-size: clamp(4.4rem, 15vw, 15rem); }
+.notes h3 { font: 300 clamp(1.7rem, 2.3vw, 2.6rem)/1.02 Stahlbaum, Georgia, serif; color: #ffd3b8; margin-bottom: 0.9rem; text-wrap: balance; } .notes p { text-wrap: pretty; }
+.doors a { font: 300 clamp(2rem, 3.2vw, 3.4rem)/1 Stahlbaum, Georgia, serif; }
+
+/* a page to read: the calm version, and the version without the picture */
+main { position: relative; z-index: 1; padding: 0 var(--gutter); } #steps { position: relative; z-index: 1; padding: 0 var(--gutter); }
+html:not(.alive) { --row: 1; } html:not(.alive) #steps { padding-top: 6rem; } html:not(.alive) #steps ol { columns: 4 12rem; column-gap: var(--gap); }
+html:not(.alive) #steps a { display: inline-block; padding: 0.3rem 0; } html:not(.alive) main section { display: grid; grid-template-columns: repeat(4, 1fr); column-gap: var(--gap); padding: 5rem 0; } html:not(.alive) .first { min-height: 70vh; align-content: end; }
+html:not(.alive) :is(h1, h2) { grid-column: 1 / -1; margin-bottom: 1.4rem; } html:not(.alive) .say { grid-column: 1; } html:not(.alive) .first .say, html:not(.alive) .end .say { grid-column: 1 / 3; } html:not(.alive) .belt { grid-column: 2 / -1; } html:not(.alive) .notes { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 1.6rem var(--gap); }
+html:not(.alive).ready #house { opacity: 0.34; } html:not(.alive) #way { display: none; }
+
+/* the evening: words change over a theatre that stays */
+.alive main { position: fixed; inset: 0; padding: 0; pointer-events: none; }
+.alive main section { position: absolute; inset: 0; padding: 0 var(--gutter); display: grid; grid-template: repeat(5, 1fr) / repeat(4, minmax(0, 1fr)); column-gap: var(--gap); overflow: clip; opacity: 0; visibility: hidden; }
+.alive main section::before { content: ''; position: absolute; z-index: -1; inset: 46% 0 0; background: linear-gradient(transparent, rgba(9, 6, 12, 0.74) 44%, rgba(9, 6, 12, 0.9)); }
+.alive main section > :is(h1, h2, .say) { transform: translateY(calc((1 - var(--come, 1)) * 24px)); }
+.alive h2 { grid-area: 3 / 2 / 5 / 5; align-self: end; padding-bottom: 1.8rem; max-width: 13em; } .alive .say { grid-area: 5 / 2 / 6 / 4; font-size: 1.3rem; max-width: 26em; }
+.alive .belt { grid-area: 4 / 2 / 6 / 5; align-self: end; padding-bottom: 9vh; min-width: 0; }
+.alive .notes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--gap); align-items: start; } .alive .notes li { grid-row: 1; opacity: 0; visibility: hidden; padding-top: 1.1rem; position: relative; }
+.alive .notes li::before { content: ''; position: absolute; inset: 0 0 auto; height: 1px; background: linear-gradient(90deg, #ffd9bd, rgba(255, 190, 150, 0.12)); box-shadow: 0 0 12px 1px rgba(255, 170, 120, 0.55); transform-origin: 0 0; scale: var(--come, 0) 1; }
+.alive main a { pointer-events: auto; } .alive section[style*='hidden'] a { pointer-events: none; }
+.alive .first h1 { grid-area: 3 / 1 / 5 / 5; align-self: end; padding-bottom: 0.1em; line-height: 0.86; } .alive .first .say { grid-area: 5 / 1 / 6 / 3; font-size: 1.25rem; max-width: 24em; }
+.alive .end h2 { grid-area: 2 / 1 / 4 / 3; align-self: end; } .alive .end .say { grid-area: 4 / 1 / 5 / 2; } .alive .end .doors { grid-area: 5 / 1 / 6 / 3; } .alive .end::before { inset: 0 50% 0 0; background: linear-gradient(90deg, rgba(9, 6, 12, 0.66), transparent); }
+.alive #steps { position: fixed; z-index: 2; left: 0; bottom: 5.5vh; width: calc(var(--col) + var(--gutter)); padding-right: 0; opacity: 0; visibility: hidden; transition: opacity 0.8s, visibility 0.8s; font-size: 0.95rem; line-height: 1.3; }
+.alive.inside-hall #steps { opacity: 1; visibility: visible; } .alive #steps a { display: inline-block; padding: 0.16rem 0; text-decoration: none; color: #b9aeb2; transition: color 0.4s, translate 0.5s; } .alive #steps a:is(:hover, :focus-visible, [aria-current]) { color: #fff3ea; } .alive #steps a[aria-current] { translate: 0.9rem 0; text-shadow: 0 0 14px rgba(255, 190, 150, 0.9); }
+.alive #steps a[aria-current]::before { content: ''; position: absolute; left: -0.95rem; top: 0.55em; width: 0.4rem; height: 0.4rem; border-radius: 50%; background: #ffe3cf; box-shadow: 0 0 10px 3px rgba(255, 170, 120, 0.8); } #steps a { position: relative; }
+@media (max-width: 1100px) and (min-width: 760px) { .alive #steps { display: none; } .alive h2 { grid-column: 1 / 5; } .alive .say { grid-column: 1 / 4; } .alive .belt { grid-column: 1 / 5; } .alive .notes { grid-template-columns: repeat(2, minmax(0, 1fr)); } .alive .end h2 { grid-area: 4 / 1 / 5 / 5; } .alive .end .say { grid-area: 5 / 1 / 6 / 3; } .alive .end .doors { grid-area: 5 / 3 / 6 / 5; } }
+@media (max-width: 759px) {
+  body { font-size: 17px; } h2 { font-size: min(10.4vw, 2.9rem); } h1 { font-size: 22vw; }
+  html:not(.alive) :is(.say, .belt, .first .say, .end .say) { grid-column: 1 / -1 !important; } html:not(.alive) .belt { margin-top: 1.4rem; } html:not(.alive) #steps ol { columns: 2; }
+  .alive #steps { display: none; } .alive main section { grid-template: none; display: flex; flex-direction: column; justify-content: flex-end; padding-bottom: max(24px, env(safe-area-inset-bottom)); }
+  .alive main section::before, .alive .end::before { inset: 38% 0 0; background: linear-gradient(transparent, rgba(9, 6, 12, 0.76) 42%, rgba(9, 6, 12, 0.92)); } .alive main section > :is(h1, h2, .say) { align-self: start; } .alive h2 { padding-bottom: 0.7rem; } .alive .first .say { font-size: 1.1rem; }
+  .alive .belt { position: absolute; left: var(--gutter); right: var(--gutter); bottom: 9vh; padding: 0; } .alive .notes { grid-template-columns: minmax(0, 1fr); align-items: end; } .alive main section:not(.first, .end) .say { padding-bottom: 6vh; } .alive .say { font-size: 1.15rem; } .alive .doors { margin-top: 1.4rem; }
+}
+@media (max-height: 560px) and (min-width: 600px) { body { font-size: 14px; } .alive #steps { display: none; } h2 { font-size: 2.6rem; } .notes h3 { font-size: 1.5rem; } h1 { font-size: 6rem; } .alive main section { grid-template: 1fr auto minmax(8.6rem, auto) / repeat(4, minmax(0, 1fr)); padding-bottom: 12px; display: grid; } .alive h2 { grid-area: 2 / 1 / 3 / 5; } .alive .say { grid-area: 3 / 1 / 4 / 4; } .alive .say { font-size: 1.1rem; } .alive .belt { grid-area: 1 / 1 / 4 / 5; position: static; padding-bottom: 12px; } .alive .notes { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; } .alive .first h1 { grid-area: 2 / 1 / 3 / 5; } .alive .first .say { grid-area: 3 / 1 / 4 / 4; } .alive main section.end > h2 { grid-area: 1 / 1 / 2 / 3; align-self: end; } .alive .end .say { grid-area: 2 / 1 / 3 / 3; } .alive .end .doors { grid-area: 3 / 1 / 4 / 3; margin: 0; } }

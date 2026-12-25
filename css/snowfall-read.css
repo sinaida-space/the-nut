@@ -1,0 +1,61 @@
+/* The reading part of snowfall.html. The plain flow below is complete by itself;
+   js/snowfall-read.js adds .glide and moves a camera over the glass. */
+#read { position: relative; z-index: 2; padding: 22vh 0 0; overflow-wrap: break-word; }
+:where(#read) :is(h2, h3, p, ul) { margin: 0; padding: 0; max-width: none; }
+:where(#read) :is(ul, li) { list-style: none; }
+#read sup a { font-size: max(0.72rem, 0.42em); font-weight: 500; letter-spacing: 0; }
+
+.stage { position: relative; padding: 0 clamp(20px, 6vw, 96px) 16vh; }
+.stage canvas { display: none; }
+.stage [data-at] { position: relative; width: min(var(--w, 26rem), 100%); margin-top: 16vh; font-size: clamp(1.13rem, 1.7vw, 1.5rem); line-height: 1.36; text-shadow: 0 0 18px #050918, 0 0 4px #050918; }
+.stage [data-at]::before { content: ''; position: absolute; z-index: -1; inset: -5rem -8rem; background: radial-gradient(closest-side, rgba(5, 9, 24, 0.86), rgba(5, 9, 24, 0.6) 55%, transparent); pointer-events: none; }
+.stage .item { font-size: clamp(1.06rem, 1.3vw, 1.2rem); line-height: 1.45; }
+.stage .item b { display: block; margin-bottom: 0.6rem; font-size: clamp(1.6rem, 2.7vw, 2.6rem); line-height: 1.04; letter-spacing: -0.04em; font-weight: 700; text-wrap: balance; }
+#break li { font-size: clamp(1.4rem, 2.35vw, 2.3rem); line-height: 1.16; letter-spacing: -0.028em; font-weight: 550; }
+.stage h3 { font-size: clamp(2.1rem, 4.3vw, 4.2rem); line-height: 0.98; letter-spacing: -0.05em; font-weight: 700; }
+.stage h3 + p, .stage h2 + p { margin-top: 1.3rem; }
+#read .title { font-size: clamp(3.9rem, 10.5vw, 11rem); line-height: 0.86; letter-spacing: -0.065em; font-weight: 800; }
+#read .ask { font-size: clamp(3rem, 8vw, 8.4rem); line-height: 0.88; letter-spacing: -0.06em; font-weight: 800; }
+.big { display: block; margin: 0.06em 0 0.13em -0.05em; font-size: clamp(4rem, 8.4vw, 8.4rem); line-height: 0.95; letter-spacing: -0.065em; font-weight: 800; white-space: nowrap; }
+/* without the camera the texts step from side to side over a picture that stands still */
+.stage [data-at]:nth-child(even) { margin-left: auto; }
+.stage li:nth-child(odd) { margin-left: clamp(0px, 12vw, 14rem); width: min(var(--w, 26rem), 100% - clamp(0px, 12vw, 14rem)); }
+html:not(.js) .stage::before, .flow .stage::before { content: ''; position: sticky; z-index: -2; display: block; top: 0; height: 100vh; margin: 0 calc(-1 * clamp(20px, 6vw, 96px)) -100vh; background: linear-gradient(#050918, rgba(5, 9, 24, 0.3) 30%, rgba(5, 9, 24, 0.3) 70%, #050918), url('../media/snowfall/glass-whole.webp') 50% / cover; }
+html:not(.js) #break .stage::before, .flow #break .stage::before { background-image: linear-gradient(#050918, rgba(5, 9, 24, 0.3) 30%, rgba(5, 9, 24, 0.3) 70%, #050918), url('../media/snowfall/glass-broken.webp'); }
+.stage { isolation: isolate; overflow-x: clip; }
+
+.glide .stage { position: sticky; top: 0; height: 100vh; height: 100lvh; padding: 0; overflow: clip; }
+.glide .stage canvas { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
+.glide .stage canvas.edge { -webkit-mask-image: linear-gradient(transparent, #000 var(--rise, 0%), #000 var(--set, 100%), transparent); mask-image: linear-gradient(transparent, #000 var(--rise, 0%), #000 var(--set, 100%), transparent); }
+.glide .stage [data-at], .glide .stage li[data-at] { position: absolute; left: 0; top: 0; margin: 0; width: min(var(--w, 26rem), 100vw - 40px); }
+
+/* what to look for: large lines falling past the resting Earth */
+#look { position: relative; padding: 18vh clamp(20px, 6vw, 96px) 24vh; }
+#look h3 { font-size: clamp(3rem, 8vw, 8.4rem); line-height: 0.88; letter-spacing: -0.06em; font-weight: 800; max-width: 8em; }
+#look li { margin-top: 22vh; width: min(17em, 100%); font-size: clamp(1.6rem, 3.2vw, 3.2rem); line-height: 1.12; letter-spacing: -0.03em; font-weight: 550; text-wrap: balance; text-shadow: 0 0 24px #050918, 0 0 5px #050918; }
+#look li:nth-child(odd) { margin-left: auto; }
+#look li:nth-child(2) { margin-left: 6vw; }
+
+/* the door left open */
+#yours { position: relative; isolation: isolate; overflow: clip; display: grid; align-content: center; gap: clamp(2rem, 6vh, 4rem); min-height: 100vh; padding: 16vh clamp(20px, 6vw, 96px); }
+#yours img { position: absolute; z-index: -1; right: -16vw; top: 50%; width: 170vw; height: auto; max-width: none; transform: translate(35%, -50%); opacity: 0.8; -webkit-mask-image: radial-gradient(closest-side, #000 20%, transparent 62%); mask-image: radial-gradient(closest-side, #000 20%, transparent 62%); }
+#yours h2 { font-size: clamp(3rem, 8vw, 8.4rem); line-height: 0.88; letter-spacing: -0.06em; font-weight: 800; max-width: 9.6em; }
+#yours div { max-width: 33rem; font-size: clamp(1.13rem, 1.6vw, 1.4rem); line-height: 1.42; }
+#yours .tell { display: inline-block; margin: 2rem 0 1.4rem; padding: 0.2em 0; font-size: clamp(1.7rem, 3vw, 2.8rem); line-height: 1.1; letter-spacing: -0.035em; font-weight: 700; text-decoration-thickness: 2px; }
+#yours .aside { font-size: 1rem; color: #c3cde0; }
+
+#sources { margin: 0; padding: 10vh clamp(20px, 6vw, 96px) 14vh; font-size: 16px; }
+#sources h2 { font-size: clamp(1.9rem, 3.5vw, 3.2rem); letter-spacing: -0.045em; line-height: 1; }
+#read #sources ol { margin: 2.4rem 0; padding-left: 1.6em; columns: 25rem; column-gap: clamp(2rem, 6vw, 6rem); }
+#read #sources li { list-style: decimal; break-inside: avoid; margin: 0 0 1rem; max-width: 40em; overflow-wrap: anywhere; }
+#sources li::marker { color: var(--ice); }
+#sources li a { padding: 0.4em 0; }
+#read #sources p { max-width: 40em; color: #c3cde0; }
+
+/* no script at all: the story reads as a page */
+html:not(.js) body { background: #050918; }
+html:not(.js) :is(#snow, #way, #pins, #tools, #globe, #here, #veil) { display: none; }
+html:not(.js) #words { position: static; padding: 4rem clamp(20px, 6vw, 96px) 0; }
+html:not(.js) #words section { position: static; opacity: 1; visibility: visible; margin-bottom: 4rem; }
+html:not(.js) #words section::before { content: none; }
+@media print { .stage canvas { display: none !important; } }

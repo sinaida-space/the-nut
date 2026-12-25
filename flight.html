@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One flight, The Nut</title>
+<link rel="icon" href="favicon.ico" sizes="32x32"><link rel="icon" href="assets/icons/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png"><link rel="manifest" href="site.webmanifest"><meta name="theme-color" content="#0a0610">
+<meta name="description" content="Through the nut, the tree and the snow. By sinaida.eu"><meta name="author" content="sinaida.eu"><link rel="author" href="humans.txt" type="text/plain"><link rel="canonical" href="https://the-nut.sinaida.eu/flight.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="The Nut by sinaida.eu"><meta property="og:title" content="One flight"><meta property="og:description" content="Through the nut, the tree and the snow. By sinaida.eu"><meta property="og:url" content="https://the-nut.sinaida.eu/flight.html"><meta property="og:image" content="https://the-nut.sinaida.eu/assets/og.jpg"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="The Nut, an art project about The Nutcracker, by sinaida.eu"><meta name="twitter:card" content="summary_large_image">
+<style>
+:root { color-scheme: dark; }
+* { box-sizing: border-box; }
+html { background: #0b1526; -webkit-text-size-adjust: 100%; }
+body { margin: 0; color: #f4efe9; font: 400 18px/1.5 'Old Standard', Georgia, serif; overflow-x: clip; }
+#flight { position: fixed; inset: 0; width: 100%; height: 100vh; height: 100lvh; opacity: 0; transition: opacity 1.8s; }
+.ready #flight { opacity: 1; }
+#way { height: 2200vh; }
+main { position: fixed; inset: 0; pointer-events: none; }
+main section { position: absolute; inset: auto clamp(20px, 4vw, 64px) clamp(28px, 7vh, 72px); opacity: 0; max-width: 34rem; }
+main section::before { content: ''; position: absolute; z-index: -1; inset: -6rem -10rem -8rem -8rem; background: radial-gradient(closest-side, rgba(6, 10, 26, 0.72), rgba(6, 10, 26, 0.4) 50%, transparent); }
+.plain main section::before { content: none; }
+h1, h2 { margin: 0; font-weight: 700; letter-spacing: -0.04em; line-height: 0.98; text-wrap: balance; text-shadow: 0 0 40px rgba(4, 8, 20, 0.6); }
+h1 { font-size: clamp(3rem, 7vw, 6.4rem); }
+h2 { font-size: clamp(1.9rem, 3.6vw, 3.4rem); }
+p { margin: 0.8rem 0 0; max-width: 27em; text-wrap: pretty; text-shadow: 0 0 18px rgba(4, 8, 20, 0.9), 0 0 3px rgba(4, 8, 20, 0.6); }
+.plain #flight, .plain #way { display: none; }
+.plain main { position: static; padding: 3rem clamp(20px, 4vw, 64px); }
+.plain main section { position: static; opacity: 1; margin: 0 0 4rem; }
+</style>
+<link rel="stylesheet" href="css/room.css">
+<link rel="alternate" hreflang="en" href="https://the-nut.sinaida.eu/flight.html"><link rel="alternate" hreflang="ru" href="https://the-nut.sinaida.eu/flight.ru.html"><link rel="alternate" hreflang="x-default" href="https://the-nut.sinaida.eu/flight.html">
+</head>
+<body><noscript><p class="noscript" style="position:fixed;z-index:99;inset:0 0 auto;margin:0;padding:1rem;background:#f1e6d0;color:#2b1a1a;font:1.1rem/1.5 Georgia,serif">This page is drawn with JavaScript, which is switched off here. The whole story is also told <a style="color:#7d1a28" href="text.html">in words only</a>, with its <a style="color:#7d1a28" href="sources.html">sources</a> and the <a style="color:#7d1a28" href="privacy.html">privacy policy</a>.</p></noscript><canvas id="flight" role="img" aria-label="A model theatre in the snow, cut open like a doll’s house. The camera flies through a walnut, around the tree, through an ice crystal, out of a glass ball on a desk and back above the house."></canvas>
+<main>
+  <section data-from="0" data-to="0.09" style="opacity: 1"><h1>The Nut</h1><p>An art project about <cite>The Nutcracker</cite>. This is one flight through all of&nbsp;it.</p></section>
+  <section data-from="0.185" data-to="0.29"><h2>It starts with a nut nobody can&nbsp;crack</h2></section>
+  <section data-from="0.36" data-to="0.50"><h2>A&nbsp;tree begins to&nbsp;grow</h2></section>
+  <section data-from="0.625" data-to="0.70"><h2>The room disappears</h2></section>
+  <section data-from="0.775" data-to="0.875"><h2>A&nbsp;theatre orders a&nbsp;ballet</h2></section>
+  <section data-from="0.965" data-to="1"><h2>For two hours it&nbsp;is&nbsp;true</h2></section>
+</main>
+<div id="way"></div>
+<script type="module" src="js/flight-page.js"></script>
+<script type="module" src="js/room.js"></script>
+</body>
+</html>

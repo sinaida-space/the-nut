@@ -1,0 +1,21 @@
+# The Nut
+
+> An art project about the ballet The Nutcracker, made by Sinaida Krivchenko, a new media artist based in Prague.
+
+The Nut is independent and free for anyone to explore. It is drawn from published sources, and every fact links to its source. The site is a static web page with WebGL2 scenes and music played live in the browser. It has no accounts and no analytics.
+
+## Pages
+
+- [The story](https://the-nut.sinaida.eu/index.html): Hoffmann's tale of 1816, the first night of 1892, the cruel reviews, the hidden tree, New York in 1954, ten stagings and a globe of theatres.
+- [The godfather](https://the-nut.sinaida.eu/lens.html): readings of Drosselmeier.
+- [One evening](https://the-nut.sinaida.eu/evening.html): a night at the theatre.
+- [The adagio](https://the-nut.sinaida.eu/adagio.html): eight notes, and why people cry.
+- [How it began to snow](https://the-nut.sinaida.eu/snowfall.html): Balanchine and the way around the world.
+- [Ballet 101](https://the-nut.sinaida.eu/ballet101.html): one evening at the ballet in steps, for a first visit, with sources.
+- [Every road](https://the-nut.sinaida.eu/versions.html): one tale and its versions, a flight along lines of light, with sources.
+- [The study](https://the-nut.sinaida.eu/study.html): the questions that scholars ask about The Nutcracker, their answers, and a reading list of seventeen works, with sources.
+- [Only the words](https://the-nut.sinaida.eu/text.html): the whole story as plain text.
+- [One flight](https://the-nut.sinaida.eu/flight.html): through the nut, the tree and the snow.
+- [Sources](https://the-nut.sinaida.eu/sources.html): every source, and theatres by country.
+- [Privacy](https://the-nut.sinaida.eu/privacy.html)
+- [The whole site in Russian](https://the-nut.sinaida.eu/index.ru.html): every page has a Russian version, with .ru.html at the end of its name.
