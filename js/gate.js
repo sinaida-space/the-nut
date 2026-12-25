@@ -1,5 +1,6 @@
 // The first screen: a dark room, one low light, and a name covered with snow. Each letter lives on its own.
 import { veil } from './veil.js';
+import { air } from './air.js';
 import { quiet, power } from './power.js';
 
 // The overture’s own pulse, in eighths of a bar: when each of the six letters leaves the floor.
@@ -8,9 +9,11 @@ export function gate(door) {
   const canvas = door.querySelector('.snowed'), ember = door.querySelector('.ember'), letters = [...door.querySelectorAll('#gate-name i')];
   const cloth = veil(canvas); if (!cloth) return null;
   door.classList.add('lit'); cloth.fit();
+  // the same glitter and haze in both languages
+  const sheet = document.createElement('canvas'); sheet.className = 'flakes'; sheet.ariaHidden = 'true'; canvas.after(sheet); const sky = air(sheet);
   const born = performance.now(), light = { x: 0.36, y: 0.45, tx: 0, ty: 0, held: -1e9 }, hop = letters.map(() => 0);
   let alive = true, mood = '', since = 0, glow = 0, w = innerWidth, h = innerHeight, boxes = [], name = { x: 0.4, y: 0.4, w: 0.5, h: 0.4 }, slow = 0, seen = 0, waiting = 0;
-  const measure = () => { w = innerWidth; h = innerHeight; cloth.fit(); boxes = letters.map((l) => l.getBoundingClientRect()); { const a = boxes[0], z = boxes[5]; name = { x: (a.left + z.right) / 2 / w, y: (a.top + z.bottom) / 2 / h, w: (z.right - a.left) / w, h: (z.bottom - a.top) / h }; } if (quiet.matches) still(); };
+  const measure = () => { w = innerWidth; h = innerHeight; cloth.fit(); sky?.fit(); boxes = letters.map((l) => l.getBoundingClientRect()); { const a = boxes[0], z = boxes[5]; name = { x: (a.left + z.right) / 2 / w, y: (a.top + z.bottom) / 2 / h, w: (z.right - a.left) / w, h: (z.bottom - a.top) / h }; } if (quiet.matches) still(); };
   const move = (e) => { light.tx = e.clientX / w; light.ty = e.clientY / h; light.held = performance.now(); };
   function paint(now) {
     const t = (now - born) / 1000, calm = quiet.matches;
@@ -21,6 +24,7 @@ export function gate(door) {
     glow += ((mood === 'silence' ? 0.55 : mood === 'sound' ? 1.18 : 1) - glow) * (calm ? 1 : 0.02);
     ember.style.transform = `translate(${light.x * w}px, ${light.y * h}px) translate(-50%, -50%) scale(${(0.94 + 0.08 * flicker) * (0.8 + 0.2 * glow)})`;
     ember.style.opacity = (glow * flicker).toFixed(3);
+    sky?.draw(calm ? 9 : t + 40, calm ? [0, 0] : [light.x - 0.5, light.y - 0.5]);
     const beat = (now - since) / 1000 / EIGHTH;
     const words = letters.map((el, i) => {
       const b = boxes[i];
@@ -45,5 +49,5 @@ export function gate(door) {
   const feel = (m) => { if (m === mood) return; mood = m; since = performance.now(); };
   for (const b of door.querySelectorAll('.choice button')) { for (const e of ['pointerenter', 'focus']) b.addEventListener(e, () => feel(b.value)); for (const e of ['pointerleave', 'blur']) b.addEventListener(e, () => { if (!door.matches('.going')) feel(''); }); }
   canvas.addEventListener('webglcontextlost', () => { alive = false; door.classList.remove('lit'); });
-  return { leave() { alive = false; cancelAnimationFrame(waiting); removeEventListener('resize', measure); canvas.width = canvas.height = 1; canvas.remove(); }, feel };
+  return { leave() { alive = false; cancelAnimationFrame(waiting); removeEventListener('resize', measure); canvas.width = canvas.height = 1; canvas.remove(); sheet.remove(); }, feel };
 }

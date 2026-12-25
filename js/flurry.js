@@ -45,7 +45,7 @@ export function flurry(canvas) {
   const gl = canvas.getContext('webgl2', { alpha: true, antialias: false, depth: false, powerPreference: 'high-performance' }); if (!gl) return null;
   const prog = gl.createProgram();
   for (const [type, src] of [[gl.VERTEX_SHADER, '#version 300 es\nvoid main() { gl_Position = vec4(vec2[3](vec2(-1), vec2(3, -1), vec2(-1, 3))[gl_VertexID], 0., 1.); }'],
-    [gl.FRAGMENT_SHADER, `#version 300 es\nprecision highp float;\nprecision highp int;\nuniform vec2 size, lamp;\nuniform float time, strength, warm, ratio;\nout vec4 o;${FLURRY}\nvoid main() { vec2 p = vec2(gl_FragCoord.x, size.y * ratio - gl_FragCoord.y) / ratio; o = vec4(max(vec3(0.), flurry(p, size, lamp, time, warm)) * strength, 0.); }`]]) {
+    [gl.FRAGMENT_SHADER, `#version 300 es\nprecision highp float;\nprecision highp int;\nuniform vec2 size, lamp;\nuniform float time, strength, warm, ratio;\nout vec4 o;${FLURRY}\nvoid main() { vec2 p = vec2(gl_FragCoord.x, size.y * ratio - gl_FragCoord.y) / ratio; vec3 c = max(vec3(0.), flurry(p, size, lamp, time, warm)) * strength; o = vec4(c, min(1., max(c.r, max(c.g, c.b)))); }`]]) {
     const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); gl.attachShader(prog, s); gl.deleteShader(s);
   }
   gl.linkProgram(prog); if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return null;

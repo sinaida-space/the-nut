@@ -407,11 +407,18 @@ function enter(slowly) {
   curtain.born = performance.now(); root.classList.remove('waiting'); main.inert = false; door.hidden = true;
   run();
 }
-// Between the door and the story: a town at night, and a few words written by the snow. Any movement leads on.
+// The swing of the last scroll must not carry the reader through the first scene: it waits until the hand rests.
+function settle() {
+  const stop = new AbortController(), from = performance.now(); let timer = 0;
+  const free = () => { clearTimeout(timer); timer = setTimeout(() => stop.abort(), Math.max(450, from + 2200 - performance.now())); };
+  for (const type of ['wheel', 'touchmove']) addEventListener(type, (e) => { e.preventDefault(); free(); }, { passive: false, signal: stop.signal });
+  free();
+}
+// Between the door and the story: a few stars, and a few words written by the snow. Any movement leads on.
 function prelude() {
   const night = $('#hush'); night.hidden = false; night.focus({ preventScroll: true, focusVisible: false });
   overture(night, { calm: quiet.matches, done() {
-    night.classList.add('going'); enter(false); $('#contents').focus({ preventScroll: true, focusVisible: false });
+    night.classList.add('going'); settle(); enter(false); $('#contents').focus({ preventScroll: true, focusVisible: false });
     setTimeout(() => { night.hidden = true; }, quiet.matches ? 0 : 3300);
   } });
 }
