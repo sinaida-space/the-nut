@@ -311,7 +311,7 @@ export function veil(canvas) {
     ease() { coarse *= 1.4; for (const t of known.values()) t.key = ''; fit(); },
     forget() { for (const t of known.values()) t.key = ''; last = ''; },
     // part: 0 closed, 1 open. words: [{ el, settle, wear, alpha }]
-    draw({ part, words, time = 0, dim = 1, lamp = [0, 0], tone = [.95, .93, .91], drift = .5, shine = 1, spot = null }) {
+    draw({ part, words, time = 0, dim = 1, lamp = [0, 0], tone = [.95, .93, .91], drift = .5, shine = 1, spot = null, dust = 1 }) {
       const seen = words.filter((t) => t.alpha > 0.005 && t.settle > 0 && t.wear < 1).map((t) => ({ ...t, rect: t.el.getBoundingClientRect() })).filter(({ rect: r, pose }) => r.width && (pose || r.bottom > -200 && r.top < innerHeight + 200));
       // A still frame needs one draw.
       const key = JSON.stringify([part, part < 1 || words.length ? time : 0, spot, dim, seen.length ? lamp.map((v) => v.toFixed(3)) : 0, tone, seen.map((t) => [t.settle, t.wear, t.alpha, t.rect.top, t.rect.left, t.rect.width, t.el.textContent, t.pose])]);
@@ -331,7 +331,7 @@ export function veil(canvas) {
       gl.enable(gl.BLEND);
       const W = canvas.clientWidth, H = canvas.clientHeight, u = type.u, step = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
       const loose = Math.max(0, ...seen.map((t) => t.alpha * step(0, 0.22, t.settle) * (1 - step(0.35, 1, t.wear))));
-      if (loose > 0.01) { gl.useProgram(air.prog); gl.uniform4f(air.u.box, 0, 0, 1, 1); gl.uniform2f(air.u.size, W, H); gl.uniform2f(air.u.lamp, spot ? spot[0] / W : 0.6 + lamp[0] * 0.12, spot ? spot[1] / H : -0.04 + lamp[1] * 0.1); gl.uniform1f(air.u.warm, spot ? 1 : 0.75); gl.uniform1f(air.u.time, time); gl.uniform1f(air.u.alpha, loose * (spot ? 1 : 0.8)); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
+      if (loose > 0.01) { gl.useProgram(air.prog); gl.uniform4f(air.u.box, 0, 0, 1, 1); gl.uniform2f(air.u.size, W, H); gl.uniform2f(air.u.lamp, spot ? spot[0] / W : 0.6 + lamp[0] * 0.12, spot ? spot[1] / H : -0.04 + lamp[1] * 0.1); gl.uniform1f(air.u.warm, spot ? 1 : 0.75); gl.uniform1f(air.u.time, time); gl.uniform1f(air.u.alpha, loose * (spot ? 1 : 0.8) * dust); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
       for (const { el, rect, settle, wear, alpha, pose } of seen) {
         let t = known.get(el);
         if (t?.key !== `${rect.width.toFixed(1)} ${rect.height.toFixed(1)} ${el.textContent}`) t = cut(el, rect);

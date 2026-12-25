@@ -1,4 +1,4 @@
-// The night before the story: under a few stars, snow writes the opening words.
+// The night before the story: under a few stars the opening words come up, and snow settles on them.
 import { power } from './power.js';
 import { air } from './air.js';
 
@@ -105,8 +105,7 @@ function measureWords(ps, dpr, r) {
         const ln = lineList[li], d = Math.abs(vy - (ln.y + ln.h * 0.5));
         if (d < bestD) { bestD = d; match = li; }
       }
-      const ln = lineList[match], u = clamp((vx - ln.x) / Math.max(1, ln.w), 0, 1);
-      const arrive = ln.t0 + (ln.t1 - ln.t0) * clamp(u + (r() - 0.5) * 0.14, 0, 1);
+      const ln = lineList[match], arrive = tBase + P_DUR * (0.12 + 0.8 * r());
       const top = (iy === 0 || img[((iy - 1) * pw + ix) * 4 + 3] < 28) && glit < 28 && r() < 0.09;
       if (top) glit++;
       chunk.push(vx, vy, arrive, (ln.cap ? 1 : 0) | (top ? 2 : 0) | (pi << 2));
@@ -124,14 +123,37 @@ function measureWords(ps, dpr, r) {
     ph[k] = r() * 6.283; sz[k] = (flg[k] & 1 ? 1.4 : 0.95) + r() * 0.9;
     scx[k] = (r() - 0.35) * 75; scy[k] = 42 + r() * 95;
   }
-  const lnN = lineList.length, lPi = new Uint8Array(lnN), lx = new Float32Array(lnN), ly = new Float32Array(lnN), lw = new Float32Array(lnN), lh = new Float32Array(lnN), lT0 = new Float32Array(lnN), lT1 = new Float32Array(lnN), lCap = new Uint8Array(lnN);
-  for (let i = 0; i < lnN; i++) { const l = lineList[i]; lPi[i] = l.pi; lx[i] = l.x; ly[i] = l.y; lw[i] = l.w; lh[i] = l.h; lT0[i] = l.t0; lT1[i] = l.t1; lCap[i] = l.cap ? 1 : 0; }
-  return { canvases, boxes: new Float32Array(boxes), lines: { n: lnN, pi: lPi, x: lx, y: ly, w: lw, h: lh, t0: lT0, t1: lT1, cap: lCap }, pts: { n, x: px, y: py, sx, sy, arr, flt, ph, sz, scx, scy, flg } };
+  return { canvases, boxes: new Float32Array(boxes), pts: { n, x: px, y: py, sx, sy, arr, flt, ph, sz, scx, scy, flg } };
+}
+
+// On a phone the words are not drawn by snow: whole paragraphs come up out of the dark, and nothing runs in between.
+function plain(ps, canvas, { night, on, ac, done }) {
+  if (canvas) canvas.style.display = 'none';
+  const born = performance.now(); let shown = false, left = false, y0 = null;
+  ps.forEach((p, i) => { p.style.opacity = '0'; p.style.transition = `opacity 0.9s ease ${0.2 + i * 1.1}s`; });
+  void night.offsetHeight;
+  for (const p of ps) p.style.opacity = '1';
+  const all = () => { shown = true; for (const p of ps) p.style.transition = 'opacity 0.3s'; };
+  function move() {
+    if (left) return;
+    if (!shown && performance.now() - born < 3300) return all();
+    left = true; ac.abort();
+    for (const p of ps) { p.style.transition = 'opacity 0.6s'; p.style.opacity = '0'; }
+    done();
+  }
+  // one swipe or tap is one step
+  on(night, 'touchstart', (e) => { y0 = e.touches[0].clientY; }, { passive: true });
+  on(night, 'touchend', (e) => { if (y0 !== null && Math.abs(e.changedTouches[0].clientY - y0) > 24) { e.preventDefault(); move(); } y0 = null; });
+  on(night, 'click', move);
+  on(night, 'wheel', (e) => { e.preventDefault(); move(); }, { passive: false });
+  on(window, 'keydown', (e) => { if (e.repeat || e.metaKey || e.ctrlKey || e.altKey || !KEYS.has(e.key)) return; e.preventDefault(); move(); });
+  return { go: move };
 }
 
 export function prelude(night, { calm, done }) {
   const canvas = night.querySelector('canvas'), ctx = canvas?.getContext('2d'), ps = [...night.querySelectorAll('.told p')];
   const ac = new AbortController(), on = (t, e, f, o) => t.addEventListener(e, f, { signal: ac.signal, ...o });
+  if (!calm && (power.phone || power.tablet || power.light)) return plain(ps, canvas, { night, on, ac, done });
   // the sky lies under the words
   const sheet = document.createElement('canvas'); sheet.ariaHidden = 'true'; canvas?.after(sheet); const haze = air(sheet);
   const pOp = new Float32Array(ps.length).fill(-1);
@@ -154,24 +176,6 @@ export function prelude(night, { calm, done }) {
     } else { showAll(); elapsed = 12; wTime = END_T; allWritten = true; }
   }
 
-  function drawLineMasked(pc, bx, by, lx, ly, lw, lh, prog, alpha) {
-    const x0 = lx - 2, x1 = lx + lw + 3, y0 = ly - 3, y1 = ly + lh + 3, lead = lx + (lw + 36) * prog;
-    const blit = (ax, bx2, a) => {
-      const sx = Math.max(0, (ax - bx) * dpr), sx2 = Math.min(pc.width, (bx2 - bx) * dpr);
-      const sy = Math.max(0, (y0 - by) * dpr), sy2 = Math.min(pc.height, (y1 - by) * dpr);
-      if (sx2 - sx > 0.5 && sy2 - sy > 0.5) {
-        ctx.globalAlpha = a;
-        ctx.drawImage(pc, sx, sy, sx2 - sx, sy2 - sy, bx + sx / dpr, by + sy / dpr, (sx2 - sx) / dpr, (sy2 - sy) / dpr);
-      }
-    };
-    const solidEnd = Math.min(x1, lead - 36);
-    if (solidEnd > x0) blit(x0, solidEnd, alpha);
-    for (let s = 0; s < 6; s++) {
-      const a0 = Math.max(x0, lead - 36 + s * 6), a1 = Math.min(x1, a0 + 6);
-      if (a1 > a0) { const t = 1 - (s + 0.5) / 6; blit(a0, a1, alpha * t * t * (3 - 2 * t)); }
-    }
-  }
-
   function paint(dt) {
     if (!W) return;
     if (dt > 0) {
@@ -191,23 +195,15 @@ export function prelude(night, { calm, done }) {
 
     // Words written by falling snow, masked canvas letters, DOM handoff and scattering on leave.
     if (words && !calm) {
-      const { canvases, boxes, lines, pts } = words;
+      const { canvases, boxes, pts } = words;
       for (let pi = 0; pi < canvases.length; pi++) {
         const bx = boxes[pi * 4], by = boxes[pi * 4 + 1], bw = boxes[pi * 4 + 2], bh = boxes[pi * 4 + 3];
-        const pEnd = (P_START[pi] ?? 1.2 + pi * 3.2) + P_DUR;
         if (leaving) {
           setP(pi, 0);
           if (wTime > (P_START[pi] ?? 0)) { const a = Math.max(0, 1 - leaveT / 0.9); if (a > 0.005) { ctx.globalAlpha = a; ctx.drawImage(canvases[pi], bx, by, bw, bh); } }
-        } else if (wTime >= pEnd) {
-          const cf = clamp((wTime - pEnd) / P_FADE, 0, 1), ca = 1 - cf * cf;
-          setP(pi, cf); if (ca > 0.005) { ctx.globalAlpha = ca; ctx.drawImage(canvases[pi], bx, by, bw, bh); }
-        } else if (wTime >= (P_START[pi] ?? 0) - 0.05) {
-          setP(pi, 0);
-          for (let li = 0; li < lines.n; li++) {
-            if (lines.pi[li] !== pi) continue;
-            const prog = clamp((wTime - lines.t0[li]) / Math.max(0.05, lines.t1[li] - lines.t0[li]), 0, 1);
-            if (prog > 0) drawLineMasked(canvases[pi], bx, by, lines.x[li], lines.y[li], lines.w[li], lines.h[li], prog, 1);
-          }
+        } else {
+          // a paragraph comes out of the dark whole, never in strips; the snow only settles on it
+          const a = clamp((wTime - (P_START[pi] ?? 0)) / (P_DUR * 0.8), 0, 1); setP(pi, a * a * (3 - 2 * a));
         }
       }
       for (let i = 0; i < pts.n; i++) {

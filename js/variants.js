@@ -14,13 +14,15 @@ import { eggs } from './eggs.js';
 import { power, quiet, rest, choose } from './power.js';
 import { garland } from './garland.js';
 import { gate } from './gate.js';
+import { phone, pocket, ball } from './phone.js';
 const $ = (s, from = document) => from.querySelector(s), $$ = (s, from = document) => [...from.querySelectorAll(s)];
 const make = (tag, props = {}, ...kids) => { const el = Object.assign(document.createElement(tag), props); el.append(...kids); return el; };
 
 $$('.beat h2, .tree h3, #bill, .earth h2, dialog h3').forEach((t) => capitals(t));
 $$('.beat h1').forEach((t) => capitals(t, true));
 const root = document.documentElement, canvas = $('#film'), front = $('#veil');
-let surface = dream(canvas), cloth = surface && veil(front), reveil = null;
+// a phone reads the story as a plain page: no pinned scenes, nothing redrawn under the finger
+let surface = power.phone ? null : dream(canvas), cloth = surface && veil(front), reveil = null;
 const acts = $$('.act').map((el) => ({ el, id: el.id, name: el.dataset.film, base: +el.dataset.base, count: Math.min(+el.dataset.count, el.dataset.film === 'orbit' ? 120 : power.frames), full: +el.dataset.count, frames: [], asked: false, beats: $$('.beat', el), through: 0, eased: 0 }));
 // every scene knows its place in the journey, the sheets of its title and where its subject stands
 { let seed = 0; for (const a of acts) { a.seed = seed; seed += Math.max(1, a.beats.length); a.sheets = a.beats.map((b) => $$('.l', b)); a.says = a.beats.map((b) => $('.say', b)); a.cams = a.beats.map((b) => (b.dataset.cam ? b.dataset.cam.split(',').map(Number) : [0, 0, 1])); a.calm = a.beats.map((b) => b.classList.contains('still')); } }
@@ -158,6 +160,7 @@ function read(now = performance.now()) {
   }
   const s = box(stage);
   globe.on = s.top <= mid && s.bottom > mid;
+  if (!surface) return; // without the pictures the page is a plain text, and nothing is hidden
   globe.through = clamp((innerHeight * 0.5 - s.top) / Math.max(1, s.height - innerHeight * 0.5));
   const g = globe.through, shown = smooth(0.66, 0.8, g);
   stage.style.setProperty('--panel', (shown * clear).toFixed(3)); stage.classList.toggle('ready', shown > 0.5);
@@ -343,6 +346,7 @@ function run() {
   if (running) turn = requestAnimationFrame(loop); else { read(); paint(); }
 }
 if (surface && power.light) { surface.ease(); cloth?.ease(); eased = 1; }
+else if (surface && power.phone) surface.ease(); // a phone starts with a lighter picture, the letters stay sharp
 if (surface && cloth) root.classList.add('typed');
 if (!surface) root.classList.add('flat');
 // without motion the page is drawn once per change, in step with the screen, and once more when it has settled
@@ -382,6 +386,8 @@ let touched = false;
 addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') { touched = true; hand = [e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2]; if (lid && !quiet.matches) { lid.style.setProperty('--sx', (-hand[0]).toFixed(2)); lid.style.setProperty('--sy', hand[1].toFixed(2)); } } }, { passive: true });
 document.addEventListener('visibilitychange', () => { hall.hush(document.hidden); run(); });
 quiet.addEventListener('change', run);
+// the stage of a phone is built once, moving or calm: the other one needs a new start
+if (power.phone) quiet.addEventListener('change', () => { if (laid) location.reload(); });
 // a graphics card may drop its memory; the scene is then set up again
 for (const c of [canvas, front]) {
   c.addEventListener('webglcontextlost', (e) => { e.preventDefault(); running = false; cancelAnimationFrame(turn); turn = 0; power.light = true; });
@@ -391,6 +397,7 @@ for (const c of [canvas, front]) {
   });
 }
 $('main').addEventListener('focusin', (e) => {
+  if (!surface) return;
   if (e.target.closest('.panel') && !stage.classList.contains('ready')) return scrollTo(0, stage.offsetTop + stage.offsetHeight - innerHeight);
   const beat = e.target.closest('.beat');
   if (!beat?.classList.contains('away')) return;
@@ -410,12 +417,21 @@ function enter(slowly) {
 // The swing of the last scroll must not carry the reader through the first scene: it waits until the hand rests.
 function settle() {
   const stop = new AbortController(), from = performance.now(); let timer = 0;
-  const free = () => { clearTimeout(timer); timer = setTimeout(() => stop.abort(), Math.max(450, from + 2200 - performance.now())); };
+  // never longer than three seconds, however restless the hand
+  const free = () => { clearTimeout(timer); timer = setTimeout(() => stop.abort(), Math.max(0, Math.min(from + 3000 - performance.now(), Math.max(450, from + (power.phone ? 700 : 2200) - performance.now())))); };
   for (const type of ['wheel', 'touchmove']) addEventListener(type, (e) => { e.preventDefault(); free(); }, { passive: false, signal: stop.signal });
   free();
 }
+// The pictures of the phone page are laid once, after the opening words are in place.
+let laid = false;
+const lay = () => { if (!laid && power.phone) { laid = true; phone({ still: quiet.matches }); } };
 // Between the door and the story: a few stars, and a few words written by the snow. Any movement leads on.
 function prelude() {
+  // on a phone nothing lies over the page: the opening words are its first lines, read by the same thumb
+  if (power.phone) {
+    const words = $('#hush .told'); words.className = 'told opening'; main.prepend(words);
+    lay(); enter(false); scrollTo(0, 0); return;
+  }
   const night = $('#hush'); night.hidden = false; night.focus({ preventScroll: true, focusVisible: false });
   overture(night, { calm: quiet.matches, done() {
     night.classList.add('going'); settle(); enter(false); $('#contents').focus({ preventScroll: true, focusVisible: false });
@@ -424,12 +440,13 @@ function prelude() {
 }
 curtain.born = performance.now();
 if (keep.get()) {
-  enter(false);
+  lay(); enter(false);
   // a browser lets sound begin only after a touch
   if (keep.get() === 'sound') { bell.setAttribute('aria-pressed', true); addEventListener('pointerdown', (e) => { if (!e.target.closest('#sound')) ring(true); }, { once: true }); }
 } else {
   main.inert = true; root.classList.add('waiting');
   const begin = () => {
+    if (power.phone) pocket(door);
     door.hidden = false; const room = gate(door);
     for (const b of $$('button', door)) b.addEventListener('click', () => {
       if (door.classList.contains('going')) return;
@@ -480,5 +497,6 @@ for (const d of $$('dialog')) {
 eggs({ scene: () => (active.name === 'chest' ? 'chest' : active.id ?? 'story'), busy: () => !curtain.entered || !!open || !!lid || globe.on, note: (x) => { if (hall.on) hall.key([1046.5, 1174.7, 1318.5, 1568, 1760, 2093][Math.min(5, Math.floor(x * 6))]); } });
 
 // The globe.
-atlas({ $, $$, make, globe, canvas, surface: () => surface, paint: () => { if (!running) paint(); }, chosen: () => { named = performance.now(); read(); }, dive }).then((wrap) => { reveil = wrap; }).catch(() => { /* the story goes on without the globe */ });
+const small = power.phone && ball($('#ball'), globe, () => quiet.matches);
+atlas({ $, $$, make, globe, canvas: small ? small.canvas : canvas, surface: () => small || surface, paint: () => { if (small) small.paint(); if (!running) paint(); }, chosen: () => { named = performance.now(); read(); }, dive }).then((wrap) => { reveil = wrap; }).catch(() => { /* the story goes on without the globe */ });
 run();
