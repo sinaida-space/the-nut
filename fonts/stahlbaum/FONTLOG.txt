@@ -1,0 +1,16 @@
+FONTLOG for Stahlbaum
+
+Stahlbaum is the display typeface of The Nut (https://sinaida.eu), in two files:
+Stahlbaum for titles and Stahlbaum Initials for the first letter.
+
+Version 1.000, December 2026, Sinaida Krivchenko
+- Capitals and figures are derived from Bigelow Rules, 2012, Astigmatic: heavier
+  stems, new spacing, a second drawing.
+- Small letters and punctuation are derived from Imbue, 2020, The Imbue Project
+  Authors: one optical size, a second drawing.
+- Cyrillic is new, put together from the parts of the Latin letters.
+- Two notes, a star and a snowflake are new.
+- The weight axis runs from Evening (100) to Midnight (900). At midnight the
+  letters bend, leave the baseline, and the initials grow curls.
+- Stahlbaum is a modified version. It is neither made nor endorsed by the
+  authors of the two source typefaces.

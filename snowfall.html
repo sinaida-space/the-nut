@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How it began to snow, The Nut</title>
+<link rel="icon" href="favicon.ico" sizes="32x32"><link rel="icon" href="assets/icons/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png"><link rel="manifest" href="site.webmanifest"><meta name="theme-color" content="#0a0610">
+<meta name="description" content="Balanchine, and the way of The Nutcracker around the world. By sinaida.eu"><meta name="author" content="sinaida.eu"><link rel="author" href="humans.txt" type="text/plain"><link rel="canonical" href="https://the-nut.sinaida.eu/snowfall.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="The Nut by sinaida.eu"><meta property="og:title" content="How it began to snow"><meta property="og:description" content="Balanchine, and the way of The Nutcracker around the world. By sinaida.eu"><meta property="og:url" content="https://the-nut.sinaida.eu/snowfall.html"><meta property="og:image" content="https://the-nut.sinaida.eu/assets/og.jpg"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="The Nut, an art project about The Nutcracker, by sinaida.eu"><meta name="twitter:card" content="summary_large_image">
+<style>
+:root { color-scheme: dark; --ice: #cfe0f7; }
+* { box-sizing: border-box; }
+html { background: #060b1a; -webkit-text-size-adjust: 100%; }
+body { margin: 0; color: #f1f3f9; font: 400 18px/1.55 'Old Standard', Georgia, serif; overflow-x: clip; }
+a { color: inherit; text-decoration-color: rgba(207, 224, 247, 0.45); text-underline-offset: 0.18em; }
+a:hover { text-decoration-color: currentColor; }
+:focus-visible { outline: 2px solid var(--ice); outline-offset: 4px; border-radius: 2px; }
+#snow { position: fixed; inset: 0; width: 100%; height: 100vh; height: 100lvh; opacity: 0; transition: opacity 1.6s; }
+.ready #snow { opacity: 1; }
+#way { height: 2090vh; }
+#words { position: fixed; inset: 0; pointer-events: none; }
+#words section { position: absolute; inset: auto clamp(20px, 4vw, 64px) clamp(28px, 7vh, 72px); max-width: 33rem; opacity: 0; visibility: hidden; }
+#words section::before { content: ''; position: absolute; z-index: -1; inset: -6rem -9rem -8rem -8rem; background: radial-gradient(closest-side, rgba(5, 9, 24, 0.8), rgba(5, 9, 24, 0.5) 50%, transparent); }
+#words section:first-child { opacity: 1; visibility: visible; }
+#words a { pointer-events: auto; }
+h1, h2 { margin: 0; font-weight: 700; letter-spacing: -0.04em; line-height: 1; text-wrap: balance; }
+h1 { font-size: clamp(2.6rem, 6vw, 5.4rem); }
+h2 { font-size: clamp(1.9rem, 3.5vw, 3.2rem); }
+p { margin: 0.8rem 0 0; max-width: 34em; text-wrap: pretty; }
+#pins { position: fixed; inset: 0; pointer-events: none; overflow: clip; }
+#pins span { position: absolute; left: 0; top: 0; font-size: 14px; line-height: 1.25; white-space: nowrap; opacity: 0; will-change: transform; text-shadow: 0 0 12px #050918, 0 0 3px #050918; }
+#pins b { display: block; font-size: 17px; font-weight: 650; }
+#tools { position: fixed; z-index: 3; align-items: baseline; top: clamp(14px, 2.4vh, 26px); right: clamp(16px, 4vw, 64px); display: flex; gap: 0.4rem 1.4rem; flex-wrap: wrap; justify-content: flex-end; font-size: 15px; }
+#tools a, #tools button { color: inherit; background: none; border: 0; padding: 0.55rem 0; font: inherit; cursor: pointer; text-decoration: none; opacity: 0.85; min-height: 44px; }
+#tools a:hover, #tools button:hover, #tools [aria-current], #tools [aria-pressed=true] { opacity: 1; text-decoration: underline; text-underline-offset: 0.35em; }
+#tools::before { content: ''; position: absolute; z-index: -1; inset: -4rem -8rem -3.5rem -6rem; background: radial-gradient(closest-side, rgba(5, 9, 24, 0.72), transparent); pointer-events: none; }
+cite { font-style: italic; }
+#sources li:target { color: #fff; text-decoration: underline; text-decoration-color: #e0607a; text-underline-offset: 0.25em; }
+/* the year arrives with the glitter */
+#words .year { inset: 0; max-width: none; display: grid; align-content: center; justify-items: center; text-align: center; padding: 0 20px 6vh; }
+#words .year::before { content: none; }
+.year .when { display: block; font-size: clamp(8rem, 25vw, 25rem); line-height: 0.8; letter-spacing: -0.075em; font-weight: 800; text-shadow: 0 0 60px rgba(5, 9, 24, 0.75); }
+.year .where { display: block; margin-top: 0.35em; font-size: clamp(2.4rem, 6vw, 5.6rem); letter-spacing: -0.05em; text-shadow: 0 0 30px #050918, 0 0 8px rgba(5, 9, 24, 0.8); }
+.year p { text-shadow: 0 0 16px #050918, 0 0 5px #050918; }
+/* what the colours of the globe mean */
+.key { list-style: none; margin: 1rem 0 0; padding: 0; font-size: 15px; line-height: 1.35; }
+.key li { padding: 0.22rem 0 0.22rem 1.6rem; position: relative; } .key b { font-weight: 700; }
+.key li::before { content: ''; position: absolute; left: 0; top: 0.5rem; width: 0.85rem; height: 0.85rem; border-radius: 50%; background: var(--c); box-shadow: 0 0 10px var(--c); }
+.key li:last-child::before { box-shadow: none; }
+.key + p { font-size: 15px; margin-top: 0.7rem; }
+/* the globe can be turned by hand */
+#globe { position: fixed; left: 0; top: 0; border-radius: 50%; cursor: grab; touch-action: pan-y; visibility: hidden; user-select: none; -webkit-user-select: none; }
+#globe:active { cursor: grabbing; } #globe:focus-visible { border-radius: 50%; }
+#here { position: fixed; left: 0; top: 0; margin: 0; max-width: calc(100vw - 32px); text-align: center; font-size: 17px; line-height: 1.25; visibility: hidden; pointer-events: none; text-shadow: 0 0 12px #050918, 0 0 4px #050918; }
+#here b { display: block; font-size: 20px; font-weight: 700; }
+#here b::before { content: ''; display: inline-block; width: 0.6em; height: 0.6em; margin-right: 0.4em; border-radius: 50%; background: var(--c, #f1f5ff); } #here .local { --c: #3fc4bf; } #here .tour { --c: #f2708c; } #here .open { --c: #7b7f94; }
+#veil { position: fixed; inset: 0; z-index: 1; background: #050918; opacity: 0; pointer-events: none; }
+sup a { text-decoration: none; padding: 0.5em 0.25em; margin: 0 -0.1em; font-size: 0.72rem; color: var(--ice); } sup { line-height: 0; }
+[data-story='1'] .two, [data-story='2'] .one { display: none; }
+.plain #snow, .plain #way, .plain #pins, .plain #sound, .plain #globe, .plain #here, .plain #veil { display: none; }
+.plain #words { position: static; padding: 7rem clamp(20px, 4vw, 64px) 0; } .plain #words section { position: static; opacity: 1; visibility: visible; margin-bottom: 4rem; } .plain #words section::before { content: none; }
+@media (max-width: 700px) { body { font-size: 17px; } #words section { bottom: 26px; } #pins span { font-size: 13px; } #pins b { font-size: 15px; } #tools { gap: 0 1rem; } .key, .key + p { font-size: 14px; } .key { margin-top: 0.6rem; } .key li { padding-block: 0.1rem; } .key li::before { top: 0.3rem; } #words .last h2 { font-size: 1.6rem; } #words .last p { margin-top: 0.5rem; } #here { font-size: 14px; } #here b { font-size: 16px; } }
+</style>
+<link rel="stylesheet" href="css/snowfall-read.css">
+<script src="js/early.js"></script>
+<link rel="stylesheet" href="css/room.css">
+<link rel="alternate" hreflang="en" href="https://the-nut.sinaida.eu/snowfall.html"><link rel="alternate" hreflang="ru" href="https://the-nut.sinaida.eu/snowfall.ru.html"><link rel="alternate" hreflang="x-default" href="https://the-nut.sinaida.eu/snowfall.html">
+</head>
+<body data-story="1"><noscript><p class="noscript" style="position:fixed;z-index:99;inset:0 0 auto;margin:0;padding:1rem;background:#f1e6d0;color:#2b1a1a;font:1.1rem/1.5 Georgia,serif">This page is drawn with JavaScript, which is switched off here. The whole story is also told <a style="color:#7d1a28" href="text.html">in words only</a>, with its <a style="color:#7d1a28" href="sources.html">sources</a> and the <a style="color:#7d1a28" href="privacy.html">privacy policy</a>.</p></noscript><canvas id="snow" role="img" aria-label="An ice crystal breaks. Its core survives, grows six short arms, then bursts into branches. The snow that follows falls on a turning Earth, on the countries where The Nutcracker is known to have been danced."></canvas>
+<div id="pins" aria-hidden="true"></div>
+<div id="globe" role="slider" tabindex="0" aria-label="Turn the globe" aria-valuemin="-180" aria-valuemax="180" aria-valuenow="0"></div><p id="here" aria-hidden="true"></p>
+<nav id="tools" aria-label="Scene"><button type="button" id="sound" aria-pressed="false">Turn sound on</button></nav>
+<main id="words">
+  <section data-from="0" data-to="0.055"><h1>How it began to&nbsp;snow</h1><p>St&nbsp;Petersburg, December 1892. One theatre, one new ballet: <cite>The Nutcracker</cite>.</p></section>
+  <section data-from="0.075" data-to="0.185"><h2>The first night cracks</h2><p>The critics are unhappy. Among their complaints: too many children on&nbsp;the&nbsp;stage.<sup><a href="#s-fortune" aria-label="Source 1">1</a></sup></p></section>
+  <section data-from="0.21" data-to="0.462"><h2><span class="one">A&nbsp;core survives</span><span class="two">A&nbsp;little frost holds</span></h2><p>One staging here, another there. For&nbsp;sixty years <span class="one">the crystal grows slowly, and&nbsp;each arm goes its own way.</span><span class="two">small crystals form, far apart, in&nbsp;their own&nbsp;time.</span><sup><a href="#s-atlas" aria-label="Source 2">2</a></sup></p></section>
+  <section data-from="0.466" data-to="0.503"><p>George Balanchine danced in&nbsp;this ballet as a&nbsp;boy. Now he&nbsp;stages it himself.<sup><a href="#s-nycb" aria-label="Source 3">3</a></sup></p></section>
+  <section class="year" data-from="0.505" data-to="0.562"><h2><span class="when">1954</span> <span class="where">New&nbsp;York</span></h2><p>2&nbsp;February, City Center of&nbsp;Music and&nbsp;Drama<sup><a href="#s-nycb" aria-label="Source 3">3</a></sup></p></section>
+  <section data-from="0.565" data-to="0.612"><h2>He bets on children</h2><p>What the critics of&nbsp;1892 disliked becomes the plan. “So he puts in lots of children whose parents will buy tickets,” says the historian Jennifer Fisher.<sup><a href="#s-fortune" aria-label="Source 1">1</a></sup></p></section>
+  <section data-from="0.62" data-to="0.695"><h2>The families still come</h2><p>More than 120 children, in&nbsp;two casts, share the New York run today.<sup><a href="#s-nycb" aria-label="Source 3">3</a></sup> In&nbsp;Utah, Ballet West rotates 300, and&nbsp;their relatives keep buying seats.<sup><a href="#s-npr" aria-label="Source 4">4</a></sup></p></section>
+  <section data-from="0.71" data-to="0.775"><h2>Then everyone wants one</h2><p>In&nbsp;1957 the staging goes out on national television.<sup><a href="#s-natgeo" aria-label="Source 5">5</a></sup> Its success prompts other companies to&nbsp;make their own.<sup><a href="#s-nycb" aria-label="Source 3">3</a></sup></p></section>
+  <section data-from="0.79" data-to="0.88"><h2>It snows every winter</h2><p>One ballet brings New York City Ballet about 45&nbsp;per&nbsp;cent of&nbsp;a&nbsp;year’s ticket income.<sup><a href="#s-npr" aria-label="Source 4">4</a></sup></p></section>
+  <section class="last" data-from="0.905" data-to="1"><h2>And the snow goes around the&nbsp;world</h2><p>So who was this man, and what should you look for when his dancers come on?</p><ul class="key">
+    <li style="--c: #f1f5ff"><b>90</b> countries and territories: danced by&nbsp;a&nbsp;company or&nbsp;in&nbsp;a&nbsp;main theatre</li>
+    <li style="--c: #3fc4bf"><b>27</b>: danced on a&nbsp;smaller scale, often by&nbsp;a&nbsp;ballet&nbsp;school</li>
+    <li style="--c: #f2708c"><b>11</b>: seen when a&nbsp;company came on&nbsp;tour</li>
+    <li style="--c: #4a4d5e"><b>77</b>: not known&nbsp;yet</li></ul><p><a href="sources.html#map">Every country with its&nbsp;sources</a></p></section>
+</main>
+<div id="way"></div>
+<div id="veil"></div>
+<article id="read">
+  <section id="walk"><div class="stage"><canvas aria-hidden="true"></canvas>
+    <div data-at="226 282" data-small="345 316" style="--w: 62rem"><h2 class="title">Balanchine 101</h2></div>
+    <p data-at="318 392" data-small="366 394" style="--w: 24rem">Georgi Balanchivadze was born in&nbsp;St&nbsp;Petersburg in <span class="big">1904.</span></p>
+    <p data-at="420 256" style="--w: 25rem">He left in&nbsp;1924, worked for Diaghilev, and&nbsp;opened a&nbsp;school in&nbsp;New York in <span class="big">1934.</span></p>
+    <p data-at="484 386" style="--w: 24rem">New York City Ballet followed in <span class="big">1948.</span></p>
+    <p data-at="586 236" style="--w: 34rem">He&nbsp;made more than <span class="big">400&nbsp;works.<sup><a href="#s-bio" aria-label="Source 6">6</a></sup></span></p>
+    <div data-at="765 338" style="--w: 30rem"><h3>Why he matters if you only came to watch</h3><p>You need no plot summary. He&nbsp;usually kept story in&nbsp;the&nbsp;background and wanted the&nbsp;dance itself to&nbsp;be the&nbsp;star.<sup><a href="#s-gb" aria-label="Source 7">7</a></sup> If&nbsp;you can follow music, you can follow&nbsp;Balanchine.</p></div>
+    <div data-at="546 432" style="--w: 25rem"><h3>What he changed</h3><p>He took classical ballet and made it faster, longer and more open.<sup><a href="#s-dancing" aria-label="Source 10">10</a></sup> You do not have to&nbsp;know the&nbsp;steps to&nbsp;see the&nbsp;difference.</p></div>
+    <ul>
+      <li class="item" data-at="704 446" style="--w: 21rem"><b>Turns come as a&nbsp;surprise.</b>Usually you can see a&nbsp;dancer prepare to&nbsp;spin. His dancers start from a&nbsp;long, stretched pose, so the&nbsp;spin seems to&nbsp;come from&nbsp;nowhere.<sup><a href="#s-pirouette" aria-label="Source 8">8</a></sup></li>
+      <li class="item" data-at="546 520" style="--w: 21rem"><b>Hands stay alive.</b>The&nbsp;palm is soft and round, and you can see every finger.<sup><a href="#s-pilarre" aria-label="Source 9">9</a></sup></li>
+      <li class="item" data-at="700 512" style="--w: 21rem"><b>Dancers look at&nbsp;you.</b>As they spin, their eyes keep coming back to&nbsp;the&nbsp;audience.<sup><a href="#s-sab" aria-label="Source 11">11</a></sup></li>
+      <li class="item" data-at="640 578" style="--w: 23rem"><b>The&nbsp;body is always ready to&nbsp;go.</b>The&nbsp;weight stays a&nbsp;little forward, so&nbsp;the&nbsp;dancer is ready before the&nbsp;beat arrives.<sup><a href="#s-pilarre" aria-label="Source 9">9</a></sup></li>
+    </ul></div></section>
+
+  <section id="look"><h3>What to look for in his Nutcracker</h3><ul>
+    <li>In&nbsp;the&nbsp;Waltz of&nbsp;the&nbsp;Flowers, watch the&nbsp;hands.</li>
+    <li>In&nbsp;the&nbsp;spins, watch the&nbsp;eyes: how often do&nbsp;they come back to&nbsp;you?</li>
+    <li>The&nbsp;dancer with the&nbsp;hoop is called Candy Cane. As&nbsp;a&nbsp;young man Balanchine was best known for this very&nbsp;part.<sup><a href="#s-seventy" aria-label="Source 12">12</a></sup></li>
+    <li>The&nbsp;little angels who meet the&nbsp;Sugar Plum Fairy are the&nbsp;youngest pupils of&nbsp;his&nbsp;school.<sup><a href="#s-seventy" aria-label="Source 12">12</a></sup></li>
+  </ul></section>
+
+  <section id="break"><div class="stage"><canvas aria-hidden="true"></canvas>
+    <div data-at="62 190" data-small="585 380" style="--w: 38rem"><h2 class="ask">So why did it explode?</h2><p>No single cause is proven. The sources name several that worked together:</p></div>
+    <ul>
+      <li data-at="336 424" style="--w: 29rem">Children on stage bring families into the seats.<sup><a href="#s-fortune" aria-label="Source 1">1</a> <a href="#s-npr" aria-label="Source 4">4</a></sup></li>
+      <li data-at="622 104" style="--w: 29rem">A ballet school supplies much of the cast, pays tuition and brings an audience with it.<sup><a href="#s-fortune" aria-label="Source 1">1</a></sup></li>
+      <li data-at="622 388" style="--w: 29rem">Television showed the ballet to the whole country.<sup><a href="#s-natgeo" aria-label="Source 5">5</a></sup></li>
+      <li data-at="1022 322" style="--w: 29rem">Dancers opened studios of their own and took the ballet along.<sup><a href="#s-fortune" aria-label="Source 1">1</a></sup></li>
+      <li data-at="1150 186" style="--w: 30rem">It pays for the rest of the year. In&nbsp;a Dance/USA survey, <cite>Nutcracker</cite> and holiday shows made up <span class="big">48&nbsp;per&nbsp;cent</span> of companies’ season revenue on&nbsp;average.<sup><a href="#s-danceusa" aria-label="Source 13">13</a></sup></li>
+    </ul></div></section>
+
+  <section id="yours"><img src="media/snowfall/glass-whole.webp" width="2000" height="900" loading="lazy" alt=""><h2>Do you know another Nutcracker?</h2><div><p>This page is one point of&nbsp;view, and some good stories are surely missing. If&nbsp;you know one, or&nbsp;see a&nbsp;mistake, please write.</p><p><a class="tell" href="https://sinaida.eu">Send your&nbsp;story</a></p><p class="aside">Would you rather share it with everyone? <a href="https://github.com/sinaida-space/the-nut/issues">Leave a&nbsp;public note on the&nbsp;project page</a>. It&nbsp;is on&nbsp;GitHub and needs a&nbsp;free account.</p></div></section>
+
+  <section id="sources"><h2>Sources</h2><ol>
+    <li id="s-fortune">Fortune, 20 December 2026, with Jennifer Fisher, author of <cite>Nutcracker Nation</cite>, and Elizabeth Yntema of Dance Data Project. <a href="https://fortune.com/2026/12/20/nutcracker-ballet-business-economics-christmas-tradition/">Open</a></li>
+    <li id="s-atlas">Dates and towns come from the project’s own atlas, where every staging has its source. <a href="sources.html">Open</a></li>
+    <li id="s-nycb">New York City Ballet, <cite>George Balanchine’s The Nutcracker</cite>, repertory page. <a href="https://www.nycballet.com/discover/ballet-repertory/george-balanchines-the-nutcracker">Open</a></li>
+    <li id="s-npr">NPR, 22 December 2025, on the budgets of American companies. <a href="https://www.npr.org/2025/12/22/nx-s1-5628350/the-nutcracker-helps-keep-the-lights-on-for-american-dance-companies">Open</a></li>
+    <li id="s-natgeo">National Geographic, on the history of the ballet. <a href="https://www.nationalgeographic.com/history/article/the-nutcracker-ballet-christmas-story">Open</a></li>
+    <li id="s-bio">The George Balanchine Foundation, biography. <a href="https://balanchine.org/about-george-balanchine/biography/">Open</a></li>
+    <li id="s-gb">New York City Ballet, <cite>George Balanchine</cite>. <a href="https://www.nycballet.com/discover/our-history/george-balanchine/">Open</a></li>
+    <li id="s-pirouette">Dance Teacher, on three approaches to the pirouette, with Gloria Govrin. <a href="https://dance-teacher.com/theory-practice-how-to-master-the-pirouette/">Open</a></li>
+    <li id="s-pilarre">Dance Teacher, Susan Pilarre of the School of American Ballet on five essentials. <a href="https://dance-teacher.com/susan-pilarre-explains-5-balanchine-essential-elements/">Open</a></li>
+    <li id="s-dancing">Dance Spirit, <cite>Dancing Balanchine</cite>, with Suki Schorer. <a href="https://dancespirit.com/dancing-balanchine/">Open</a></li>
+    <li id="s-sab">School of American Ballet, excerpt on turns from <cite>Suki Schorer on Balanchine Technique</cite> (Knopf, 1999). <a href="https://sab.org/scenes/suki-says-part-7-pirouettes/">Open</a></li>
+    <li id="s-seventy">New York City Ballet, on 70 years of the staging. <a href="https://www.nycballet.com/discover/stories/celebrating-70-years-of-magic-mystery-and-delight-on-the-nycb-stage">Open</a></li>
+    <li id="s-danceusa">Dance/USA, 3 December 2018, <cite>Nutcracker</cite> survey of 16 to 24 member companies. <a href="https://www.danceusa.org/ejournal/2018/12/03/nutcracker-again">Open</a></li>
+  </ol><p>The crystal is grown with a model of real snow, after Gravner and Griffeath. Its branches picture the spread of the ballet and do not count stagings. Coastlines and countries: Natural Earth.</p></section>
+</article>
+<script type="module" src="js/snowfall-page.js"></script>
+<script type="module" src="js/snowfall-read.js"></script>
+<script type="module" src="js/room.js"></script>
+</body>
+</html>

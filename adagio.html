@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The adagio, The Nut</title>
+<link rel="icon" href="favicon.ico" sizes="32x32"><link rel="icon" href="assets/icons/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png"><link rel="manifest" href="site.webmanifest"><meta name="theme-color" content="#0a0610">
+<meta name="description" content="Eight notes that go down, and why people cry. By sinaida.eu"><meta name="author" content="sinaida.eu"><link rel="author" href="humans.txt" type="text/plain"><link rel="canonical" href="https://the-nut.sinaida.eu/adagio.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="The Nut by sinaida.eu"><meta property="og:title" content="The adagio of The Nutcracker"><meta property="og:description" content="Eight notes that go down, and why people cry. By sinaida.eu"><meta property="og:url" content="https://the-nut.sinaida.eu/adagio.html"><meta property="og:image" content="https://the-nut.sinaida.eu/assets/og.jpg"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="The Nut, an art project about The Nutcracker, by sinaida.eu"><meta name="twitter:card" content="summary_large_image">
+<style>
+* { box-sizing: border-box; margin: 0; }
+:root { --display: Stahlbaum, Georgia, serif; --ui: 'Old Standard', Georgia, serif; --g: clamp(20px, 5vw, 84px); --ink: #fff0e4; --soft: #e7d5cb; --blush: #ffb39c; }
+html { background: #08050a; color: #f3e8de; font: 450 1.05rem/1.5 var(--ui); -webkit-font-smoothing: antialiased; }
+.scene { position: relative; } .hold { position: sticky; top: 0; height: 100svh; overflow: hidden; }
+#adagio { height: 460vh; } #end { height: 170vh; }
+#staff, #last, #air { position: absolute; inset: 0; width: 100%; height: 100%; }
+.words { position: absolute; left: var(--g); top: 50%; translate: 0 -50%; width: min(36vw, 38rem); z-index: 3; }
+.words[inert] { visibility: hidden; }
+.title { font: 400 clamp(2.7rem, min(5vw, 9.6vh), 5.8rem)/0.98 var(--display); letter-spacing: -0.03em; color: var(--ink); text-wrap: balance; }
+.words p { margin-top: 1.4rem; max-width: 30em; font-size: clamp(1.08rem, 1.3vw, 1.3rem); }
+a { color: inherit; text-decoration-color: var(--blush); text-underline-offset: 0.2em; }
+.acts { display: flex; flex-wrap: wrap; gap: 0.4rem 1.6rem; margin-top: 1.3rem; }
+.acts button, #study button, .shut { font: 650 1.08rem/1.4 var(--ui); min-height: 44px; padding: 0.35rem 0; color: var(--ink); background: none; border: 0; border-bottom: 2px solid var(--blush); cursor: pointer; }
+:focus-visible { outline: 3px solid var(--blush); outline-offset: 5px; }
+.bars { pointer-events: none; position: absolute; right: var(--g); bottom: 6.6rem; z-index: 3; text-align: right; color: var(--soft); max-width: 34em; }
+#end .hold { isolation: isolate; background: #000; } #last { mix-blend-mode: screen; }
+#end .words { top: auto; bottom: 7.4rem; translate: none; }
+#keys { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
+#keys button { position: absolute; translate: -50% -50%; width: clamp(46px, 5.4vw, 96px); height: clamp(64px, 8vw, 130px); border: 0; border-radius: 12px; background: none; cursor: pointer; pointer-events: auto; }
+#said { position: absolute; z-index: 3; left: var(--g); bottom: 7.4rem; max-width: 21em; font: 400 clamp(1.6rem, min(2.7vw, 5.2vh), 3rem)/1.14 var(--display); letter-spacing: -0.015em; color: var(--ink); text-wrap: balance; pointer-events: none; }
+#said.asks { bottom: auto; top: 13%; max-width: 8.4em; font-size: clamp(2.8rem, min(6vw, 11.5vh), 7rem); line-height: 1; letter-spacing: -0.03em; }
+#study { position: fixed; z-index: 6; inset: auto 0 0; padding: 0.5rem var(--g) 0.8rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.5rem; background: linear-gradient(0deg, rgba(6, 4, 10, 0.92), rgba(6, 4, 10, 0.6) 70%, transparent); }
+#study button { font-size: 1rem; border-color: transparent; color: var(--soft); } #study [aria-pressed=true] { border-color: var(--blush); color: #fff; }
+dialog { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; border: 0; padding: clamp(5rem, 12vh, 8rem) var(--g) 6rem; background: rgba(10, 6, 14, 0.97); color: #f3e8de; overflow: auto; overscroll-behavior: contain; }
+dialog > article { max-width: 44rem; margin: 0 auto; } dialog h2 { font: 400 clamp(2.4rem, 5vw, 4.6rem)/1 var(--display); letter-spacing: -0.03em; color: var(--ink); text-wrap: balance; } dialog h3 { margin-top: 2.6rem; font: 700 1.35rem/1.3 var(--ui); color: var(--ink); } dialog p, dialog li { margin-top: 0.9rem; font-size: 1.12rem; line-height: 1.6; } dialog ul { padding-left: 1.1em; } .shut { position: fixed; top: 1.2rem; right: var(--g); background: #0a060e; padding-inline: 0.4rem; z-index: 2; }
+@media (max-width: 760px) {
+  .words { width: auto; right: var(--g); top: auto; bottom: 9.2rem; translate: none; } .words p { margin-top: 0.9rem; } .acts { margin-top: 0.7rem; } .title { font-size: clamp(2.2rem, 11vw, 3.4rem); }
+  .bars { top: 1rem; bottom: auto; left: var(--g); text-align: left; font-size: 0.95rem; }
+  #said { right: var(--g); bottom: 6.6rem; } #said.asks { top: 68%; font-size: clamp(2.6rem, 13vw, 4rem); }
+  #keys button { width: 46px; height: 60px; }
+  #study { gap: 0 1rem; } #study button { font-size: 0.95rem; }
+}
+@media (prefers-reduced-motion: reduce) { #adagio { height: 330vh; } }
+/* the titles of the first scene are printed on the page itself */
+#adagio .hold::after { content: ''; position: absolute; inset: auto 0 0; height: 46%; background: linear-gradient(0deg, rgba(8, 5, 10, 0.94) 22%, rgba(8, 5, 10, 0.72) 55%, transparent); pointer-events: none; }
+#adagio .words { top: auto; bottom: 5.6rem; translate: none; width: min(44vw, 34rem); } #adagio .words p { margin-top: 0; } #adagio .bars { bottom: 6.3rem; }
+.printed #adagio .title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@media (max-width: 760px) { #adagio .words { width: auto; bottom: 7.4rem; } #adagio .bars { bottom: auto; } }
+</style><link rel="stylesheet" href="css/room.css"><link rel="alternate" hreflang="en" href="https://the-nut.sinaida.eu/adagio.html"><link rel="alternate" hreflang="ru" href="https://the-nut.sinaida.eu/adagio.ru.html"><link rel="alternate" hreflang="x-default" href="https://the-nut.sinaida.eu/adagio.html">
+</head><body><noscript><p class="noscript" style="position:fixed;z-index:99;inset:0 0 auto;margin:0;padding:1rem;background:#f1e6d0;color:#2b1a1a;font:1.1rem/1.5 Georgia,serif">This page is drawn with JavaScript, which is switched off here. The whole story is also told <a style="color:#7d1a28" href="text.html">in words only</a>, with its <a style="color:#7d1a28" href="sources.html">sources</a> and the <a style="color:#7d1a28" href="privacy.html">privacy policy</a>.</p></noscript><main>
+<section class="scene" id="adagio" aria-label="The adagio"><div class="hold">
+  <canvas id="staff" role="img" aria-label="Music stamped in gold on blue cloth, by candlelight. The theme: G, F sharp, E, D, C, B, A, G, one step at a time from top to bottom"></canvas>
+  <div class="words" data-from="-0.3" data-to="0.27"><h2 class="title">A scale comes down</h2><p>After the flowers, two harps begin. Then <a href="https://archive.org/details/31761034106393">the score</a> gives the cellos eight notes in a row, from the top to the bottom.</p><div class="acts"><button type="button" data-play="adagio">Hear the scale</button></div></div>
+  <div class="words" data-from="0.33" data-to="0.62"><h2 class="title">Many people cry here</h2><p><span id="author" hidden>The author of this site included. </span>In <a href="https://www.nature.com/articles/srep46063">one experiment</a> with other music, tears came with slow breathing and a faster heart, and with pleasure.</p><div class="acts"><button type="button" data-open="d-cry">Why it moves people</button></div></div>
+  <div class="words" data-from="0.68" data-to="1.3"><h2 class="title">The scale returns, very loud</h2><p>Near the end the trumpets take the same notes. The score marks them <i style="font-style:normal;font-weight:700">ffff</i>, four times “loud”.</p><div class="acts"><button type="button" data-play="adagioPeak">Hear it return</button></div></div>
+  <p class="bars" id="bars"></p>
+</div></section>
+
+<section class="scene" id="end" aria-label="The last note"><div class="hold">
+  <canvas id="air" aria-hidden="true"></canvas><canvas id="last" role="img" aria-label="The same eight notes, stamped in gold"></canvas>
+  <div class="words"><h2 class="title">Once more, quietly</h2><div class="acts"><button type="button" data-play="adagioBreak">Listen</button><button type="button" data-open="d-dates">Three dates</button></div></div>
+  <p id="said" aria-live="polite"></p><div id="keys"></div>
+</div></section>
+</main>
+
+<nav id="study" hidden aria-label="Study controls"><button type="button" data-to="adagio">Beginning</button><button type="button" data-to="end">Ending</button><button type="button" id="line" aria-pressed="false">Author’s line</button></nav>
+
+<dialog id="d-cry" aria-labelledby="t-cry"><button type="button" class="shut">Close</button><article>
+  <h2 id="t-cry">Why it moves people</h2>
+  <p>The studies below are about music in general. None of the studies read in full names The Nutcracker. They suggest why this scene may work, and they prove nothing about it.</p>
+  <h3>What is in the notes</h3>
+  <p>The theme is a G major scale played downwards: G, F sharp, E, D, C, B, A, G. The fifth note is held across the beat, so the fall hesitates once before it lands. Four bars later the same shape starts again, a third lower. All this can be read in <a href="https://archive.org/details/31761034106393">the full score</a>, from bar 4.</p>
+  <p>In 1991 John Sloboda asked 83 listeners which passages reliably gave them physical reactions. <a href="https://doi.org/10.1177/0305735691192002">He reports</a> that tears were tied most often to sequences, where a shape repeats at another height, and to appoggiaturas, notes that lean on their neighbour. The listeners chose the passages themselves, so this shows a tendency only.</p>
+  <h3>What the body does</h3>
+  <p>Kazuma Mori and Makoto Iwanaga <a href="https://www.nature.com/articles/srep46063">compared chills and tears</a> in 2017. With tears, breathing slowed while the heart sped up, and people reported pleasure. The songs that brought tears were heard as sad and calm. All of these songs were Japanese pop and rock chosen by students. Listeners who named classical pieces were left out of the experiment.</p>
+  <h3>Being moved</h3>
+  <p>In <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5359245/">two experiments</a> by Jonna Vuoskoski and Tuomas Eerola, people liked sad music through the feeling of being moved. Sadness alone did not explain the liking. In <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5025521/">another study</a>, 102 people heard sad pieces they did not know. Those with high empathy were moved the most.</p>
+  <h3>Memory</h3>
+  <p>Music that is met every winter gathers years. Sarah Hennessy and colleagues <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11907061/">scanned 57 people</a> and found that nostalgic songs involved brain networks linked with memory, the self and reward, more than other familiar songs did.</p>
+  <h3>What speaks against easy answers</h3>
+  <p>Crying is no guaranteed relief. In <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4608976/">a study with a sad film</a>, people who cried felt worse straight afterwards, were back to normal after 20 minutes and felt better than before only after 90.</p>
+  <p>Sad music can also simply hurt. In <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4907454/">surveys of more than 2,400 people</a>, comfort and sweet sorrow were the most frequent, and plain grief was not rare. And some listeners <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7270397/">do not enjoy sad music at all</a>.</p>
+  <h3>A prayer in the rhythm?</h3>
+  <p>The musicologist Roland John Wiley hears a line of the Russian Orthodox funeral service, “With the saints give rest”, in the rhythm of this theme, and a hidden tribute to the composer’s sister. This is his reading, retold here from the programme notes of <a href="https://nac-cna.ca/en/event/notes/40367">Canada’s National Arts Centre</a>. No letter by Tchaikovsky that confirms it was found for this page.</p>
+  <p>The day after the news of her death reached him in April 1891 he did write that he felt “<a href="https://en.tchaikovsky-research.net/pages/The_Nutcracker">absolutely incapable of depicting Confitüremburg in music</a>”. Confitüremburg is the land of sweets, where this dance takes place.</p>
+  <h3>A story often told</h3>
+  <p>New York City Ballet repeats <a href="https://www.nycballet.com/discover/stories/tschaikovsky-and-the-land-of-sweets">a legend</a>: a friend bet that Tchaikovsky could not make a melody from a plain scale. The company itself calls it a legend.</p>
+</article></dialog>
+<dialog id="d-dates" aria-labelledby="t-dates"><button type="button" class="shut">Close</button><article>
+  <h2 id="t-dates">Three dates</h2>
+  <p>In April 1891 Tchaikovsky was already at work on the ballet when he learned that his sister Aleksandra had died. The next day he wrote that he felt “absolutely incapable” of putting the land of sweets into music, <a href="https://en.tchaikovsky-research.net/pages/The_Nutcracker">Tchaikovsky Research</a> records.</p>
+  <p>Evgenia Petipa was training to be a dancer. She died of cancer in 1892, aged fifteen, writes <a href="https://peterkoppers.substack.com/p/lubov-petipa-the-would-be-ballerina">Peter Koppers</a>. Her father had already written the plan of the ballet. Lev Ivanov staged the dances.</p>
+  <p>The premiere was on 18 December 1892 by today’s calendar. <a href="https://petipasociety.com/the-nutcracker/">The Marius Petipa Society</a> collects what the newspapers wrote.</p>
+  <p>These things happened close together. No source says that one caused the other.</p>
+</article></dialog>
+<script type="module" src="js/adagio.js"></script>
+<script type="module" src="js/room.js"></script>
+</body></html>

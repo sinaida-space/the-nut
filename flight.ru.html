@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><script src="js/words.ru.js"></script><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Один полёт, The Nut</title>
+<link rel="icon" href="favicon.ico" sizes="32x32"><link rel="icon" href="assets/icons/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png"><link rel="manifest" href="site.webmanifest"><meta name="theme-color" content="#0a0610">
+<meta name="description" content="Сквозь орех, ёлку и снег. Проект sinaida.eu"><meta name="author" content="sinaida.eu"><link rel="author" href="humans.txt" type="text/plain"><link rel="canonical" href="https://the-nut.sinaida.eu/flight.ru.html">
+<meta property="og:locale" content="ru_RU"><meta property="og:type" content="website"><meta property="og:site_name" content="The Nut, проект sinaida.eu"><meta property="og:title" content="Один полёт"><meta property="og:description" content="Сквозь орех, ёлку и снег. Проект sinaida.eu"><meta property="og:url" content="https://the-nut.sinaida.eu/flight.ru.html"><meta property="og:image" content="https://the-nut.sinaida.eu/assets/og.jpg"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="The Nut, арт-проект sinaida.eu о «Щелкунчике»"><meta name="twitter:card" content="summary_large_image">
+<style>
+:root { color-scheme: dark; }
+* { box-sizing: border-box; }
+html { background: #0b1526; -webkit-text-size-adjust: 100%; }
+body { margin: 0; color: #f4efe9; font: 400 18px/1.5 'Old Standard', Georgia, serif; overflow-x: clip; }
+#flight { position: fixed; inset: 0; width: 100%; height: 100vh; height: 100lvh; opacity: 0; transition: opacity 1.8s; }
+.ready #flight { opacity: 1; }
+#way { height: 2200vh; }
+main { position: fixed; inset: 0; pointer-events: none; }
+main section { position: absolute; inset: auto clamp(20px, 4vw, 64px) clamp(28px, 7vh, 72px); opacity: 0; max-width: 34rem; }
+main section::before { content: ''; position: absolute; z-index: -1; inset: -6rem -10rem -8rem -8rem; background: radial-gradient(closest-side, rgba(6, 10, 26, 0.72), rgba(6, 10, 26, 0.4) 50%, transparent); }
+.plain main section::before { content: none; }
+h1, h2 { margin: 0; font-weight: 700; letter-spacing: -0.04em; line-height: 0.98; text-wrap: balance; text-shadow: 0 0 40px rgba(4, 8, 20, 0.6); }
+h1 { font-size: clamp(3rem, 7vw, 6.4rem); }
+h2 { font-size: clamp(1.9rem, 3.6vw, 3.4rem); }
+p { margin: 0.8rem 0 0; max-width: 27em; text-wrap: pretty; text-shadow: 0 0 18px rgba(4, 8, 20, 0.9), 0 0 3px rgba(4, 8, 20, 0.6); }
+.plain #flight, .plain #way { display: none; }
+.plain main { position: static; padding: 3rem clamp(20px, 4vw, 64px); }
+.plain main section { position: static; opacity: 1; margin: 0 0 4rem; }
+</style>
+<link rel="stylesheet" href="css/room.css">
+<link rel="alternate" hreflang="en" href="https://the-nut.sinaida.eu/flight.html"><link rel="alternate" hreflang="ru" href="https://the-nut.sinaida.eu/flight.ru.html"><link rel="alternate" hreflang="x-default" href="https://the-nut.sinaida.eu/flight.html">
+</head>
+<body><noscript><p class="noscript" style="position:fixed;z-index:99;inset:0 0 auto;margin:0;padding:1rem;background:#f1e6d0;color:#2b1a1a;font:1.1rem/1.5 Georgia,serif">Эта страница рисуется на JavaScript, но он сейчас отключён. Вся история рассказана и <a style="color:#7d1a28" href="text.ru.html">одними словами</a>, с <a style="color:#7d1a28" href="sources.ru.html">источниками</a> и <a style="color:#7d1a28" href="privacy.ru.html">политикой конфиденциальности</a>.</p></noscript><canvas id="flight" role="img" aria-label="Макет театра в снегу в разрезе, как кукольный домик. Камера летит сквозь грецкий орех, вокруг ёлки, сквозь ледяной кристалл, вылетает из стеклянного шара на письменном столе и снова оказывается над домом."></canvas>
+<main>
+  <section data-from="0" data-to="0.09" style="opacity: 1"><h1>The Nut</h1><p>Арт-проект о <cite>«Щелкунчике»</cite>. Один полёт сквозь весь проект.</p></section>
+  <section data-from="0.185" data-to="0.29"><h2>Всё начинается с ореха, который никто не может раскусить</h2></section>
+  <section data-from="0.36" data-to="0.50"><h2>Ёлка начинает расти</h2></section>
+  <section data-from="0.625" data-to="0.70"><h2>Комната исчезает</h2></section>
+  <section data-from="0.775" data-to="0.875"><h2>Театр заказывает балет</h2></section>
+  <section data-from="0.965" data-to="1"><h2>На два часа это становится правдой</h2></section>
+</main>
+<div id="way"></div>
+<script type="module" src="js/flight-page.js"></script>
+<script type="module" src="js/room.js"></script>
+</body>
+</html>

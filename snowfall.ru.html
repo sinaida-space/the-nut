@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><script src="js/words.ru.js"></script><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Как пошёл снег, The Nut</title>
+<link rel="icon" href="favicon.ico" sizes="32x32"><link rel="icon" href="assets/icons/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png"><link rel="manifest" href="site.webmanifest"><meta name="theme-color" content="#0a0610">
+<meta name="description" content="Баланчин и путь «Щелкунчика» по миру. Автор: sinaida.eu"><meta name="author" content="sinaida.eu"><link rel="author" href="humans.txt" type="text/plain"><link rel="canonical" href="https://the-nut.sinaida.eu/snowfall.ru.html">
+<meta property="og:locale" content="ru_RU"><meta property="og:type" content="website"><meta property="og:site_name" content="The Nut, проект sinaida.eu"><meta property="og:title" content="Как пошёл снег"><meta property="og:description" content="Баланчин и путь «Щелкунчика» по миру. Автор: sinaida.eu"><meta property="og:url" content="https://the-nut.sinaida.eu/snowfall.ru.html"><meta property="og:image" content="https://the-nut.sinaida.eu/assets/og.jpg"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="The Nut, арт-проект sinaida.eu о «Щелкунчике»"><meta name="twitter:card" content="summary_large_image">
+<style>
+:root { color-scheme: dark; --ice: #cfe0f7; }
+* { box-sizing: border-box; }
+html { background: #060b1a; -webkit-text-size-adjust: 100%; }
+body { margin: 0; color: #f1f3f9; font: 400 18px/1.55 'Old Standard', Georgia, serif; overflow-x: clip; }
+a { color: inherit; text-decoration-color: rgba(207, 224, 247, 0.45); text-underline-offset: 0.18em; }
+a:hover { text-decoration-color: currentColor; }
+:focus-visible { outline: 2px solid var(--ice); outline-offset: 4px; border-radius: 2px; }
+#snow { position: fixed; inset: 0; width: 100%; height: 100vh; height: 100lvh; opacity: 0; transition: opacity 1.6s; }
+.ready #snow { opacity: 1; }
+#way { height: 2090vh; }
+#words { position: fixed; inset: 0; pointer-events: none; }
+#words section { position: absolute; inset: auto clamp(20px, 4vw, 64px) clamp(28px, 7vh, 72px); max-width: 33rem; opacity: 0; visibility: hidden; }
+#words section::before { content: ''; position: absolute; z-index: -1; inset: -6rem -9rem -8rem -8rem; background: radial-gradient(closest-side, rgba(5, 9, 24, 0.8), rgba(5, 9, 24, 0.5) 50%, transparent); }
+#words section:first-child { opacity: 1; visibility: visible; }
+#words a { pointer-events: auto; }
+h1, h2 { margin: 0; font-weight: 700; letter-spacing: -0.04em; line-height: 1; text-wrap: balance; }
+h1 { font-size: clamp(2.6rem, 6vw, 5.4rem); }
+h2 { font-size: clamp(1.9rem, 3.5vw, 3.2rem); }
+p { margin: 0.8rem 0 0; max-width: 34em; text-wrap: pretty; }
+#pins { position: fixed; inset: 0; pointer-events: none; overflow: clip; }
+#pins span { position: absolute; left: 0; top: 0; font-size: 14px; line-height: 1.25; white-space: nowrap; opacity: 0; will-change: transform; text-shadow: 0 0 12px #050918, 0 0 3px #050918; }
+#pins b { display: block; font-size: 17px; font-weight: 650; }
+#tools { position: fixed; z-index: 3; align-items: baseline; top: clamp(14px, 2.4vh, 26px); right: clamp(16px, 4vw, 64px); display: flex; gap: 0.4rem 1.4rem; flex-wrap: wrap; justify-content: flex-end; font-size: 15px; }
+#tools a, #tools button { color: inherit; background: none; border: 0; padding: 0.55rem 0; font: inherit; cursor: pointer; text-decoration: none; opacity: 0.85; min-height: 44px; }
+#tools a:hover, #tools button:hover, #tools [aria-current], #tools [aria-pressed=true] { opacity: 1; text-decoration: underline; text-underline-offset: 0.35em; }
+#tools::before { content: ''; position: absolute; z-index: -1; inset: -4rem -8rem -3.5rem -6rem; background: radial-gradient(closest-side, rgba(5, 9, 24, 0.72), transparent); pointer-events: none; }
+cite { font-style: italic; }
+#sources li:target { color: #fff; text-decoration: underline; text-decoration-color: #e0607a; text-underline-offset: 0.25em; }
+/* the year arrives with the glitter */
+#words .year { inset: 0; max-width: none; display: grid; align-content: center; justify-items: center; text-align: center; padding: 0 20px 6vh; }
+#words .year::before { content: none; }
+.year .when { display: block; font-size: clamp(8rem, 25vw, 25rem); line-height: 0.8; letter-spacing: -0.075em; font-weight: 800; text-shadow: 0 0 60px rgba(5, 9, 24, 0.75); }
+.year .where { display: block; margin-top: 0.35em; font-size: clamp(2.4rem, 6vw, 5.6rem); letter-spacing: -0.05em; text-shadow: 0 0 30px #050918, 0 0 8px rgba(5, 9, 24, 0.8); }
+.year p { text-shadow: 0 0 16px #050918, 0 0 5px #050918; }
+/* what the colours of the globe mean */
+.key { list-style: none; margin: 1rem 0 0; padding: 0; font-size: 15px; line-height: 1.35; }
+.key li { padding: 0.22rem 0 0.22rem 1.6rem; position: relative; } .key b { font-weight: 700; }
+.key li::before { content: ''; position: absolute; left: 0; top: 0.5rem; width: 0.85rem; height: 0.85rem; border-radius: 50%; background: var(--c); box-shadow: 0 0 10px var(--c); }
+.key li:last-child::before { box-shadow: none; }
+.key + p { font-size: 15px; margin-top: 0.7rem; }
+/* the globe can be turned by hand */
+#globe { position: fixed; left: 0; top: 0; border-radius: 50%; cursor: grab; touch-action: pan-y; visibility: hidden; user-select: none; -webkit-user-select: none; }
+#globe:active { cursor: grabbing; } #globe:focus-visible { border-radius: 50%; }
+#here { position: fixed; left: 0; top: 0; margin: 0; max-width: calc(100vw - 32px); text-align: center; font-size: 17px; line-height: 1.25; visibility: hidden; pointer-events: none; text-shadow: 0 0 12px #050918, 0 0 4px #050918; }
+#here b { display: block; font-size: 20px; font-weight: 700; }
+#here b::before { content: ''; display: inline-block; width: 0.6em; height: 0.6em; margin-right: 0.4em; border-radius: 50%; background: var(--c, #f1f5ff); } #here .local { --c: #3fc4bf; } #here .tour { --c: #f2708c; } #here .open { --c: #7b7f94; }
+#veil { position: fixed; inset: 0; z-index: 1; background: #050918; opacity: 0; pointer-events: none; }
+sup a { text-decoration: none; padding: 0.5em 0.25em; margin: 0 -0.1em; font-size: 0.72rem; color: var(--ice); } sup { line-height: 0; }
+[data-story='1'] .two, [data-story='2'] .one { display: none; }
+.plain #snow, .plain #way, .plain #pins, .plain #sound, .plain #globe, .plain #here, .plain #veil { display: none; }
+.plain #words { position: static; padding: 7rem clamp(20px, 4vw, 64px) 0; } .plain #words section { position: static; opacity: 1; visibility: visible; margin-bottom: 4rem; } .plain #words section::before { content: none; }
+@media (max-width: 700px) { body { font-size: 17px; } #words section { bottom: 26px; } #pins span { font-size: 13px; } #pins b { font-size: 15px; } #tools { gap: 0 1rem; } .key, .key + p { font-size: 14px; } .key { margin-top: 0.6rem; } .key li { padding-block: 0.1rem; } .key li::before { top: 0.3rem; } #words .last h2 { font-size: 1.6rem; } #words .last p { margin-top: 0.5rem; } #here { font-size: 14px; } #here b { font-size: 16px; } }
+</style>
+<link rel="stylesheet" href="css/snowfall-read.css">
+<script src="js/early.js"></script>
+<link rel="stylesheet" href="css/room.css">
+<link rel="alternate" hreflang="en" href="https://the-nut.sinaida.eu/snowfall.html"><link rel="alternate" hreflang="ru" href="https://the-nut.sinaida.eu/snowfall.ru.html"><link rel="alternate" hreflang="x-default" href="https://the-nut.sinaida.eu/snowfall.html">
+</head>
+<body data-story="1"><noscript><p class="noscript" style="position:fixed;z-index:99;inset:0 0 auto;margin:0;padding:1rem;background:#f1e6d0;color:#2b1a1a;font:1.1rem/1.5 Georgia,serif">Эта страница рисуется на JavaScript, но он сейчас отключён. Вся история рассказана и <a style="color:#7d1a28" href="text.ru.html">одними словами</a>, с <a style="color:#7d1a28" href="sources.ru.html">источниками</a> и <a style="color:#7d1a28" href="privacy.ru.html">политикой конфиденциальности</a>.</p></noscript><canvas id="snow" role="img" aria-label="Ледяной кристалл раскалывается. Его сердцевина остаётся целой, выпускает шесть коротких лучей, а затем разрастается ветвями. Снег, что идёт следом, падает на вращающуюся Землю, на страны, где, как известно, танцевали «Щелкунчика»."></canvas>
+<div id="pins" aria-hidden="true"></div>
+<div id="globe" role="slider" tabindex="0" aria-label="Повернуть глобус" aria-valuemin="-180" aria-valuemax="180" aria-valuenow="0"></div><p id="here" aria-hidden="true"></p>
+<nav id="tools" aria-label="Сцена"><button type="button" id="sound" aria-pressed="false">Включить звук</button></nav>
+<main id="words">
+  <section data-from="0" data-to="0.055"><h1>Как пошёл снег</h1><p>Санкт-Петербург, декабрь 1892 года. Один театр, один новый балет: <cite>«Щелкунчик»</cite>.</p></section>
+  <section data-from="0.075" data-to="0.185"><h2>Первый вечер даёт трещину</h2><p>Критики недовольны. Среди их упрёков: на сцене слишком много детей.<sup><a href="#s-fortune" aria-label="Источник 1">1</a></sup></p></section>
+  <section data-from="0.21" data-to="0.462"><h2><span class="one">Сердцевина остаётся целой</span><span class="two">Держится лёгкий мороз</span></h2><p>Одна постановка здесь, другая там. Шестьдесят лет <span class="one">кристалл растёт медленно, и каждый луч идёт своей дорогой.</span><span class="two">образуются маленькие кристаллы, вдали друг от друга, каждый в своё время.</span><sup><a href="#s-atlas" aria-label="Источник 2">2</a></sup></p></section>
+  <section data-from="0.466" data-to="0.503"><p>Джордж Баланчин танцевал в этом балете мальчиком. Теперь он ставит его сам.<sup><a href="#s-nycb" aria-label="Источник 3">3</a></sup></p></section>
+  <section class="year" data-from="0.505" data-to="0.562"><h2><span class="when">1954</span> <span class="where">Нью-Йорк</span></h2><p>2 февраля, Сити-центр музыки и драмы<sup><a href="#s-nycb" aria-label="Источник 3">3</a></sup></p></section>
+  <section data-from="0.565" data-to="0.612"><h2>Он ставит на детей</h2><p>То, что не понравилось критикам 1892 года, становится планом. Историк Дженнифер Фишер говорит: «Вот он и выводит на сцену множество детей, чьи родители купят билеты».<sup><a href="#s-fortune" aria-label="Источник 1">1</a></sup></p></section>
+  <section data-from="0.62" data-to="0.695"><h2>Семьи по-прежнему приходят</h2><p>Сегодня в нью-йоркской серии спектаклей заняты больше 120 детей в двух составах.<sup><a href="#s-nycb" aria-label="Источник 3">3</a></sup> В Юте Балет Уэст выпускает на сцену по очереди 300 детей, и их родные продолжают покупать билеты.<sup><a href="#s-npr" aria-label="Источник 4">4</a></sup></p></section>
+  <section data-from="0.71" data-to="0.775"><h2>Потом такой же хотят все</h2><p>В 1957 году спектакль показывают по национальному телевидению.<sup><a href="#s-natgeo" aria-label="Источник 5">5</a></sup> Его успех побуждает другие труппы делать свои постановки.<sup><a href="#s-nycb" aria-label="Источник 3">3</a></sup></p></section>
+  <section data-from="0.79" data-to="0.88"><h2>Снег идёт каждую зиму</h2><p>Один балет приносит Нью-Йорк Сити балету около 45 % годовой выручки от билетов.<sup><a href="#s-npr" aria-label="Источник 4">4</a></sup></p></section>
+  <section class="last" data-from="0.905" data-to="1"><h2>И снег расходится по всему миру</h2><p>Кто же был этот человек и на что смотреть, когда на сцену выходят его танцовщики?</p><ul class="key">
+    <li style="--c: #f1f5ff"><b>90</b> стран и территорий: танцевала труппа или спектакль шёл в главном театре</li>
+    <li style="--c: #3fc4bf"><b>27</b>: танцевали в меньшем масштабе, часто в балетной школе</li>
+    <li style="--c: #f2708c"><b>11</b>: видели, когда труппа приезжала на гастроли</li>
+    <li style="--c: #4a4d5e"><b>77</b>: пока неизвестно</li></ul><p><a href="sources.ru.html#map">Каждая страна с источниками</a></p></section>
+</main>
+<div id="way"></div>
+<div id="veil"></div>
+<article id="read">
+  <section id="walk"><div class="stage"><canvas aria-hidden="true"></canvas>
+    <div data-at="226 282" data-small="345 316" style="--w: 62rem"><h2 class="title">Баланчин с нуля</h2></div>
+    <p data-at="318 392" data-small="366 394" style="--w: 24rem">Георгий Баланчивадзе родился в Санкт-Петербурге в <span class="big">1904</span> году.</p>
+    <p data-at="420 256" style="--w: 25rem">В 1924-м он уехал, работал у Дягилева и открыл школу в Нью-Йорке в <span class="big">1934</span> году.</p>
+    <p data-at="484 386" style="--w: 24rem">Затем, в <span class="big">1948</span> году, появился Нью-Йорк Сити балет.</p>
+    <p data-at="586 236" style="--w: 34rem">Он создал больше <span class="big">400 работ.<sup><a href="#s-bio" aria-label="Источник 6">6</a></sup></span></p>
+    <div data-at="765 338" style="--w: 30rem"><h3>Почему он важен, даже если вы пришли просто посмотреть</h3><p>Краткое содержание вам не понадобится. Сюжет он обычно отодвигал на второй план и хотел, чтобы звездой был сам танец.<sup><a href="#s-gb" aria-label="Источник 7">7</a></sup> Если вы умеете следить за музыкой, вы сможете следить и за Баланчиным.</p></div>
+    <div data-at="546 432" style="--w: 25rem"><h3>Что он изменил</h3><p>Он взял классический балет и сделал его быстрее, вытянутее и открытее.<sup><a href="#s-dancing" aria-label="Источник 10">10</a></sup> Чтобы увидеть разницу, не обязательно знать движения.</p></div>
+    <ul>
+      <li class="item" data-at="704 446" style="--w: 21rem"><b>Вращения застают врасплох.</b>Обычно видно, как танцовщик готовится закрутиться. Его артисты начинают из длинной, вытянутой позы, и вращение словно возникает из ниоткуда.<sup><a href="#s-pirouette" aria-label="Источник 8">8</a></sup></li>
+      <li class="item" data-at="546 520" style="--w: 21rem"><b>Кисти остаются живыми.</b>Ладонь мягкая и округлая, и виден каждый палец.<sup><a href="#s-pilarre" aria-label="Источник 9">9</a></sup></li>
+      <li class="item" data-at="700 512" style="--w: 21rem"><b>Танцовщики смотрят на вас.</b>Во время вращения их взгляд снова и снова возвращается в зал.<sup><a href="#s-sab" aria-label="Источник 11">11</a></sup></li>
+      <li class="item" data-at="640 578" style="--w: 23rem"><b>Тело всегда готово к движению.</b>Вес слегка перенесён вперёд, поэтому танцовщик готов ещё до того, как прозвучит доля.<sup><a href="#s-pilarre" aria-label="Источник 9">9</a></sup></li>
+    </ul></div></section>
+
+  <section id="look"><h3>На что смотреть в его «Щелкунчике»</h3><ul>
+    <li>В Вальсе цветов смотрите на кисти.</li>
+    <li>Во вращениях следите за взглядом: как часто он возвращается к вам?</li>
+    <li>Танцовщика с обручем зовут Леденец. В молодости Баланчин прославился именно этой партией.<sup><a href="#s-seventy" aria-label="Источник 12">12</a></sup></li>
+    <li>Маленьких ангелов, встречающих Фею Драже, танцуют самые младшие ученики его школы.<sup><a href="#s-seventy" aria-label="Источник 12">12</a></sup></li>
+  </ul></section>
+
+  <section id="break"><div class="stage"><canvas aria-hidden="true"></canvas>
+    <div data-at="62 190" data-small="585 380" style="--w: 38rem"><h2 class="ask">Откуда же такой успех?</h2><p>Единственной доказанной причины нет. Источники называют несколько, и действовали они вместе:</p></div>
+    <ul>
+      <li data-at="336 424" style="--w: 29rem">Дети на сцене приводят в зал свои семьи.<sup><a href="#s-fortune" aria-label="Источник 1">1</a> <a href="#s-npr" aria-label="Источник 4">4</a></sup></li>
+      <li data-at="622 104" style="--w: 29rem">Балетная школа даёт значительную часть состава, приносит плату за обучение и приводит за собой зрителей.<sup><a href="#s-fortune" aria-label="Источник 1">1</a></sup></li>
+      <li data-at="622 388" style="--w: 29rem">Телевидение показало балет всей стране.<sup><a href="#s-natgeo" aria-label="Источник 5">5</a></sup></li>
+      <li data-at="1022 322" style="--w: 29rem">Танцовщики открывали собственные студии и брали балет с собой.<sup><a href="#s-fortune" aria-label="Источник 1">1</a></sup></li>
+      <li data-at="1150 186" style="--w: 30rem">Он окупает остальной год. В опросе Dance/USA <cite>«Щелкунчик»</cite> и праздничные спектакли составляли в среднем <span class="big">48 %</span> сезонной выручки трупп.<sup><a href="#s-danceusa" aria-label="Источник 13">13</a></sup></li>
+    </ul></div></section>
+
+  <section id="yours"><img src="media/snowfall/glass-whole.webp" width="2000" height="900" loading="lazy" alt=""><h2>Знаете другого «Щелкунчика»?</h2><div><p>На этой странице показан лишь один взгляд, и наверняка здесь не хватает хороших историй. Если вы знаете такую или заметили ошибку, пожалуйста, напишите.</p><p><a class="tell" href="https://sinaida.eu">Прислать свою историю</a></p><p class="aside">Хотите поделиться со всеми? <a href="https://github.com/sinaida-space/the-nut/issues">Оставьте открытую заметку на странице проекта</a>. Страница на GitHub, понадобится бесплатный аккаунт.</p></div></section>
+
+  <section id="sources"><h2>Источники</h2><ol>
+    <li id="s-fortune">Fortune, 20 декабря 2026 года, с участием Дженнифер Фишер, автора книги <cite>Nutcracker Nation</cite>, и Элизабет Интемы из Dance Data Project. <a href="https://fortune.com/2026/12/20/nutcracker-ballet-business-economics-christmas-tradition/">Открыть</a></li>
+    <li id="s-atlas">Даты и города взяты из собственного атласа проекта, где у каждой постановки указан источник. <a href="sources.ru.html">Открыть</a></li>
+    <li id="s-nycb">Нью-Йорк Сити балет, <cite>George Balanchine’s The Nutcracker</cite>, страница репертуара. <a href="https://www.nycballet.com/discover/ballet-repertory/george-balanchines-the-nutcracker">Открыть</a></li>
+    <li id="s-npr">NPR, 22 декабря 2025 года, о бюджетах американских трупп. <a href="https://www.npr.org/2025/12/22/nx-s1-5628350/the-nutcracker-helps-keep-the-lights-on-for-american-dance-companies">Открыть</a></li>
+    <li id="s-natgeo">National Geographic, об истории балета. <a href="https://www.nationalgeographic.com/history/article/the-nutcracker-ballet-christmas-story">Открыть</a></li>
+    <li id="s-bio">Фонд Джорджа Баланчина, биография. <a href="https://balanchine.org/about-george-balanchine/biography/">Открыть</a></li>
+    <li id="s-gb">Нью-Йорк Сити балет, <cite>George Balanchine</cite>. <a href="https://www.nycballet.com/discover/our-history/george-balanchine/">Открыть</a></li>
+    <li id="s-pirouette">Dance Teacher, о трёх подходах к пируэту, с Глорией Говрин. <a href="https://dance-teacher.com/theory-practice-how-to-master-the-pirouette/">Открыть</a></li>
+    <li id="s-pilarre">Dance Teacher, Сьюзан Пиларр из Школы американского балета о пяти основах. <a href="https://dance-teacher.com/susan-pilarre-explains-5-balanchine-essential-elements/">Открыть</a></li>
+    <li id="s-dancing">Dance Spirit, <cite>Dancing Balanchine</cite>, с Суки Шорер. <a href="https://dancespirit.com/dancing-balanchine/">Открыть</a></li>
+    <li id="s-sab">Школа американского балета, отрывок о вращениях из книги <cite>Suki Schorer on Balanchine Technique</cite> (Knopf, 1999). <a href="https://sab.org/scenes/suki-says-part-7-pirouettes/">Открыть</a></li>
+    <li id="s-seventy">Нью-Йорк Сити балет, к 70-летию постановки. <a href="https://www.nycballet.com/discover/stories/celebrating-70-years-of-magic-mystery-and-delight-on-the-nycb-stage">Открыть</a></li>
+    <li id="s-danceusa">Dance/USA, 3 декабря 2018 года, опрос о <cite>«Щелкунчике»</cite> среди 16–24 трупп-участниц. <a href="https://www.danceusa.org/ejournal/2018/12/03/nutcracker-again">Открыть</a></li>
+  </ol><p>Кристалл выращен по модели настоящего снега Гравнера и Гриффита. Его ветви передают распространение балета и не ведут счёт постановкам. Береговые линии и страны: Natural Earth.</p></section>
+</article>
+<script type="module" src="js/snowfall-page.js"></script>
+<script type="module" src="js/snowfall-read.js"></script>
+<script type="module" src="js/room.js"></script>
+</body>
+</html>

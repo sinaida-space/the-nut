@@ -1,0 +1,13 @@
+tools
+.claude
+.git
+.github
+.wrangler
+wrangler.jsonc
+worker.js
+.assetsignore
+.gitignore
+.DS_Store
+README.md
+_*
+!_headers

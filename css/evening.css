@@ -1,0 +1,23 @@
+:root { --display: Stahlbaum, Georgia, serif; --ui: 'Old Standard', Georgia, serif; --g: clamp(20px, 4.4vw, 72px); color-scheme: dark; }
+* { box-sizing: border-box; margin: 0; }
+html { background: #000; color: #f5ebe2; font: 450 1.06rem/1.55 var(--ui); -webkit-text-size-adjust: 100%; -webkit-font-smoothing: antialiased; }
+body { overflow-x: clip; }
+#ball { position: fixed; inset: 0; width: 100%; height: 100vh; height: 100lvh; opacity: 0; transition: opacity 1.2s; } .ready #ball { opacity: 1; }
+#way { height: 1500vh; }
+main { position: fixed; inset: 0; pointer-events: none; }
+main section { position: absolute; left: var(--g); right: var(--g); max-width: 10.5em; bottom: clamp(40px, 15vh, 150px); font: 400 clamp(1.7rem, 3.1vw, 3rem)/1.12 var(--display); letter-spacing: -0.015em; text-wrap: balance; opacity: 0; text-shadow: 0 0 0.9em rgba(4, 6, 14, 0.95), 0 0 0.25em rgba(4, 6, 14, 0.55); }
+h1 { font: 400 clamp(2.9rem, 6.4vw, 6.6rem)/0.98 var(--display); letter-spacing: -0.03em; } cite { font-style: normal; }
+.ref { color: inherit; text-decoration: underline 1px; text-underline-offset: 0.2em; text-decoration-color: rgba(255, 214, 196, 0.75); pointer-events: auto; cursor: help; }
+.ref:hover, .ref[aria-expanded=true] { text-decoration-thickness: 2px; } .ref sup { font: 500 0.42em/0 var(--ui); margin-left: 0.2em; vertical-align: 0.95em; }
+:is(a, button):focus-visible { outline: 2px solid #ffd6c4; outline-offset: 5px; }
+main button, dialog button { font: 600 1.06rem/1.5 var(--ui); letter-spacing: 0; color: inherit; background: none; border: 0; border-bottom: 2px solid #ffb39c; padding: 0.5rem 0 0.2rem; margin-top: 0.8rem; cursor: pointer; pointer-events: auto; }
+#note { position: fixed; z-index: 3; width: min(27rem, calc(100vw - 2 * var(--g))); padding: 1.1rem 1.25rem 1.2rem; background: #f1e6d8; color: #1c1214; font-size: 1rem; line-height: 1.5; } #note[hidden] { display: none; }
+#note p + p { margin-top: 0.7rem; } #note a { color: #7a1322; } .cite { font-weight: 550; }
+dialog { margin: 0 0 0 auto; width: min(46rem, 100vw); max-width: none; height: 100vh; height: 100dvh; max-height: none; overflow: auto; border: 0; padding: clamp(1.6rem, 5vw, 4rem) var(--g); background: #f1e6d8; color: #1c1214; } dialog::backdrop { background: rgba(4, 5, 10, 0.55); }
+dialog h2 { font: 400 clamp(2.6rem, 6vw, 4.4rem)/1 var(--display); color: #7a1322; } dialog h3 { font-weight: 650; font-size: 1.15rem; margin: 2.6rem 0 1rem; } dialog a { color: #7a1322; }
+.refs { padding-left: 1.6rem; } .refs li + li { margin-top: 1.2rem; }
+.next { list-style: none; padding: 0; } .next li { padding: 1.1rem 0; border-top: 1px solid rgba(28, 18, 20, 0.25); } .next h3 { font: 400 1.9rem/1.1 var(--display); margin: 0.1rem 0 0.4rem; } .from { color: #5d4648; }
+#shut { border-color: #7a1322; }
+.plain #way, .plain #ball { display: none; } .plain main { position: static; padding: 3rem 0; } .plain main section { position: static; opacity: 1; margin: 0 var(--g) 3rem; }
+@media (prefers-reduced-motion: reduce) { #ball { transition: none; } }
+@media (max-aspect-ratio: 1/1) { main section { top: clamp(76px, 10vh, 96px); bottom: auto; max-width: 13em; } }

@@ -1,0 +1,55 @@
+/* the typeface lives here and nowhere else */
+:root { --face: Inter, system-ui, sans-serif; --title: 250; --night: #08060c; --ink: #f4efe9; --soft: #cdbfc6; --lit: #ffb3a8; --gutter: clamp(20px, 4vw, 64px); color-scheme: dark; }
+* { box-sizing: border-box; }
+html { background: var(--night); -webkit-text-size-adjust: 100%; }
+body { margin: 0; color: var(--ink); font: 400 18px/1.55 var(--face); overflow-x: clip; }
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.2em; } button { font: inherit; color: inherit; }
+h1, h2, h3, p, ul { margin: 0; padding: 0; list-style: none; } p { text-wrap: pretty; }
+:focus-visible { outline: 2px solid var(--lit); outline-offset: 4px; border-radius: 2px; } .page:focus-visible { outline: none; }
+#view { position: fixed; inset: 0; width: 100%; height: 100vh; height: 100dvh; z-index: -1; }
+h1, h2 { font-size: clamp(2.9rem, 6.6vw, 6.6rem); font-weight: var(--title); line-height: 0.95; letter-spacing: -0.055em; color: #f3ddcf; text-wrap: balance; }
+
+.scene { height: 100vh; height: 100svh; } .scene .hold { position: relative; height: 100%; overflow: hidden; }
+.words { position: absolute; left: var(--gutter); bottom: clamp(36px, 11vh, 120px); width: min(29rem, 41vw); text-shadow: 0 0 22px rgba(5, 3, 12, 0.85), 0 0 4px rgba(5, 3, 12, 0.5); }
+.words h1 { margin: 0 0 1.4rem -0.04em; } .words p { font-size: clamp(1.05rem, 1.3vw, 1.25rem); line-height: 1.5; }
+.scene .hold > * { transition: opacity 0.45s; } .inside .scene .hold > * { opacity: 0; }
+/* the canvas draws the lens where .glass stands */
+.deep { position: absolute; right: 13vw; top: calc(50vh - 21vh); background: none; border: 0; padding: 0; display: flex; flex-direction: column; align-items: center; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.glass { display: block; width: 40vh; height: 40vh; border-radius: 50%; }
+.label { margin-top: 5.6vh; font-weight: 600; font-size: clamp(1.15rem, 1.5vw, 1.45rem); letter-spacing: -0.015em; padding-bottom: 0.25rem; text-shadow: 0 0 16px rgba(6, 3, 10, 0.95), 0 0 4px rgba(6, 3, 10, 0.8); background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat; transition: background-size 0.5s; }
+@media (hover: hover) { .deep:hover .label { background-size: 40% 1px; } }
+.deep:focus-visible { outline: none; } .deep:focus-visible .label { outline: 2px solid var(--lit); outline-offset: 0.6rem; }
+
+dialog { border: 0; margin: 0; padding: 0; width: 100%; height: 100dvh; max-width: none; max-height: none; color: var(--ink); background: none; overflow: hidden; } dialog::backdrop { background: none; }
+.page { position: absolute; inset: 0; overflow: hidden auto; overscroll-behavior: contain; opacity: var(--there, 1); scrollbar-width: none; -webkit-mask-image: linear-gradient(transparent 2.6rem, #000 5.4rem); mask-image: linear-gradient(transparent 2.6rem, #000 5.4rem); } .page::-webkit-scrollbar { display: none; }
+.shut { position: absolute; z-index: 1; top: 0.8rem; right: var(--gutter); white-space: nowrap; background: linear-gradient(currentColor, currentColor) 0 calc(100% - 0.55rem) / 100% 1px no-repeat; border: 0; padding: 0.7rem 0 0.8rem; font-weight: 600; cursor: pointer; opacity: var(--there, 1); text-shadow: 0 0 14px rgba(5, 3, 12, 0.95); }
+/* the sound: a speaker and a volume line, the same in the scene and in the story */
+.voice { position: absolute; z-index: 2; top: 0.8rem; right: var(--gutter); height: 2.9rem; display: flex; align-items: center; gap: 0.7rem; transition: color 0.35s; } dialog .voice { right: calc(var(--gutter) + 8.6rem); }
+.voice button { background: none; border: 0; padding: 0; width: 2.75rem; height: 2.75rem; display: grid; place-items: center; cursor: pointer; } .voice svg { width: 24px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; } .voice .x, .voice.off .on { opacity: 0; } .voice.off .x { opacity: 1; }
+.voice input { appearance: none; -webkit-appearance: none; width: 104px; height: 24px; margin: 0; background: none; cursor: pointer; } .voice input::-webkit-slider-runnable-track { height: 2px; background: linear-gradient(to right, currentColor var(--v), color-mix(in srgb, currentColor 28%, transparent) var(--v)); } .voice input::-moz-range-track { height: 2px; background: linear-gradient(to right, currentColor var(--v), color-mix(in srgb, currentColor 28%, transparent) var(--v)); }
+.voice input::-webkit-slider-thumb { -webkit-appearance: none; width: 12px; height: 12px; margin-top: -5px; border-radius: 50%; background: currentColor; } .voice input::-moz-range-thumb { width: 12px; height: 12px; border: 0; border-radius: 50%; background: currentColor; }
+.page .hold { position: sticky; top: 0; height: 100vh; height: 100dvh; overflow: hidden; }
+.view { height: 275vh; } .view[data-room='0'] { height: 175vh; } .view h2 { position: absolute; left: var(--gutter); bottom: clamp(36px, 11vh, 120px); width: min(9.6em, 46vw); text-shadow: 0 0 30px rgba(5, 3, 12, 0.9), 0 0 6px rgba(5, 3, 12, 0.5); transform: translateX(var(--slide, 0)); opacity: var(--seen, 1); }
+.read { padding: 16vh var(--gutter) 24vh; } .read > * { max-width: 34rem; margin-left: clamp(0px, 9vw, 150px); }
+.read p { font-size: clamp(1.14rem, 1.5vw, 1.4rem); line-height: 1.58; margin-bottom: 1.5em; }
+.strip { height: calc(100vh + var(--long, 200vw)); } .strip .hold { display: flex; align-items: flex-end; padding-bottom: 13vh; }
+.strip .hold::before { content: ''; position: absolute; inset: 45% 0 0; background: linear-gradient(transparent, rgba(9, 4, 10, 0.82) 62%); }
+
+.strip ul { position: relative; display: flex; gap: 15vw; padding: 0 34vw 0 84vw; transform: translateX(calc(var(--way, 0) * -1px)); will-change: transform; }
+.strip li { flex: none; width: min(34rem, 80vw); text-shadow: 0 0 26px rgba(5, 3, 12, 0.98), 0 0 6px rgba(5, 3, 12, 0.8); } .strip li p { font-size: clamp(1.8rem, 3.5vw, 3.3rem); font-weight: 300; line-height: 1.1; letter-spacing: -0.035em; text-wrap: balance; }
+.strip li p[lang] { font-size: clamp(1rem, 1.2vw, 1.15rem); font-weight: 400; line-height: 1.45; letter-spacing: 0; margin-top: 1.1rem; color: var(--soft); }
+.turn { height: 360vh; } .whole { height: 240vh; } .whole p { position: absolute; left: var(--gutter); right: var(--gutter); bottom: 11vh; max-width: 21em; font-size: clamp(1.6rem, 2.9vw, 2.8rem); font-weight: 300; line-height: 1.14; letter-spacing: -0.03em; text-wrap: balance; opacity: var(--seen, 1); }
+.last h3 { font-size: 1.05rem; font-weight: 600; margin-bottom: 0.9rem; } .last .big { font-size: clamp(1.8rem, 3.3vw, 3.1rem); font-weight: 300; line-height: 1.12; letter-spacing: -0.035em; text-wrap: balance; margin-bottom: 4rem; } .proof { overflow-wrap: anywhere; margin-bottom: 1.4rem; } .proof li { margin-bottom: 0.8rem; }
+
+@media (max-width: 759px) {
+  .voice input { display: none; } dialog .voice { right: auto; left: calc(var(--gutter) - 0.6rem); }
+  h1, h2 { font-size: clamp(2.5rem, 13vw, 3.6rem); }
+  .words { top: 4.6rem; bottom: auto; right: var(--gutter); width: auto; } .words h1 { margin-bottom: 1rem; } .words p { font-size: 1rem; line-height: 1.46; }
+  .deep { right: 0; left: 0; top: auto; bottom: 3.2vh; } .glass { width: min(47vw, 25vh); height: min(47vw, 25vh); } .label { margin-top: 3.8vh; font-size: 1.15rem; }
+  .view h2 { width: auto; right: var(--gutter); bottom: 9vh; } .read > * { margin-left: 0; } .strip ul { gap: 34vw; } .strip .hold { padding-bottom: 10vh; }
+}
+@media (max-height: 560px) and (min-width: 760px) { h1, h2 { font-size: 3rem; } .words p { font-size: 0.98rem; } .words { bottom: 24px; } }
+/* calm version: the rooms stand still, the quotations lie one below another */
+@media (prefers-reduced-motion: reduce) { .view, .whole { height: 100vh; height: 100dvh; } .turn { display: none; } .strip, .strip .hold { height: auto; } .strip .hold { position: relative; padding: 14vh var(--gutter); } .strip .hold::before { inset: 0; background: linear-gradient(transparent, rgba(9, 4, 10, 0.74) 14vh, rgba(9, 4, 10, 0.74) calc(100% - 14vh), transparent); } .strip ul { display: block; padding: 0 0 0 clamp(0px, 9vw, 150px); transform: none; } .strip li { margin-bottom: 3rem; width: auto; max-width: 34rem; } .scene .hold > * { transition: none; } }
+/* no picture: plain reading */
+.plain #view { display: none; } .plain .view, .plain .whole { height: auto; } .plain .turn { display: none; } .plain .view .hold, .plain .whole .hold { position: static; height: auto; overflow: visible; padding: 12vh var(--gutter) 0; } .plain .view h2, .plain .whole p { position: static; width: auto; opacity: 1; transform: none; } .plain .read { padding: 5vh var(--gutter) 6vh; } .plain .strip, .plain .strip .hold { height: auto; } .plain .strip .hold::before { display: none; } .plain .strip .hold { position: static; padding: 0 var(--gutter) 8vh; } .plain .strip ul { display: block; padding: 0; transform: none; } .plain .strip li { width: auto; margin-bottom: 2.4rem; } .plain dialog { background: var(--night); } .plain .glass { display: none; }
