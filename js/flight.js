@@ -1,7 +1,7 @@
 // A model theatre with baked light, and one camera that never cuts. The path lives in flight-path.js.
 import { ROOM, BALL, STILLS, SMALL, GLASS, ICE, path, stand, shell } from './flight-path.js';
 
-const rad = Math.PI / 180, canvas = document.querySelector('#flight'), quiet = matchMedia('(prefers-reduced-motion: reduce)');
+const rad = Math.PI / 180, canvas = document.querySelector('#flight');
 const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const sub = (a, b) => a.map((v, i) => v - b[i]), dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
@@ -311,7 +311,22 @@ void main() {
 const BRIGHT_F = `${head()}
 precision highp float; in vec2 uv; out vec4 o; uniform sampler2D soft; void main() { vec3 c = min(texture(soft, uv).rgb, vec3(10.)); float l = max(c.r, max(c.g, c.b)); o = vec4(c * smoothstep(.10, 1.1, l), 1.); }`;
 
+function unpackInWorker(packed, meta) {
+  return new Promise((resolve) => {
+    let worker;
+    const finish = (bin) => { worker?.terminate(); resolve(bin); };
+    try {
+      worker = new Worker(new URL('./flight-worker.js', import.meta.url));
+      worker.onmessage = ({ data }) => finish(data);
+      worker.onerror = (e) => { e.preventDefault(); finish(null); };
+      worker.onmessageerror = () => finish(null);
+      worker.postMessage({ packed, meta }, [packed]);
+    } catch { finish(null); }
+  });
+}
+
 export async function flight(canvas, home = 'media/flight/') {
+  if (typeof DecompressionStream !== 'function' || typeof Worker !== 'function') return null;
   const gl = canvas.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance' });
   if (!gl || !gl.getExtension('EXT_color_buffer_float') && !gl.getExtension('EXT_color_buffer_half_float')) return null;
   gl.getExtension('OES_texture_float_linear');
@@ -324,9 +339,17 @@ export async function flight(canvas, home = 'media/flight/') {
     const ext = gl.getExtension('EXT_texture_filter_anisotropic'); if (ext) gl.texParameteri(gl.TEXTURE_2D, ext.TEXTURE_MAX_ANISOTROPY_EXT, 4);
     im.close(); return t;
   };
-  const [meta, bin] = await Promise.all([fetch(home + 'theatre.json').then((r) => r.json()), fetch(home + 'theatre.bin').then((r) => r.arrayBuffer())]);
   const names = ['room-warm', 'room-cold', 'desk-warm', 'desk-cold', 'nut-warm', 'nut-cold', 'snow-warm', 'snow-cold'];
-  const light = Object.fromEntries((await Promise.all(names.map(picture))).map((t, i) => [names[i], t]));
+  const mesh = Promise.all([
+    fetch(home + 'theatre.json').then((r) => r.json()),
+    fetch(home + 'theatre.gz.bin').then((r) => {
+      if (!r.ok || !r.body) throw Error(`theatre: ${r.status}`);
+      return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+    }),
+  ]).then(async ([meta, packed]) => [meta, await unpackInWorker(packed, meta)]);
+  const [[meta, bin], pictures] = await Promise.all([mesh, Promise.all(names.map(picture))]);
+  if (!bin) return null;
+  const light = Object.fromEntries(pictures.map((t, i) => [names[i], t]));
 
   const program = (v, f) => {
     const p = gl.createProgram();

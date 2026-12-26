@@ -2,11 +2,14 @@
 // On a narrow or low window, and when less motion is asked for, the same page simply goes down.
 import { say, page } from './words.js';
 import { quiet } from './power.js';
+import { backLink, nextAnchor, plain } from './return.js';
 const root = document.documentElement, main = document.querySelector('main'), map = document.querySelector('#map');
 const chapters = [...document.querySelectorAll('.chapter')].map((room) => ({ room, stage: room.querySelector('.stage'), track: room.querySelector('.track'), far: 0 }));
 const doors = [...map.querySelectorAll('li a')], clamp = (x) => Math.min(1, Math.max(0, x)), ease = (t) => t * t * (3 - 2 * t), { max } = Math; let printing = false;
 // what a line of the menu stands for: a chapter, or a part of the one long chapter
-const places = doors.map((a) => { const el = document.getElementById(a.hash.slice(1)), c = el && chapters.find((q) => q.room.contains(el)); return c && { el, c, from: 0, to: 0 }; }).filter(Boolean);
+const targetAt = (hash) => { try { return document.getElementById(decodeURIComponent(hash.slice(1))); } catch { return null; } };
+const places = doors.map((a) => { const el = targetAt(a.hash), c = el && chapters.find((q) => q.room.contains(el)); return c && { el, c, from: 0, to: 0 }; }).filter(Boolean);
+const placeAt = (hash) => { const el = targetAt(hash); return el && places.find((q) => q.el === el); };
 export const walk = { on: false, places };
 let set = () => {}, moved = () => {};
 
@@ -14,9 +17,10 @@ const side = Object.assign(document.createElement('nav'), { id: 'side', ariaLabe
 side.innerHTML = `<div class="in"><button type="button" aria-expanded="false"><span>${say('Contents')}</span><span></span></button><div class="list"><ol>${doors.map((a) => `<li><a href="${a.getAttribute('href')}">${a.querySelector('b').textContent}</a></li>`).join('')}</ol><a class="home" href="${page('index.html')}">${say('Pictures and music')}</a></div></div>`;
 main.prepend(side);
 const names = [...side.querySelectorAll('li a')], home = side.querySelector('.home'), bar = side.querySelector('button'), [where, count] = bar.children;
+backLink(home);
 const open = (on) => { side.classList.toggle('open', on); bar.setAttribute('aria-expanded', on); };
 bar.addEventListener('click', () => open(!side.classList.contains('open'))); side.addEventListener('click', (e) => { if (e.target.closest('a')) open(false); });
-for (const list of [doors, names]) list.forEach((a, i) => { if (places[i] && places[i].el !== places[i].c.room) a.addEventListener('click', (e) => { if (!walk.on) return; e.preventDefault(); if (location.hash !== a.hash) { keep(); history.pushState(null, '', a.hash); } visit(places[i]); }); });
+for (const list of [doors, names]) list.forEach((a, i) => { if (places[i] && places[i].el !== places[i].c.room) a.addEventListener('click', (e) => { if (!walk.on || !plain(e)) return; e.preventDefault(); if (location.hash !== a.hash) { keep(); history.pushState(nextAnchor(), '', a.hash); } visit(places[i]); }); });
 
 const big = (el) => parseFloat(getComputedStyle(el).fontSize);
 let flight = [], H = 1, asked = 0, laid = false;
@@ -35,6 +39,7 @@ function lay() {
       const gap = parseFloat(getComputedStyle(map).columnGap);
       c.far = Math.max(0, c.track.scrollWidth - c.stage.clientWidth + gap); c.room.style.height = `${H + c.far}px`;
     }
+    side.classList.remove('settled'); side.querySelector('.in').scrollTop = 0;
     const shift = scrollY, top = side.querySelector('.in').getBoundingClientRect().top - side.getBoundingClientRect().top;
     flight = doors.map((d, i) => { const a = d.querySelector('b').getBoundingClientRect(), b = names[i], q = b.getBoundingClientRect(), o = side.getBoundingClientRect(); return { x: a.left - q.left, y: a.top + shift - (q.top - o.top) - (big(d.querySelector('b')) / big(b) - 1) * q.height / 2 + (a.height - q.height) / 2, k: big(d.querySelector('b')) / big(b) }; });
   }
@@ -49,7 +54,8 @@ function show() {
   if (walk.on) {
     for (const c of chapters) { const at = scrollY - c.room.offsetTop; if (at > -H && at < c.far + H) c.track.style.transform = `translate3d(${-Math.min(c.far, Math.max(0, at))}px,0,0)`; }
     // the names leave the first page one after another and stand in a list at the side
-    names.forEach((a, i) => { const f = flight[i], left = 1 - ease(clamp(scrollY / H / 0.7)); a.style.transform = left ? `translate(${f.x * left}px,${f.y * left}px) scale(${1 + (f.k - 1) * left})` : ''; a.style.opacity = left ? clamp(left > 0.5 ? (left - 0.6) / 0.3 : (0.12 - left) / 0.1) : ''; }); home.style.opacity = ease(clamp(scrollY / H * 2 - 1)); home.inert = scrollY < H / 2;
+    const travel = 1 - ease(clamp(scrollY / H / 0.7)); side.classList.toggle('settled', !travel);
+    names.forEach((a, i) => { const f = flight[i]; a.style.transform = travel ? `translate(${f.x * travel}px,${f.y * travel}px) scale(${1 + (f.k - 1) * travel})` : ''; a.style.opacity = travel ? clamp(travel > 0.5 ? (travel - 0.6) / 0.3 : (0.12 - travel) / 0.1) : ''; }); home.style.opacity = ease(clamp(scrollY / H * 2 - 1)); home.inert = scrollY < H / 2;
     map.style.setProperty('--gone', clamp(scrollY / H * 3));
   }
   // when the last words leave, the menu leaves with them: up from the side of a wide window, down from the foot of a phone
@@ -61,7 +67,7 @@ function show() {
 const ask = () => { asked ||= requestAnimationFrame(show); };
 addEventListener('scroll', ask, { passive: true });
 // the browser remembers a place before the columns are laid out, so the page keeps its own: it lives in the history entry and goes with it
-history.scrollRestoration = 'manual'; let note = 0; const keep = () => { try { history.replaceState({ y: scrollY }, ''); } catch { /* a browser may limit how often this is said */ } }; addEventListener('scroll', () => { clearTimeout(note); note = setTimeout(keep, 400); }, { passive: true });
+history.scrollRestoration = 'manual'; let note = 0; const keep = () => { try { history.replaceState({ ...history.state, y: scrollY }, ''); } catch { /* a browser may limit how often this is said */ } }; addEventListener('scroll', () => { clearTimeout(note); note = setTimeout(keep, 400); }, { passive: true });
 // a push to the side means the same as a push down
 addEventListener('wheel', (e) => { if (walk.on && Math.abs(e.deltaX) > Math.abs(e.deltaY) && !e.ctrlKey) { e.preventDefault(); scrollBy(0, e.deltaX); } }, { passive: false });
 // a word found by the browser, or a link reached with the keyboard, moves the page to its column
@@ -72,10 +78,10 @@ let hold = null; for (const c of chapters) { c.stage.addEventListener('touchstar
 // the bars of a browser come and go: only a real change of the window is measured again
 let width = 0, height = 0, wait = 0; const again = () => { clearTimeout(wait); wait = setTimeout(() => { if (innerWidth !== width || innerWidth > 900 && Math.abs(innerHeight - height) > 80) { width = innerWidth; height = innerHeight; lay(); } }, 120); };
 addEventListener('beforeprint', () => { printing = true; lay(); }); addEventListener('afterprint', () => { printing = false; lay(); });
-addEventListener('popstate', (e) => { if (e.state?.y !== undefined && walk.on) return scrollTo(0, e.state.y); const p = places.find((q) => `#${q.el.id}` === location.hash); if (p && p.el !== p.c.room) visit(p); });
+addEventListener('popstate', (e) => { if (e.state?.y !== undefined && walk.on) return scrollTo(0, e.state.y); const p = placeAt(location.hash); if (p && p.el !== p.c.room) visit(p); });
 addEventListener('resize', again); quiet.addEventListener('change', () => lay());
 // arrange: measures a page before the walk, or puts it back; follow: hears about every step
 export async function start(arrange = () => {}, follow = () => {}) {
   set = arrange; moved = follow; await document.fonts.ready; await Promise.allSettled(['300 40px Stahlbaum', '16px "Old Standard"', 'italic 16px "Old Standard"', '700 16px "Old Standard"'].map((f) => document.fonts.load(f)));
-  const kept = history.state?.y; width = innerWidth; height = innerHeight; lay(); if (kept) { scrollTo(0, kept); show(); return; } const p = places.find((q) => `#${q.el.id}` === location.hash); if (p) scrollTo(0, walk.on ? top(p) : p.el.getBoundingClientRect().top + scrollY - 60);
+  const kept = history.state?.y; width = innerWidth; height = innerHeight; lay(); if (kept) { scrollTo(0, kept); show(); return; } const p = placeAt(location.hash); if (p) scrollTo(0, walk.on ? top(p) : p.el.getBoundingClientRect().top + scrollY - 60);
 }

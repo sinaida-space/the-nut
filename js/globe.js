@@ -1,7 +1,7 @@
 import { say, ru } from './words.js';
 import { capitals } from './capitals.js';
-// The magic globe: snow without borders, and a light wherever the ballet has been danced.
-const LEVEL = { season: 'Its own staging, in a main theatre', local: 'Its own staging, on a smaller scale', tour: 'Seen on tour only' };
+// The magic globe: snow without borders, and a light for each place with a source.
+const LEVEL = { season: 'Main theatre or company', local: 'Smaller-scale event', tour: 'On tour' };
 const KIND = { peer_reviewed: 'Peer-reviewed', monograph: 'Scholarly book', thesis: 'Thesis', primary: 'Original document', institutional: 'Theatre or archive', press: 'Press' };
 const SHINE = { season: 1, local: 0.6, tour: 0.36 };
 const tongue = new Intl.DisplayNames([ru ? 'ru' : 'en'], { type: 'language' });
@@ -15,7 +15,7 @@ const toward = ([lon, lat]) => [Math.cos(lat) * Math.sin(lon), Math.sin(lat), Ma
 
 export async function atlas({ $, $$, make, globe, canvas, surface, paint, chosen, dive }) {
   const [world, list, places] = await Promise.all(['world', 'countries', 'places'].map((u) => fetch(`data/${u}${ru && u !== 'world' ? '.ru' : ''}.json`).then((r) => r.json())));
-  const by = new Map(list.map((c) => [c.id, c])), card = $('#country'), ball = $('#ball'), where = $('#where');
+  const by = new Map(list.map((c) => [c.id, c])), card = $('#country'), ball = $('#ball');
   const home = new Map(list.flatMap((c) => (c.stories ?? []).map((s) => [s.head, c])));
   // a town with a story shines where it stands; a country without one shines at its middle
   const lights = places.map((p) => ({ id: p.head, at: [p.lon * RAD, p.lat * RAD], place: p, country: home.get(p.head), shine: 1 }));
@@ -36,7 +36,7 @@ export async function atlas({ $, $$, make, globe, canvas, surface, paint, chosen
   }
   const wrap = () => { surface()?.wrap(sheet, UNIT * k, TOP); paint(); };
 
-  const proof = (sources) => make('ul', { className: 'proof' }, ...sources.map((s) => make('li', {}, make('b', { textContent: `${say(KIND[s.kind] ?? 'Source')}${s.lang === (ru ? 'ru' : 'en') ? '' : ru ? `, ${tongue.of(s.lang)}` : `, in ${tongue.of(s.lang)}`}. ` }), `${s.cite} `, make('a', { href: s.url, textContent: say('Open') }))));
+  const proof = (sources) => make('ul', { className: 'proof' }, ...sources.map((s) => make('li', {}, make('b', { textContent: `${say(KIND[s.kind] ?? 'Source')}${s.lang === (ru ? 'ru' : 'en') ? '' : ru ? `, ${tongue.of(s.lang)}` : `, in ${tongue.of(s.lang)}`}. ` }), `${s.cite} `, make('a', { href: s.url, ariaLabel: `${say('Open')}: ${s.cite}`, textContent: say('Open') }))));
   const plain = (t) => (t ?? '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
   const credit = (c, level) => make('p', { className: 'who', textContent: `${[level && say(LEVEL[c.level]), [c.company, !plain(c.company).includes(plain(c.city)) && c.city].filter(Boolean).join(', '), c.year && say('Documented in {year}', { year: c.year })].filter(Boolean).join('. ')}.` });
   // the longer the name, the smaller its letters
@@ -44,10 +44,10 @@ export async function atlas({ $, $$, make, globe, canvas, surface, paint, chosen
   const thanks = (c) => (c?.thanks ? [make('p', { className: 'thanks' }, `${say('With thanks to')} `, make('a', { href: c.thanks.url, textContent: c.thanks.name }), `, ${c.thanks.words}.`)] : []);
   const read = (l) => {
     const c = l.country, p = l.place, name = p ? p.city : c.name;
-    const title = capitals(make('h3', { id: 't-place', textContent: p ? p.head : name }));
+    const title = capitals(make('h2', { id: 't-place', textContent: p ? p.head : name }));
     const parts = [make('section', {}, title, make('p', { textContent: p ? p.text : c.fact }), make('p', { className: 'who', textContent: p ? [p.city, c && c.name !== p.city && c.name, p.year].filter(Boolean).join(', ') : say(LEVEL[c.level]) }), ...(p ? [] : [credit(c)]), ...thanks(c))];
-    if (p && c?.fact) parts.push(make('section', {}, make('h4', { textContent: say('The ballet in this country') }), make('p', { textContent: c.fact }), credit(c, true)));
-    parts.push(make('section', {}, make('h4', { textContent: say('Sources') }), proof([...(p?.sources ?? []), ...(c?.sources ?? [])].filter((s, i, all) => all.findIndex((o) => o.url === s.url) === i))));
+    if (p && c?.fact) parts.push(make('section', {}, make('h3', { textContent: say('The ballet in this country') }), make('p', { textContent: c.fact }), credit(c, true)));
+    parts.push(make('section', {}, make('h3', { textContent: say('Sources') }), proof([...(p?.sources ?? []), ...(c?.sources ?? [])].filter((s, i, all) => all.findIndex((o) => o.url === s.url) === i))));
     $('#d-place .text').replaceChildren(...parts);
     dive('d-place');
   };
@@ -88,7 +88,6 @@ export async function atlas({ $, $$, make, globe, canvas, surface, paint, chosen
     }).sort((a, b) => a[0] - b[0])[0];
     if (near[0] < 44) choose(near[1]);
   });
-  where.addEventListener('click', () => dive('d-lands'));
   for (const b of $$('[data-land]')) b.addEventListener('click', () => { const d = b.closest('dialog'); d.addEventListener('close', () => country(b.dataset.land), { once: true }); d.close(); });
   wrap();
   return wrap;

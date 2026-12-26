@@ -10,17 +10,18 @@
 <link rel="stylesheet" href="css/room.css">
 <link rel="alternate" hreflang="en" href="https://the-nut.sinaida.eu/lens.html"><link rel="alternate" hreflang="ru" href="https://the-nut.sinaida.eu/lens.ru.html"><link rel="alternate" hreflang="x-default" href="https://the-nut.sinaida.eu/lens.html">
 </head>
-<body><noscript><p class="noscript" style="position:fixed;z-index:99;inset:0 0 auto;margin:0;padding:1rem;background:#f1e6d0;color:#2b1a1a;font:1.1rem/1.5 Georgia,serif">Эта страница рисуется на JavaScript, но он сейчас отключён. Вся история рассказана и <a style="color:#7d1a28" href="text.ru.html">одними словами</a>, с <a style="color:#7d1a28" href="sources.ru.html">источниками</a> и <a style="color:#7d1a28" href="privacy.ru.html">политикой конфиденциальности</a>.</p></noscript><canvas id="view" aria-hidden="true"></canvas>
+<body><a class="skip" href="#main">К содержанию</a><noscript><p class="noscript" style="margin:0;padding:1rem;background:#f1e6d0;color:#2b1a1a;font:1.1rem/1.5 Georgia,serif">Эта страница рисуется на JavaScript, но он сейчас отключён. Вся история рассказана и <a style="color:#7d1a28" href="text.ru.html">одними словами</a>, с <a style="color:#7d1a28" href="sources.ru.html">источниками</a> и <a style="color:#7d1a28" href="privacy.ru.html">политикой конфиденциальности</a>. <a style="color:#7d1a28" href="index.ru.html#toy">← Назад к истории</a></p></noscript><canvas id="view" aria-hidden="true"></canvas>
 <header class="top"></header>
-<main>
+<main id="main" tabindex="-1">
   <section class="scene" aria-labelledby="t-scene"><div class="hold">
     <div class="words"><h1 id="t-scene">Кто такой Дроссельмейер?</h1><p>Он приносит в дом лучшие подарки и знает больше, чем говорит. Посмотрите сквозь его лупу.</p></div>
     <button type="button" class="deep" aria-haspopup="dialog" aria-label="Присмотритесь: крёстный Дроссельмейер"><span class="glass"></span><span class="label">Присмотритесь</span></button>
   </div></section>
 </main>
-<dialog id="story" aria-label="Крёстный Дроссельмейер">
+<dialog id="story" tabindex="-1" aria-label="Крёстный Дроссельмейер">
+  <a class="skip" href="#lens-reading">К содержанию</a>
   <button type="button" class="shut">Назад к истории</button>
-  <div class="page" tabindex="-1">
+  <div class="page" id="lens-reading" tabindex="-1">
     <section class="view" data-room="0"><div class="hold"><h2>Человек в стеклянном парике</h2></div></section>
     <section class="read" data-room="0">
       <p>Крёстный Мари служит судьёй, он маленький и худой. Его белый парик сплетён из стекла, а на месте правого глаза у него чёрная повязка. Когда в доме заболевают часы, он снимает парик, повязывает синий фартук и втыкает в них острые инструменты. Мари больно на это смотреть. Часы снова мурлычут.</p>
@@ -63,7 +64,7 @@
     <section class="read" data-room="3">
       <p>Пока Мари болеет, он сидит у её постели и рассказывает сказку. Часовщик по фамилии Дроссельмейер должен исцелить принцессу ядрышком самого твёрдого ореха на свете. Его юный родственник разгрызает орех, оступается и превращается в щелкунчика.</p>
       <p>Мари сразу всё понимает: игрушка у неё на руках и есть племянник крёстного. Значит, Щелкунчик тоже Дроссельмейер.</p>
-      <p>Снять заклятие может только девочка, которая его полюбит. <a href="sources.ru.html#junges">Юнгес</a> отмечает, что историю на ночь можно прочесть как попытку подвести Мари к тому, чтобы она его освободила. Некоторые исследователи называют крёстного тайным режиссёром всего происходящего.</p>
+      <p>Чтобы снять заклятие, он должен сам победить Мышиного короля, а дама должна полюбить его таким, какой он есть. <a href="sources.ru.html#junges">Юнгес</a> отмечает, что историю на ночь можно прочесть как попытку подвести Мари к тому, чтобы она его освободила. Некоторые исследователи называют крёстного тайным режиссёром всего происходящего.</p>
       <p>Это одно из нескольких прочтений. Гофман не даёт ответа, и, возможно, поэтому человек в стеклянном парике остаётся интересен спустя два века.</p>
     </section>
     <section class="strip" data-room="3" aria-label="Словами Гофмана"><div class="hold"><ul>
@@ -84,12 +85,12 @@
 
     <section class="whole"><div class="hold"><p>Возможно, он хранитель, трикстер или автор, заглядывающий в окно. Мари так этого и не узнает.</p></div></section>
     <section class="read last">
-      <h3>Вопрос с собой</h3>
+      <h3>Вопрос на память</h3>
       <p class="big">Кто в вашем детстве знал больше, чем говорил?</p>
       <h3>Источники</h3>
       <ul class="proof"><li>Э. Т. А. Гофман, <cite>Nußknacker und Mausekönig</cite>, 1816, на немецком. Английские строки на этой странице переведены заново. <a href="https://projekt-gutenberg.org/authors/eta-hoffmann/books/nussknacker-und-mausekoenig">Projekt Gutenberg-DE</a></li><li>Штефани Юнгес, разбор сказки, на немецком. <a href="https://etahoffmann.staatsbibliothek-berlin.de/portfolio-item/nussknacker-und-mausekoenig/">Портал Э. Т. А. Гофмана, Берлинская государственная библиотека</a></li><li>Беттина Кюммерлинг-Майбауэр, статья о сказке, 2013, на немецком. <a href="https://www.kinderundjugendmedien.de/werke/587">KinderundJugendmedien.de</a></li><li><cite>Автомат Майярде</cite>. <a href="https://fi.edu/en/science-and-education/collection/maillardets-automaton">Институт Франклина</a></li></ul>
       <p>Пять комнат сделаны как модель для этой страницы.</p>
-      <p class="ways"><a href="index.ru.html#toy">Назад к истории</a> <a href="study.ru.html">Подробнее в разборе</a></p>
+      <p class="ways"><a data-return href="index.ru.html#toy">Назад к истории</a> <a href="study.ru.html">Подробнее в разборе</a></p>
     </section>
   </div>
 </dialog>

@@ -16,8 +16,14 @@ export const power = {
 export const quiet = {
   get matches() { return own ? own === 'calm' : motion.matches || tired; },
   addEventListener(_, f) { heard.add(f); },
+  removeEventListener(_, f) { heard.delete(f); },
 };
-const tell = () => { document.documentElement.classList.toggle('calm', quiet.matches); for (const f of heard) f(); };
+let calm = quiet.matches;
+const tell = () => {
+  if (calm === quiet.matches) return;
+  document.documentElement.classList.toggle('calm', calm = quiet.matches);
+  for (const f of [...heard]) f();
+};
 motion.addEventListener('change', tell);
 export const rest = () => { tired = true; tell(); };
 export const choose = (calm) => { own = calm ? 'calm' : 'alive'; try { sessionStorage.setItem(KEY, own); } catch { /* as above */ } tell(); };

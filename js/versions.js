@@ -179,3 +179,67 @@ function begin() {
   root.classList.add('ready'); requestAnimationFrame(frame);
 }
 try { if (!gl) throw new Error('no WebGL 2'); way.style.height = `${(LAST * 135 + 100).toFixed(0)}vh`; begin(); } catch (e) { console.error(e); root.classList.add('plain'); }
+
+// ---------- four plot cards in one dialog
+const plots = document.querySelector('#plots');
+if (plots) {
+  const PLOT_IDS = new Set(['plots', 'plot-hoffmann', 'plot-nut', 'plot-dumas', 'plot-1892']);
+  const inner = plots.querySelector('.plots-in'), shut = plots.querySelector('.plots-shut');
+  const cards = [...plots.querySelectorAll('.plot-card')];
+  const hidden = new Map();
+  let opener = null;
+
+  const lockBehind = (on) => {
+    root.classList.toggle('plots-open', on);
+    if (on) {
+      for (const el of document.body.children) {
+        if (el === plots || hidden.has(el)) continue;
+        hidden.set(el, el.inert);
+        el.inert = true;
+      }
+    } else {
+      for (const [el, was] of hidden) el.inert = was;
+      hidden.clear();
+    }
+  };
+
+  const openPlots = (targetId = 'plots', trigger = null) => {
+    if (!plots.open) {
+      opener = trigger || (document.activeElement instanceof HTMLElement && document.activeElement !== document.body ? document.activeElement : null);
+      lockBehind(true);
+      plots.showModal();
+    }
+    const id = PLOT_IDS.has(targetId) ? targetId : 'plots';
+    for (const c of cards) c.classList.toggle('is-target', c.id === id);
+    const card = id !== 'plots' ? plots.querySelector(`#${id}`) : null;
+    if (card) {
+      card.scrollIntoView({ block: 'start', behavior: quiet.matches ? 'auto' : 'smooth' });
+      card.focus({ preventScroll: true });
+    } else if (inner) {
+      inner.scrollTop = 0;
+      inner.focus({ preventScroll: true });
+    }
+    if (location.hash !== `#${id}`) history.replaceState(history.state, '', `#${id}`);
+  };
+
+  plots.addEventListener('close', () => {
+    lockBehind(false);
+    for (const c of cards) c.classList.remove('is-target');
+    if (PLOT_IDS.has(location.hash.slice(1))) history.replaceState(history.state, '', location.pathname + location.search);
+    if (opener && opener.isConnected) opener.focus({ preventScroll: true });
+    if (document.activeElement === document.body) document.querySelector('main')?.focus({ preventScroll: true }); // the button may belong to a part that has passed
+    opener = null;
+  });
+
+  for (const btn of document.querySelectorAll('.plots-btn')) btn.addEventListener('click', () => openPlots(btn.dataset.plot, btn));
+  shut?.addEventListener('click', () => plots.close());
+  plots.addEventListener('click', (e) => { if (e.target === plots) plots.close(); });
+
+  const syncHash = () => {
+    const id = location.hash.slice(1);
+    if (PLOT_IDS.has(id)) openPlots(id, null);
+    else if (plots.open) plots.close();
+  };
+  addEventListener('hashchange', syncHash);
+  syncHash();
+}

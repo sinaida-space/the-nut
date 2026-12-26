@@ -8,7 +8,8 @@ The display typeface of The Nut, drawn for this project and named after Marie's 
 
 ## Files
 
-- `*.woff2` for the web, `*.ttf` for desktop apps.
+- `Stahlbaum-v1.woff2` and `StahlbaumInitials-v1.woff2` for the web. The matching `-v1.ttf` files are for desktop apps.
+- Change `FILE_VERSION` in the build script when publishing an updated font.
 - `source/build.py` and `source/cyrillic.py` rebuild the font from the two source files next to them: `python3 build.py . OUT_DIR` (fontTools and brotli).
 
 ## Licence

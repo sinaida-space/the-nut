@@ -19,5 +19,5 @@ dialog h2 { font: 400 clamp(2.6rem, 6vw, 4.4rem)/1 var(--display); color: #7a132
 .next { list-style: none; padding: 0; } .next li { padding: 1.1rem 0; border-top: 1px solid rgba(28, 18, 20, 0.25); } .next h3 { font: 400 1.9rem/1.1 var(--display); margin: 0.1rem 0 0.4rem; } .from { color: #5d4648; }
 #shut { border-color: #7a1322; }
 .plain #way, .plain #ball { display: none; } .plain main { position: static; padding: 3rem 0; } .plain main section { position: static; opacity: 1; margin: 0 var(--g) 3rem; }
-@media (prefers-reduced-motion: reduce) { #ball { transition: none; } }
+html.calm #ball { transition: none; }
 @media (max-aspect-ratio: 1/1) { main section { top: clamp(76px, 10vh, 96px); bottom: auto; max-width: 13em; } }

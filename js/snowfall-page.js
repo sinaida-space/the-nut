@@ -3,8 +3,10 @@ import { say } from './words.js';
 import { snowfall } from './snowfall.js';
 import { STILLS, EARLY, LATER, NEW_YORK, HOME, smooth, when } from './snowfall-path.js';
 import { ice } from './snowfall-sound.js';
+import { volumeControl } from './volume.js';
 import { cinema } from './cinema.js';
-const $ = (s) => document.querySelector(s), root = document.documentElement, canvas = $('#snow'), quiet = matchMedia('(prefers-reduced-motion: reduce)');
+import { quiet } from './power.js';
+const $ = (s) => document.querySelector(s), root = document.documentElement, canvas = $('#snow');
 const asked = new URLSearchParams(location.search), version = asked.get('v') === '2' ? 2 : 1, fixed = asked.has('t') ? +asked.get('t') : null;
 document.body.dataset.story = version;
 document.querySelector(`[data-v="${version}"]`)?.setAttribute('aria-current', 'true');
@@ -18,15 +20,20 @@ else {
   const voice = ice(), button = $('#sound'), way = $('#way');
   // the story ends a little before the scroll does: that last screen is for turning the globe
   const span = () => Math.max(1, way.offsetHeight - innerHeight * 1.9), progress = () => Math.min(1, Math.max(0, scrollY / span()));
-  button.addEventListener('click', () => { const on = !voice.on; voice.set(on, at); button.setAttribute('aria-pressed', on); button.textContent = say(on ? 'Turn sound off' : 'Turn sound on'); });
+  const soundUI = volumeControl({
+    get on() { return voice.on; },
+    get volume() { return voice.volume; },
+    set(on, v) { voice.setVolume(v); if (on !== voice.on) voice.set(on, at); },
+  }, { button });
   // changing the version keeps the place in the story
   document.querySelectorAll('[data-v]').forEach((a) => a.addEventListener('click', (e) => { if (e.metaKey || e.ctrlKey) return; e.preventDefault(); location.href = `?v=${a.dataset.v}#at=${progress().toFixed(4)}`; }));
   const back = location.hash.match(/^#at=([\d.]+)/); if (back) { scrollTo(0, +back[1] * span()); history.replaceState(null, '', location.search); }
   let at = fixed ?? progress(), last = 0, hand = [0, 0], ease = [0, 0], still = -1, melt = 0, slow = 0, seen = 0, dirty = true, past = 0;
   addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') hand = [e.clientX / innerWidth * 2 - 1, e.clientY / innerHeight * 2 - 1]; });
   addEventListener('resize', () => { dirty = true; }); document.addEventListener('visibilitychange', () => voice.hush(document.hidden));
+  quiet.addEventListener('change', () => { dirty = true; still = -1; melt = 0; });
   const globe = $('#globe'), here = $('#here'), touch = matchMedia('(pointer: coarse)');
-  const SAY = { season: 'danced by a company or in a main theatre', local: 'danced on a smaller scale', tour: 'seen on tour', open: 'not known yet' };
+  const SAY = { season: 'Main theatre or company', local: 'Smaller-scale event', tour: 'On tour', open: 'not known yet' };
   const turned = [0, 0], push = [0, 0]; let held = null, met = false, named = '', live = false, over = null;
   const tell = (c) => {
     const text = c ? c[0] : met ? named : ''; if (text === named && named) return; named = text;
@@ -69,7 +76,7 @@ else {
   addEventListener('scroll', shade, { passive: true }); addEventListener('resize', shade); shade(); let cleared = false;
   const words = (t, pins) => {
     const gone = Math.max(0, 1 - Math.max(0, scrollY - (way.offsetHeight - innerHeight)) / (innerHeight * 0.35));
-    $('#tools').style.opacity = gone.toFixed(3); $('#tools').style.visibility = gone < 0.02 ? 'hidden' : 'visible'; voice.far(gone);
+    $('#tools').style.opacity = gone.toFixed(3); $('#tools').style.visibility = gone < 0.02 ? 'hidden' : 'visible'; if (gone < 0.02) soundUI.close(); voice.far(gone);
     for (const l of lines) { const v = (l.from <= 0 ? 1 : smooth(l.from, l.from + 0.012, t)) * gone * (l.to >= 1 ? 1 : 1 - smooth(l.to - 0.012, l.to, t)); l.el.style.opacity = v.toFixed(3); l.el.style.visibility = v < 0.01 ? 'hidden' : 'visible'; }
     pins.forEach((p, i) => { const v = p.on ?? smooth(when(i) + 0.008, when(i) + 0.03, t) * (1 - smooth(0.462, 0.488, t)), left = p.x < 0.5 && version === 1, el = names[i], wide = v > 0 ? el.offsetWidth : 0, x0 = p.x * innerWidth + (left ? -wide : version === 2 ? 10 : 0), x = Math.max(14, Math.min(innerWidth - wide - 14, x0)), y = p.y * canvas.clientHeight - (Math.abs(x - x0) > 6 ? 46 : 0); el.style.opacity = (v * gone).toFixed(3); if (v > 0) { el.style.textAlign = left ? 'right' : 'left'; el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translateY(-50%)`; } });
   };

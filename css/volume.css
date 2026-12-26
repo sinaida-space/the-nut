@@ -1,0 +1,83 @@
+/* One speaker icon and one volume panel, shared by the story and the rooms. */
+:where(.voice) { position: relative; display: inline-flex; align-items: center; }
+.voice > button {
+  position: relative; display: grid; place-items: center;
+  min-width: 44px; min-height: 44px; width: 44px; height: 44px;
+  padding: 0; margin: 0; border: 0; background: none; color: inherit;
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.voice > button:focus-visible { outline: 2px solid #ffd9b0; outline-offset: 2px; border-radius: 2px; }
+.voice > button .speaker {
+  width: 1.7rem; height: 1.7rem; display: block;
+  fill: none; stroke: currentColor; stroke-width: 1.5;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+.voice .speaker .mute,
+.voice .speaker .w1,
+.voice .speaker .w2 { opacity: 0; }
+.voice[data-level='0'] .speaker .mute,
+.voice:not([data-level]) .speaker .mute,
+.voice[data-level='1'] .speaker .w1,
+.voice[data-level='2'] .speaker .w1,
+.voice[data-level='2'] .speaker .w2 { opacity: 1; }
+
+.volume-panel {
+  position: absolute; z-index: 20; top: calc(100% + 0.4rem); right: 0;
+  padding: 0.55rem 0.9rem 0.45rem;
+  background: rgba(7, 5, 14, 0.985);
+  border: 1px solid rgba(244, 239, 233, 0.16);
+  border-radius: 4px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+  color: #f4efe9;
+  font: 400 0.95rem/1.3 'Old Standard', Georgia, serif;
+  font-size-adjust: 0.5;
+  font-variant: normal;
+  letter-spacing: 0;
+  text-transform: none;
+  text-align: left;
+  white-space: nowrap;
+}
+.volume-panel[hidden] { display: none; }
+.volume-panel label {
+  display: block; margin: 0 0 0.1rem;
+  font: 400 0.9rem/1.2 'Old Standard', Georgia, serif;
+  font-size-adjust: 0.5;
+  font-variant: normal;
+  color: #f4efe9; opacity: 0.86;
+}
+.volume-panel input[type='range'] {
+  display: block; width: 170px; max-width: calc(100vw - 4rem); height: 44px;
+  margin: 0; padding: 0; background: none; border: 0;
+  appearance: none; -webkit-appearance: none;
+  cursor: pointer; touch-action: none;
+}
+.volume-panel input[type='range']::-webkit-slider-runnable-track {
+  height: 2px; border-radius: 1px;
+  background: linear-gradient(to right, #ffd9b0 var(--v, 0%), rgba(244, 239, 233, 0.26) var(--v, 0%));
+}
+.volume-panel input[type='range']::-moz-range-track {
+  height: 2px; border-radius: 1px;
+  background: linear-gradient(to right, #ffd9b0 var(--v, 0%), rgba(244, 239, 233, 0.26) var(--v, 0%));
+}
+.volume-panel input[type='range']::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none;
+  width: 14px; height: 14px; margin-top: -6px;
+  border: 0; border-radius: 50%;
+  background: #ffd9b0;
+  box-shadow: 0 0 10px rgba(255, 217, 176, 0.75), 0 0 2px rgba(255, 245, 230, 0.9);
+}
+.volume-panel input[type='range']::-moz-range-thumb {
+  width: 14px; height: 14px;
+  border: 0; border-radius: 50%;
+  background: #ffd9b0;
+  box-shadow: 0 0 10px rgba(255, 217, 176, 0.75), 0 0 2px rgba(255, 245, 230, 0.9);
+}
+.volume-panel input[type='range']:focus-visible {
+  outline: 2px solid #ffd9b0; outline-offset: 2px; border-radius: 2px;
+}
+html.calm .voice, html.calm .voice *, html.calm .volume-panel, html.calm .volume-panel * {
+  transition: none; animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .voice, .voice *, .volume-panel, .volume-panel * { transition: none; animation: none; }
+}

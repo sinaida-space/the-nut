@@ -5,6 +5,9 @@ import { air } from './air.js';
 const P_START = [1.8, 5.2, 8.6], P_DUR = 2.6, P_FADE = 0.35, END_T = 11.55;
 // a movement brings one paragraph, never faster than this; the whole text then stays a while before the way opens
 const STEP = 1.7, STAY = 3.2, LEAVE = 3.2;
+// while the menu or a note is open, or its button has the focus, the keys belong to it
+const busy = (el) => !!document.querySelector('dialog[open]') || !!el?.closest?.('header');
+const control = (el) => el?.closest?.('a, button');
 const KEYS = new Set([' ', 'Enter', 'ArrowDown', 'PageDown', 'Escape']);
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const rng = (s) => () => ((s = (s + 0x6d2b79f5) | 0), (s = Math.imul(s ^ (s >>> 15), 1 | s)), (s = (s + Math.imul(s ^ (s >>> 7), 61 | s)) ^ s), ((s ^ (s >>> 14)) >>> 0) / 4294967296);
@@ -127,33 +130,38 @@ function measureWords(ps, dpr, r) {
 }
 
 // On a phone the words are not drawn by snow: whole paragraphs come up out of the dark, and nothing runs in between.
-function plain(ps, canvas, { night, on, ac, done }) {
+function plain(ps, canvas, { night, on, ac, done, ready, next }) {
   if (canvas) canvas.style.display = 'none';
-  const born = performance.now(); let shown = false, left = false, y0 = null;
-  ps.forEach((p, i) => { p.style.opacity = '0'; p.style.transition = `opacity 0.9s ease ${0.2 + i * 1.1}s`; });
-  void night.offsetHeight;
+  const born = performance.now(); let shown = ready, left = false, y0 = null;
+  if (!ready) {
+    ps.forEach((p, i) => { p.style.opacity = '0'; p.style.transition = `opacity 0.9s ease ${0.2 + i * 1.1}s`; });
+    void night.offsetHeight;
+  }
   for (const p of ps) p.style.opacity = '1';
   const all = () => { shown = true; for (const p of ps) p.style.transition = 'opacity 0.3s'; };
-  function move() {
+  function move(force = false) {
     if (left) return;
-    if (!shown && performance.now() - born < 3300) return all();
+    if (!force && !shown && performance.now() - born < 3300) return all();
     left = true; ac.abort();
     for (const p of ps) { p.style.transition = 'opacity 0.6s'; p.style.opacity = '0'; }
     done();
   }
   // one swipe or tap is one step
-  on(night, 'touchstart', (e) => { y0 = e.touches[0].clientY; }, { passive: true });
+  on(night, 'touchstart', (e) => { if (!control(e.target)) y0 = e.touches[0].clientY; }, { passive: true });
   on(night, 'touchend', (e) => { if (y0 !== null && Math.abs(e.changedTouches[0].clientY - y0) > 24) { e.preventDefault(); move(); } y0 = null; });
-  on(night, 'click', move);
+  on(next, 'click', () => move(true));
+  on(night, 'click', (e) => { if (!control(e.target)) move(); });
   on(night, 'wheel', (e) => { e.preventDefault(); move(); }, { passive: false });
-  on(window, 'keydown', (e) => { if (e.repeat || e.metaKey || e.ctrlKey || e.altKey || !KEYS.has(e.key)) return; e.preventDefault(); move(); });
-  return { go: move };
+  on(window, 'keydown', (e) => { if (busy(e.target) || control(e.target) || e.repeat || e.metaKey || e.ctrlKey || e.altKey || !KEYS.has(e.key)) return; e.preventDefault(); move(); });
+  return { go: move, stop: () => ac.abort() };
 }
 
-export function prelude(night, { calm, done }) {
-  const canvas = night.querySelector('canvas'), ctx = canvas?.getContext('2d'), ps = [...night.querySelectorAll('.told p')];
+export function prelude(night, { calm, done, ready }) {
+  const canvas = night.querySelector('canvas'), ctx = canvas?.getContext('2d'), ps = [...night.querySelectorAll('.told p')], next = night.querySelector('#continue');
   const ac = new AbortController(), on = (t, e, f, o) => t.addEventListener(e, f, { signal: ac.signal, ...o });
-  if (!calm && (power.phone || power.tablet || power.light)) return plain(ps, canvas, { night, on, ac, done });
+  if (canvas) canvas.style.display = '';
+  for (const p of ps) p.style.transition = '';
+  if (!ctx || (!calm && (power.phone || power.tablet || power.light))) return plain(ps, canvas, { night, on, ac, done, ready: ready || calm || !ctx, next });
   // the sky lies under the words
   const sheet = document.createElement('canvas'); sheet.ariaHidden = 'true'; canvas?.after(sheet); const haze = air(sheet);
   const pOp = new Float32Array(ps.length).fill(-1);
@@ -183,7 +191,7 @@ export function prelude(night, { calm, done }) {
       if (!leaving) {
         wTime += dt * (wTime < goal ? rate : 1); deep += (steps - deep) * (1 - Math.exp(-1.6 * dt));
         if (!allWritten && wTime >= END_T) { allWritten = true; invStart = elapsed; }
-        if (asked && allWritten && elapsed - invStart >= STAY) leave();
+        if (asked && allWritten && elapsed - invStart >= STAY && !busy()) leave();
       } else { leaveT += dt; }
       const damp = 1 - Math.exp(-3.2 * dt); ptrX += (tPtrX - ptrX) * damp; ptrY += (tPtrY - ptrY) * damp;
     }
@@ -268,11 +276,12 @@ export function prelude(night, { calm, done }) {
   }
 
   on(night, 'wheel', (e) => { e.preventDefault(); const now = performance.now(), gap = now - lastWheel; lastWheel = now; if (gap >= 350 || now - lastPush > 1000) { lastPush = now; move(); } }, { passive: false });
-  on(night, 'touchstart', (e) => { if (e.touches.length === 1) { touchX = e.touches[0].clientX; touchY = e.touches[0].clientY; touching = true; } }, { passive: true });
+  on(night, 'touchstart', (e) => { if (!control(e.target) && e.touches.length === 1) { touchX = e.touches[0].clientX; touchY = e.touches[0].clientY; touching = true; } }, { passive: true });
   on(night, 'touchmove', (e) => { if (touching && e.touches.length === 1 && Math.hypot(e.touches[0].clientX - touchX, e.touches[0].clientY - touchY) > 24) { touching = false; lastTouch = performance.now(); move(); } }, { passive: true });
   on(night, 'touchend', () => { if (touching) { touching = false; lastTouch = performance.now(); move(); } }, { passive: true });
-  on(night, 'click', () => { if (performance.now() - lastTouch < 500 || getSelection()?.toString()) return; move(); });
-  on(window, 'keydown', (e) => { if (e.repeat || e.metaKey || e.ctrlKey || e.altKey || !KEYS.has(e.key)) return; e.preventDefault(); if (e.key === 'Escape' && !calm) leave(); else move(); });
+  on(next, 'click', () => { if (calm) move(); else leave(); });
+  on(night, 'click', (e) => { if (control(e.target) || performance.now() - lastTouch < 500 || getSelection()?.toString()) return; move(); });
+  on(window, 'keydown', (e) => { if (busy(e.target) || control(e.target) || e.repeat || e.metaKey || e.ctrlKey || e.altKey || !KEYS.has(e.key)) return; e.preventDefault(); if (e.key === 'Escape' && !calm) leave(); else move(); });
   on(window, 'pointermove', (e) => { if (e.pointerType !== 'touch' && W && H) { tPtrX = (e.clientX / W) * 2 - 1; tPtrY = (e.clientY / H) * 2 - 1; } }, { passive: true });
   on(window, 'resize', () => { if (!alive || leaving || (Math.abs(innerWidth - W) < 2 && Math.abs(innerHeight - H) < 2)) return; build(true); if (calm) paint(0); });
   on(document, 'visibilitychange', () => {
@@ -281,9 +290,8 @@ export function prelude(night, { calm, done }) {
     else { lastNow = 0; if (!raf) raf = requestAnimationFrame(frame); }
   });
 
-  if (!ctx) { showAll(); return { go: move }; }
-  build(calm);
+  build(calm || ready);
   if (calm) paint(0); else if (!document.hidden) raf = requestAnimationFrame(frame);
   if (document.fonts && document.fonts.status !== 'loaded') document.fonts.ready.then(() => { if (!alive || leaving) return; build(calm || allWritten); if (calm) paint(0); });
-  return { go: move };
+  return { go: move, stop: cleanup };
 }

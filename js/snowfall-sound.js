@@ -8,7 +8,8 @@ const hz = (n) => 440 * 2 ** ((n - 69) / 12), clamp = (x, a, b) => Math.min(b, M
 const STEPS = [62, 66, 69, 73, 74, 78], ICE = [74, 78, 81, 85, 86, 90, 93, 97, 98, 102];
 
 export function ice({ context = null } = {}) {
-  let ctx = null, out, hall, on = false, timer = 0, last = 0, bed = {}, grain, shut, tune = 0, bar = 0, owed = 0, ready = false;
+  let ctx = null, out, master, hall, on = false, timer = 0, last = 0, bed = {}, grain, shut, tune = 0, bar = 0, owed = 0, ready = false, vol = 0.75, lastVol = 0.75;
+  const gainOf = (v) => (v <= 0 ? 0 : (v / 0.75) ** 1.5);
   const shards = pieces().map((p, i) => ({ at: CUT.crack + 0.005 + 0.012 * p.rnd[0] + 0.04 * p.rnd[0] * (i % 3), pan: [p.mid[0] * 9, p.mid[1] * 9, -1.2 - p.rnd[2]], size: p.rnd[1] })).sort((a, b) => a.at - b.at);
   const gain = (v, to) => { const g = ctx.createGain(); g.gain.value = v; if (to) g.connect(to); return g; };
   const buffer = (seconds, fill, channels = 2) => { const n = Math.round(ctx.sampleRate * seconds), b = ctx.createBuffer(channels, n, ctx.sampleRate); for (let c = 0; c < channels; c++) fill(b.getChannelData(c), n, ctx.sampleRate, c); return b; };
@@ -34,7 +35,7 @@ export function ice({ context = null } = {}) {
 
   function build() {
     ctx = context ?? new AudioContext();
-    const soft = ctx.createDynamicsCompressor(); soft.threshold.value = -16; soft.ratio.value = 5; soft.attack.value = 0.004; const edge = ctx.createWaveShaper(); edge.curve = Float32Array.from({ length: 1025 }, (_, i) => Math.tanh((i / 512 - 1) * 1.5) / 1.02); edge.oversample = '2x'; const trim = gain(0.62, edge); soft.connect(trim); edge.connect(ctx.destination); out = gain(context ? 0.9 : 0, soft);
+    const soft = ctx.createDynamicsCompressor(); soft.threshold.value = -16; soft.ratio.value = 5; soft.attack.value = 0.004; const edge = ctx.createWaveShaper(); edge.curve = Float32Array.from({ length: 1025 }, (_, i) => Math.tanh((i / 512 - 1) * 1.5) / 1.02); edge.oversample = '2x'; const trim = gain(0.62, edge); soft.connect(trim); master = gain(context ? 1 : gainOf(vol), ctx.destination); edge.connect(master); out = gain(context ? 0.9 : 0, soft);
     // snow swallows the high part of everything behind it
     shut = ctx.createBiquadFilter(); shut.type = 'lowpass'; shut.frequency.value = 16000; shut.Q.value = 0.3; shut.connect(out);
     const room = ctx.createConvolver(); room.buffer = buffer(3.8, (d, n, rate) => { let a = 0; for (let i = 0; i < n; i++) { const t = i / rate, k = Math.min(0.86, 0.25 + 0.25 * t); a = k * a + (1 - k) * (Math.random() * 2 - 1); d[i] = i < rate * 0.018 ? 0 : a * Math.exp(-t * 1.7); } }); hall = gain(0.55); hall.connect(room).connect(shut);
@@ -74,8 +75,22 @@ export function ice({ context = null } = {}) {
     while (tune < until) { const b = p.bars[bar % p.bars.length]; if (loud > 0.02) for (const [v, a, w] of [['lead', 0.12, [0.7, 0.3, -1.6]], ['reply', 0.07, [-1.5, 0.6, -1.4]], ['inner', 0.045, [-0.7, 0, -2]], ['bass', 0.09, [0.2, -0.4, -1.8]]]) for (const { at, notes } of b[v]) for (const f of notes) bell(f, tune + at * beat, a * loud / Math.sqrt(notes.length), w, v === 'bass' ? 1.6 : 1.3, 0.35); tune += p.beats * beat; bar++; }
   }
   return {
-    get on() { return on; }, get context() { return ctx; },
-    set(wish, t = 0) { on = wish; clearTimeout(timer); if (on && !ready) build(); if (!ready) return; last = t; if (on) ctx.resume(); out.gain.setTargetAtTime(on ? 0.9 : 0, ctx.currentTime, on ? 0.5 : 0.2); if (!on) timer = setTimeout(() => ctx.suspend(), 1300); },
+    get on() { return on; }, get volume() { return vol; }, get context() { return ctx; },
+    setVolume(v) {
+      vol = Math.max(0, Math.min(1, v));
+      if (vol > 0) lastVol = vol;
+      if (master) { const t = ctx.currentTime; master.gain.cancelScheduledValues(t); master.gain.setTargetAtTime(gainOf(vol), t, 0.04); }
+    },
+    set(wish, t = 0) {
+      on = wish; clearTimeout(timer);
+      if (on && vol <= 0) vol = lastVol || 0.75;
+      if (on && !ready) build();
+      if (!ready) return;
+      last = t;
+      if (on) { ctx.resume().catch(() => {}); master.gain.cancelScheduledValues(ctx.currentTime); master.gain.setTargetAtTime(gainOf(vol), ctx.currentTime, 0.04); }
+      out.gain.cancelScheduledValues(ctx.currentTime); out.gain.setTargetAtTime(on ? 0.9 : 0, ctx.currentTime, on ? 0.5 : 0.2);
+      if (!on) timer = setTimeout(() => ctx.suspend(), 1300);
+    },
     // the reader walks away from the snow, and it goes quiet
     far(near) { if (ready && on) out.gain.setTargetAtTime(0.9 * near, ctx.currentTime, 0.5); },
     start() { on = true; build(); },

@@ -10,17 +10,18 @@
 <link rel="stylesheet" href="css/room.css">
 <link rel="alternate" hreflang="en" href="https://the-nut.sinaida.eu/lens.html"><link rel="alternate" hreflang="ru" href="https://the-nut.sinaida.eu/lens.ru.html"><link rel="alternate" hreflang="x-default" href="https://the-nut.sinaida.eu/lens.html">
 </head>
-<body><noscript><p class="noscript" style="position:fixed;z-index:99;inset:0 0 auto;margin:0;padding:1rem;background:#f1e6d0;color:#2b1a1a;font:1.1rem/1.5 Georgia,serif">This page is drawn with JavaScript, which is switched off here. The whole story is also told <a style="color:#7d1a28" href="text.html">in words only</a>, with its <a style="color:#7d1a28" href="sources.html">sources</a> and the <a style="color:#7d1a28" href="privacy.html">privacy policy</a>.</p></noscript><canvas id="view" aria-hidden="true"></canvas>
+<body><a class="skip" href="#main">Skip to content</a><noscript><p class="noscript" style="margin:0;padding:1rem;background:#f1e6d0;color:#2b1a1a;font:1.1rem/1.5 Georgia,serif">This page is drawn with JavaScript, which is switched off here. The whole story is also told <a style="color:#7d1a28" href="text.html">in words only</a>, with its <a style="color:#7d1a28" href="sources.html">sources</a> and the <a style="color:#7d1a28" href="privacy.html">privacy policy</a>. <a style="color:#7d1a28" href="/#toy">← Back to the story</a></p></noscript><canvas id="view" aria-hidden="true"></canvas>
 <header class="top"></header>
-<main>
+<main id="main" tabindex="-1">
   <section class="scene" aria-labelledby="t-scene"><div class="hold">
     <div class="words"><h1 id="t-scene">Who is Drosselmeier?</h1><p>He brings the best presents in the house, and he knows more than he says. Look through his glass.</p></div>
     <button type="button" class="deep" aria-haspopup="dialog" aria-label="Look closer: Godfather Drosselmeier"><span class="glass"></span><span class="label">Look closer</span></button>
   </div></section>
 </main>
-<dialog id="story" aria-label="Godfather Drosselmeier">
+<dialog id="story" tabindex="-1" aria-label="Godfather Drosselmeier">
+  <a class="skip" href="#lens-reading">Skip to content</a>
   <button type="button" class="shut">Back to the story</button>
-  <div class="page" tabindex="-1">
+  <div class="page" id="lens-reading" tabindex="-1">
     <section class="view" data-room="0"><div class="hold"><h2>The man with the glass wig</h2></div></section>
     <section class="read" data-room="0">
       <p>Marie’s godfather is a judge, small and thin. His white wig is spun from glass, and a black patch covers the place of his right eye. When a clock in the house falls ill, he takes off the wig, ties on a blue apron and pushes sharp tools into it. It hurts Marie to watch. The clock hums again.</p>
@@ -63,7 +64,7 @@
     <section class="read" data-room="3">
       <p>While Marie is ill, he sits by her bed and tells a story. A clockmaker called Drosselmeier must cure a princess with the kernel of the hardest nut in the world. His young relative cracks it, stumbles, and turns into a nutcracker.</p>
       <p>Marie understands at once: the toy in her arms is her godfather’s nephew. So the nutcracker is a Drosselmeier too.</p>
-      <p>Only a girl who loves him can break the spell. <a href="sources.html#junges">Junges</a> notes that the bedtime story could be read as an attempt to steer Marie into freeing him. Some researchers call the godfather the secret director of everything that happens.</p>
+      <p>To break the spell, he must defeat the Mouse King himself, and a lady must love him as he is. <a href="sources.html#junges">Junges</a> notes that the bedtime story could be read as an attempt to steer Marie into freeing him. Some researchers call the godfather the secret director of everything that happens.</p>
       <p>It is one reading among several. Hoffmann gives no answer, and that may be why the man in the glass wig is still interesting after two centuries.</p>
     </section>
     <section class="strip" data-room="3" aria-label="In Hoffmann’s words"><div class="hold"><ul>
@@ -89,7 +90,7 @@
       <h3>Sources</h3>
       <ul class="proof"><li>E. T. A. Hoffmann, <cite>Nußknacker und Mausekönig</cite>, 1816, in German. The English lines on this page are new translations. <a href="https://projekt-gutenberg.org/authors/eta-hoffmann/books/nussknacker-und-mausekoenig">Projekt Gutenberg-DE</a></li><li>Stefanie Junges, interpretation of the tale, in German. <a href="https://etahoffmann.staatsbibliothek-berlin.de/portfolio-item/nussknacker-und-mausekoenig/">E.T.A. Hoffmann Portal, Berlin State Library</a></li><li>Bettina Kümmerling-Meibauer, entry on the tale, 2013, in German. <a href="https://www.kinderundjugendmedien.de/werke/587">KinderundJugendmedien.de</a></li><li><cite>Maillardet’s Automaton</cite>. <a href="https://fi.edu/en/science-and-education/collection/maillardets-automaton">The Franklin Institute</a></li></ul>
       <p>The five rooms are a model made for this page.</p>
-      <p class="ways"><a href="index.html#toy">Back to the story</a> <a href="study.html">Dig deeper in the study</a></p>
+      <p class="ways"><a data-return href="/#toy">Back to the story</a> <a href="study.html">Dig deeper in the study</a></p>
     </section>
   </div>
 </dialog>

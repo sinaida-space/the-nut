@@ -2,7 +2,8 @@
 import { flight } from './flight.js';
 import { STILLS } from './flight-path.js';
 import { cinema } from './cinema.js';
-const canvas = document.querySelector('#flight'), root = document.documentElement, quiet = matchMedia('(prefers-reduced-motion: reduce)');
+import { quiet } from './power.js';
+const canvas = document.querySelector('#flight'), root = document.documentElement;
 const lines = [...document.querySelectorAll('main section')].map((el) => ({ el, from: +el.dataset.from, to: +el.dataset.to }));
 const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const asked = new URLSearchParams(location.search), fixed = asked.has('t') ? +asked.get('t') : null;
@@ -16,6 +17,7 @@ else {
   let at = fixed ?? progress(), last = 0, hand = [0, 0], ease = [0, 0], still = -1, melt = 0, slow = 0, seen = 0, dirty = true;
   addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') hand = [e.clientX / innerWidth * 2 - 1, e.clientY / innerHeight * 2 - 1]; });
   addEventListener('resize', () => { dirty = true; });
+  quiet.addEventListener('change', () => { dirty = true; still = -1; melt = 0; });
   const words = (t) => { for (const l of lines) { const v = l.from <= 0 ? 1 - smooth(l.to - 0.02, l.to, t) : l.to >= 1 ? smooth(l.from, l.from + 0.02, t) : smooth(l.from, l.from + 0.015, t) * (1 - smooth(l.to - 0.015, l.to, t)); l.el.style.opacity = v.toFixed(3); l.el.style.visibility = v < 0.01 ? 'hidden' : 'visible'; } };
   const frame = (now) => {
     requestAnimationFrame(frame);

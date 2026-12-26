@@ -1,6 +1,7 @@
 // Scroll is the clock of the evening. The ball stays still; the light and the snow in it change.
 import { projector } from './cinema.js';
-const $ = (q) => document.querySelector(q), canvas = $('#ball'), beam = projector(canvas, 'velvet'), sheet = beam?.sheet ?? canvas, pen = sheet.getContext('2d', { alpha: false }), root = document.documentElement, quiet = matchMedia('(prefers-reduced-motion: reduce)');
+import { quiet } from './power.js';
+const $ = (q) => document.querySelector(q), canvas = $('#ball'), beam = projector(canvas, 'velvet'), sheet = beam?.sheet ?? canvas, pen = sheet.getContext('2d', { alpha: false }), root = document.documentElement;
 const COUNT = 192, LAST = COUNT - 1, STILLS = [0, 0.11, 0.22, 0.47, 0.68, 0.84, 1];
 const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const lines = [...document.querySelectorAll('main section')].map((el) => ({ el, from: +el.dataset.from, to: +el.dataset.to }));
