@@ -51,14 +51,21 @@ function candles(w) {
 }
 
 // a still picture for each chapter of the calm version
-function plates(acts) {
+const framePath = (film, n) => `media/${film}/${String(n).padStart(3, '0')}.webp`;
+function plates(acts, source) {
+  const watch = new IntersectionObserver((entries) => {
+    for (const { target, isIntersecting } of entries) if (isIntersecting) {
+      watch.unobserve(target);
+      source(target.dataset.src).then((url) => { target.src = url; }, () => target.remove());
+    }
+  }, { rootMargin: '100% 0px' });
   for (const act of acts) {
     const { film, base, count } = act.dataset, hold = act.querySelector('.hold');
     if (!+count || !hold) continue;
-    const plate = new Image(); plate.className = 'plate'; plate.alt = ''; plate.loading = 'lazy'; plate.decoding = 'async';
-    plate.src = `media/${film}/${String(+base + Math.floor(+count / 2)).padStart(3, '0')}.webp`;
+    const plate = new Image(); plate.className = 'plate'; plate.alt = ''; plate.decoding = 'async';
+    plate.dataset.src = framePath(film, +base + Math.floor(+count / 2));
     plate.addEventListener('error', () => plate.remove());
-    hold.prepend(plate);
+    hold.prepend(plate); watch.observe(plate);
   }
 }
 
@@ -84,17 +91,29 @@ const FROM = { rise: [0, 1], grow: [0, 1], fall: [0, -1], sweep: [0, 1], back: [
 const ACROSS = ['prologue', 'tale', 'stage', 'travel', 'versions'];
 const COLD = ['prologue', 'order', 'waltz', 'papers', 'travel', 'memory'];
 
-export function phone({ still }) {
+export function phone({ still, chapter }) {
   const root = document.documentElement, acts = [...document.querySelectorAll('.act')];
+  // Keep the compressed frames for this visit. A chapter can give back its decoded images and still reuse their bytes.
+  const reel = new Map(), source = (src) => {
+    if (!reel.has(src)) reel.set(src, fetch(src).then((r) => { if (!r.ok) throw Error(src); return r.blob(); }).then((blob) => URL.createObjectURL(blob)));
+    return reel.get(src);
+  };
   for (const l of document.querySelectorAll('.set h2 > .l:first-child')) if (/^\d/.test(l.textContent)) l.classList.add('year');
-  if (still) return plates(acts);
-  const flakes = document.body.appendChild(make('div', '', make('i'), make('i'))); flakes.id = 'flakes'; flakes.ariaHidden = 'true';
-  stage(root, acts);
+  let change = null, plated = false;
+  const select = (calm, first = false) => {
+    const here = first ? chapter : [...document.querySelectorAll('main > :is(.act, .earth, .atlas, .opening)')].findLast((a) => a.getBoundingClientRect().top <= 1);
+    if (calm && !plated) { plates(acts, source); plated = true; }
+    if (!calm && !change) change = stage(root, acts, source, here);
+    else { change?.(calm); here?.scrollIntoView(); }
+  };
+  select(still, true);
+  return select;
 }
 
 const UNIT = 1.15; // the way from one page to the next, in heights of the screen
-function stage(root, acts) {
+function stage(root, acts, source, chapter) {
   const box = make('div'); box.id = 'scene'; box.ariaHidden = 'true'; root.classList.add('staged');
+  const flakes = document.body.appendChild(make('div', '', make('i'), make('i'))); flakes.id = 'flakes'; flakes.ariaHidden = 'true';
   const T = 420, V = 560, sky = [[11, 70, 0.7, 0.8, 0.05], [23, 26, 1.15, 1, 0.13], [37, 8, 2, 0.95, 0.3]].map(([seed, n, size, light, depth]) => { const el = make('div', 'sky'); el.style.backgroundImage = stars(T, V, seed, n, size, light); el.style.backgroundSize = `${T}px ${V}px`; return { el, depth }; });
   const glow = make('div', 'glow'), films = make('div', 'films'), scrim = make('div', 'scrim'), near = make('div', 'near'), gate = make('div', 'way'), drape = make('div', 'drape');
   box.append(sky[0].el, sky[1].el, glow, films, drape, scrim, near, sky[2].el, gate); document.body.prepend(box);
@@ -113,7 +132,7 @@ function stage(root, acts) {
   const roads = [...(opening ? [opening] : []), ...acts].map((el, i, all) => {
     const id = el.id, hold = el.querySelector('.hold'), film = FILMS[id];
     const pages = [...hold.querySelectorAll('.beat, .tree > li')].map((b) => {
-      const li = b.matches('li'), h = b.querySelector('h1, h2, h3'), wide = b.matches('.wide'); let say = b.querySelector('.say'), year = null, phrase = h;
+      const li = b.matches('li'), h = b.querySelector('.story-title, h2, h3'), wide = b.matches('.wide'); let say = b.querySelector('.say'), year = null, phrase = h;
       if (li || wide) { say = make('div', 'say'); say.append(...[...b.childNodes].filter((n) => n !== h)); b.append(say); }
       if (h && !li && !wide) { year = h.querySelector('.year'); phrase = make('span', 'phrase'); phrase.append(...[...h.childNodes].filter((n) => n !== year)); h.append(phrase); }
       say ??= h ? null : b.firstElementChild; b.classList.add('page');
@@ -122,16 +141,42 @@ function stage(root, acts) {
     const across = ACROSS.includes(id), prev = all[i - 1], crystal = !!film && i < all.length - 1 && !['memory', 'versions'].includes(id) && all[i + 1].id !== 'memory';
     el.classList.add('road', across ? 'across' : 'plain', COLD.includes(id) ? 'cold' : 'warm');
     const lead = i ? 1 : 0, end = pages.length - 1 + (film?.tail ?? 0), before = el.previousElementSibling?.matches('.road, .act, .opening');
-    const set = (k, v) => { el.style.setProperty(k, `${v}vh`, 'important'); el.style.setProperty(k, `${v}svh`, 'important'); };
+    const rules = [], set = (k, v) => rules.push([k, v]);
     if (across) { set('height', (lead + end + 1) * UNIT * 100 + 100); set('margin-top', !i ? 0 : !before ? -60 : ACROSS.includes(prev.id) ? -100 - UNIT * 30 : -25); set('scroll-margin-top', -lead * UNIT * 100); }
     else { set('padding-bottom', ((film?.tail ?? 0) + (crystal ? 0.75 : 0.25)) * UNIT * 100); set('margin-top', before && ACROSS.includes(prev.id) ? -45 : 0); }
-    return { el, id, hold, pages, film, lead, end, across, top: 0, on: true, crystal };
+    return { el, id, hold, pages, film, lead, end, across, top: 0, on: true, crystal, rules };
   });
   document.querySelector('#versions + .earth')?.classList.add('after'); 
 
   // Pictures are loaded a little before their chapter and given back after it.
-  let W = 1, H = 1, S = 1, U = 1, y = scrollY, turn = 0, last = 0, ready = false;
-  const picture = (src, onto, late) => { const img = new Image(), f = { img, ready: false, shown: 0 }; img.alt = ''; img.decoding = 'async'; img.style.opacity = 0; img.src = src; img.decode().then(() => { f.ready = true; late?.(); draw(); }, () => { /* its neighbour stays */ }); onto.append(img); return f; };
+  let W = 1, H = 1, S = 1, U = 1, y = scrollY, turn = 0, last = 0, ready = false, calm = false;
+  const mode = (still) => {
+    calm = still; root.classList.toggle('staged', !still); box.hidden = flakes.hidden = still;
+    for (const r of roads) for (const [k, v] of r.rules) {
+      if (still) r.el.style.removeProperty(k);
+      else r.el.style.setProperty(k, `${v}${CSS.supports(k, '1svh') ? 'svh' : 'vh'}`, 'important');
+    }
+    if (still) {
+      cancelAnimationFrame(turn); turn = 0;
+      for (const r of roads) {
+        drop(r);
+        r.on = true;
+        for (const p of r.pages) {
+          p.el.classList.remove('away'); p.gone = false;
+          for (const el of new Set([p.h, p.year, p.phrase, p.say])) if (el) {
+            el.style.opacity = el.style.visibility = el.style.transform = '';
+            delete el.lit; delete el.was;
+          }
+        }
+      }
+    } else { y = scrollY; measure(); }
+  };
+  const picture = (src, onto) => {
+    const img = new Image(), f = { img, ready: false, shown: 0 }; img.alt = ''; img.decoding = 'async'; img.style.opacity = 0;
+    onto.append(img);
+    source(src).then(async (url) => { if (!img.isConnected) return; img.src = url; await img.decode(); if (img.isConnected) { f.ready = true; draw(); } }).catch(() => { /* its neighbour stays */ });
+    return f;
+  };
   function load(r) {
     if (r.set || !r.film) return; const F = r.film, el = make('div', `film${F.hall ? ' hall' : ''}${F.bare ? ' bare' : ''}`), rock = make('div', 'rock'); el.append(rock); films.append(el); r.set = { el, rock, more: [] };
     if (F.hall) { r.set.room = picture('media/stage/room.webp', rock); r.set.forest = picture('media/stage/forest.webp', rock); return; }
@@ -141,14 +186,14 @@ function stage(root, acts) {
     if (r.id === 'memory') { sheet('cross', 1100, [176, 190, 226]).then((c) => add('cross', c)).then(() => sheet('branches', 1500, [120, 140, 190])).then((c) => add('branches', c)).catch(() => { /* the words are enough */ }); }
     if (r.id === 'cities') add('candles', candles(W * 0.9));
   }
-  function drop(r) { if (!r.set) return; for (const i of r.set.el.querySelectorAll('img')) i.src = ''; r.set.el.remove(); for (const m of r.set.more) { m.width = m.height = 0; m.remove(); } r.set = null; }
+  function drop(r) { if (!r.set) return; for (const i of r.set.el.querySelectorAll('img')) i.removeAttribute('src'); r.set.el.remove(); for (const m of r.set.more) { m.width = m.height = 0; m.remove(); } r.set = null; }
   const put = (f, o) => { if (Math.abs(o - f.shown) > 0.004 || (o !== f.shown && (o === 0 || o === 1))) { f.shown = o; f.img.style.opacity = o.toFixed(3); } };
   // every fourth frame is always at hand, the rest only around the moment; between two frames the change is even, so the film has no steps
   function show(r, t) {
     const F = r.film, { frames, rock } = r.set, at = clamp(t) * (F.at.length - 1); let a = -1, b = -1;
     F.at.forEach((n, k) => {
       const far = Math.abs(k - at), base = k % 4 === 0 || k === F.at.length - 1, f = frames[k];
-      if (!f && (base || far < 5)) { frames[k] = picture(`media/${F.dir}/${String(n).padStart(3, '0')}.webp`, rock); frames[k].img.style.zIndex = k; } else if (f && !base && far > 9) { f.img.src = ''; f.img.remove(); frames[k] = null; }
+      if (!f && (base || far < 5)) { frames[k] = picture(framePath(F.dir, n), rock); frames[k].img.style.zIndex = k; } else if (f && !base && far > 9) { f.img.removeAttribute('src'); f.img.remove(); frames[k] = null; }
       if (frames[k]?.ready) { if (k <= at) a = k; else if (b < 0) b = k; }
     });
     if (a < 0) { a = b; b = -1; } const part = b < 0 ? 0 : (at - a) / (b - a);
@@ -168,6 +213,7 @@ function stage(root, acts) {
     for (const r of roads) for (const p of r.pages) { p.extra = r.across ? Math.max(0, p.need - S) : 0; p.cover = p.need / S; }
     for (const r of roads) for (const p of r.pages) p.el.classList.toggle('long', p.extra > 0);
     for (const r of roads) { let v = 0; for (let e = r.el; e; e = e.offsetParent) v += e.offsetTop; r.top = v; if (!r.across) r.rest = r.pages.map((p) => v + p.el.offsetTop + (r.id ? p.el.offsetHeight - S : (p.el.offsetHeight - S) / 2)); }
+    if (!ready && chapter) { chapter.scrollIntoView(); y = scrollY; }
     ready = true; draw();
   }
   const move = (el, t, o) => { if (o !== undefined) { const v = o.toFixed(3); if (el.lit !== v) { el.lit = v; el.style.opacity = v; el.style.visibility = o < 0.004 ? 'hidden' : ''; } if (o < 0.004) return; } if (t !== undefined && el.was !== t) { el.was = t; el.style.transform = t; } };
@@ -180,7 +226,7 @@ function stage(root, acts) {
   }
 
   function draw() {
-    if (!ready) return;
+    if (!ready || calm) return;
     let lamp = 0, dark = 0, red = 0, flakes = 0, pass, kind = 0, cloth = 0;
     for (const r of roads) {
       const x = place(r), on = x > -1.02 - S / U && x < r.end + 1.02;
@@ -230,23 +276,25 @@ function stage(root, acts) {
     y = Math.abs(gap) < 0.4 || Math.abs(gap) > H * 2 ? scrollY : y + gap * (1 - Math.exp(-dt * 10)); draw();
     turn = y === scrollY ? 0 : requestAnimationFrame(frame);
   }
-  addEventListener('scroll', () => { if (!turn) { last = performance.now(); turn = requestAnimationFrame(frame); } }, { passive: true });
+  addEventListener('scroll', () => { if (!calm && !turn) { last = performance.now(); turn = requestAnimationFrame(frame); } }, { passive: true });
   // the address bar comes and goes: only a new width, or a page of another length, is a reason to measure again
-  const main = document.querySelector('main'); let wide = innerWidth, long = 0; addEventListener('resize', () => { if (innerWidth !== wide) { wide = innerWidth; for (const r of roads) drop(r); measure(); } });
-  if (window.ResizeObserver) new ResizeObserver(() => { const h = main.offsetHeight; if (h !== long) { long = h; measure(); } }).observe(main);
-  document.fonts?.ready.then(measure);
+  const main = document.querySelector('main'); let wide = innerWidth, long = 0; addEventListener('resize', () => { if (innerWidth !== wide) { wide = innerWidth; for (const r of roads) drop(r); if (!calm) measure(); } });
+  if (window.ResizeObserver) new ResizeObserver(() => { const h = main.offsetHeight; if (h !== long) { long = h; if (!calm) measure(); } }).observe(main);
+  document.fonts?.ready.then(() => { if (!calm) measure(); });
   // the keyboard and a screen reader bring the page they are on
   main.addEventListener('focusin', (e) => { const b = e.target.closest('.page.away'), r = b && roads.find((q) => q.el.contains(b)); if (r) scrollTo(0, r.top + (r.pages.findIndex((p) => p.el === b) + r.lead) * U); });
   // a knock on the shell
-  const story = roads.find((r) => r.id === 'story'); addEventListener('click', (e) => { const x = place(story); if (x > -0.5 && x < story.end && story.set && !e.target.closest('a, button, dialog')) story.set.rock.animate([{ transform: 'rotate(0)' }, { transform: 'rotate(-5deg)' }, { transform: 'rotate(3.4deg)' }, { transform: 'rotate(-1.6deg)' }, { transform: 'rotate(0)' }], { duration: 900, easing: 'ease-out' }); });
-  measure();
-  if (location.hash.length > 1) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+  const story = roads.find((r) => r.id === 'story'); addEventListener('click', (e) => { if (calm) return; const x = place(story); if (x > -0.5 && x < story.end && story.set && !e.target.closest('a, button, dialog')) story.set.rock.animate([{ transform: 'rotate(0)' }, { transform: 'rotate(-5deg)' }, { transform: 'rotate(3.4deg)' }, { transform: 'rotate(-1.6deg)' }, { transform: 'rotate(0)' }], { duration: 900, easing: 'ease-out' }); });
+  if (!chapter && scrollY < innerHeight) source(framePath('nut', 0)).catch(() => { /* the prologue is read without a picture */ });
+  mode(false);
+  return mode;
 }
 
 // The globe of a phone: a small picture inside the page, drawn only while it is on screen.
 export function ball(el, globe, calm) {
   const canvas = el.appendChild(document.createElement('canvas')), gl = canvas.getContext('webgl2', { alpha: true, antialias: false }), root = document.documentElement;
-  const none = () => { canvas.remove(); root.classList.add('noball'); document.querySelector('#country > p')?.remove(); return null; };
+  const prompt = document.querySelector('#country > p');
+  const none = () => { canvas.remove(); root.classList.add('noball'); prompt?.remove(); return null; };
   if (!gl) return none();
   const prog = gl.createProgram();
   for (const [type, src] of [[gl.VERTEX_SHADER, '#version 300 es\nvoid main() { gl_Position = vec4(vec2[3](vec2(-1), vec2(3, -1), vec2(-1, 3))[gl_VertexID], 0., 1.); }'], [gl.FRAGMENT_SHADER, `#version 300 es
@@ -268,7 +316,7 @@ void main() {
   }
   gl.linkProgram(prog); if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return none();
   gl.useProgram(prog); gl.bindVertexArray(gl.createVertexArray()); const u = (n) => gl.getUniformLocation(prog, n), look = { ball: [0, 0, 0.44] };
-  let got = false, seen = false, going = 0, before = 0;
+  let got = false, seen = false, going = 0, before = 0, lost = false;
   const draw = () => {
     if (!got || gl.isContextLost()) return; const k = Math.min(2, devicePixelRatio || 1), n = Math.round(canvas.clientWidth * k); if (!n) return; if (canvas.width !== n) canvas.width = canvas.height = n;
     gl.viewport(0, 0, n, n); gl.uniform2f(u('size'), n, n); gl.uniform2f(u('turn'), ...globe.turn); gl.uniform3f(u('mark'), ...(globe.mark ?? [0, 0, 0])); gl.uniform1f(u('r'), look.ball[2]); gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -278,15 +326,21 @@ void main() {
     if (globe.want) globe.turn = globe.turn.map((v, i) => v + (globe.want[i] - v) * (calm() ? 1 : 1 - Math.exp(-dt * 4.5))); else if (!calm()) globe.turn[0] -= 0.066 * dt * globe.spin;
     draw(); if (!calm()) going = requestAnimationFrame(run);
   };
-  const wake = () => { if (!going) { before = performance.now(); going = requestAnimationFrame(run); } };
-  new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen) wake(); }).observe(canvas); document.addEventListener('visibilitychange', wake);
+  const wake = () => { if (!lost && !going) { before = performance.now(); going = requestAnimationFrame(run); } };
+  const watch = new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen) wake(); });
+  watch.observe(canvas); document.addEventListener('visibilitychange', wake);
+  canvas.addEventListener('webglcontextlost', (e) => {
+    e.preventDefault(); lost = true; cancelAnimationFrame(going); watch.disconnect(); document.removeEventListener('visibilitychange', wake);
+    look.ball = null; none(); // the country list stays open to the reader
+  }, { once: true });
   return { canvas, look, paint: wake, wrap(sheet, unit, top) {
+    if (lost || gl.isContextLost()) return;
     gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, sheet); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); for (const w of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, w, gl.CLAMP_TO_EDGE);
     gl.uniform2f(u('sheet'), sheet.width, sheet.height); gl.uniform1f(u('unit'), unit); gl.uniform1f(u('top'), top); got = true; wake();
   } };
 }
 
-// the first screen says honestly which version this is
-export function pocket(door) {
-  const p = make('p', 'pocket'); p.textContent = say('Staged for a large screen. This is the pocket edition.'); door.querySelector('.new').before(p);
+export function pocket(door, open) {
+  const b = make('button', '', say('Explore by\u00a0topic')); b.type = 'button'; b.setAttribute('aria-haspopup', 'dialog');
+  b.addEventListener('click', () => { b.focus({ preventScroll: true }); open(); }); door.querySelector('.new').before(make('p', 'pocket', b));
 }

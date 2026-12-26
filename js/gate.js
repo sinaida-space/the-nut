@@ -30,11 +30,11 @@ export function gate(door) {
       const b = boxes[i];
       // a dancer’s jump: quick off the floor, a moment in the air, a soft landing
       let up = 0; if (mood === 'sound' && !calm) { const p = ((beat - BEAT[i]) % BAR + BAR) % BAR; if (beat > BEAT[i] && p < 1.9) up = Math.sin(Math.PI * (p / 1.9) ** 0.8); }
-      hop[i] += (up - hop[i]) * 0.3;
+      hop[i] = calm ? 0 : hop[i] + (up - hop[i]) * 0.3;
       const settle = calm ? 1 : Math.min(1, Math.max(0, power.phone ? (t - BEAT[i] * 0.05) / 0.9 : (t - 0.5 - BEAT[i] * EIGHTH) / 3.4)), drop = (1 - Math.min(1, settle * 3.2)) ** 3;
       return { el, settle, wear: 0, alpha: Math.min(1, settle * 6), pose: { y: -hop[i] * b.height * 0.13 - drop * b.height * 0.12, rx: calm ? 0 : 0.05 * Math.sin(t * 0.5 + i), ry: calm ? 0 : 0.14 * Math.sin(t * 0.42 + i * 0.9) + (light.x - 0.5) * 0.25, blur: 0 } };
     });
-    cloth.draw({ part: 1, words, time: calm ? 9 : t, lamp: [light.x * 1.3 + t * 0.012, light.y], tone: [1, 0.93, 0.83], drift: 0.6, dust: power.phone ? 0.2 : 1, shine: 3 * glow, spot: [light.x * w, Math.min(light.y, name.y + name.h * 0.35) * h, Math.max(w * 0.3, h * 0.26) * (0.75 + 0.25 * glow * flicker), 0.92] });
+    cloth.draw({ part: 1, words, time: calm ? 9 : t, lamp: [light.x * 1.3 + (calm ? 0 : t * 0.012), light.y], tone: [1, 0.93, 0.83], drift: 0.6, dust: power.phone ? 0.2 : 1, shine: 3 * glow, spot: [light.x * w, Math.min(light.y, name.y + name.h * 0.35) * h, Math.max(w * 0.3, h * 0.26) * (0.75 + 0.25 * glow * flicker), 0.92] });
   }
   function still() { paint(performance.now() + 9e3); }
   function run(now) {
@@ -49,5 +49,5 @@ export function gate(door) {
   const feel = (m) => { if (m === mood) return; mood = m; since = performance.now(); };
   for (const b of door.querySelectorAll('.choice button')) { for (const e of ['pointerenter', 'focus']) b.addEventListener(e, () => feel(b.value)); for (const e of ['pointerleave', 'blur']) b.addEventListener(e, () => { if (!door.matches('.going')) feel(''); }); }
   canvas.addEventListener('webglcontextlost', () => { alive = false; door.classList.remove('lit'); });
-  return { leave() { alive = false; cancelAnimationFrame(waiting); removeEventListener('resize', measure); canvas.width = canvas.height = 1; canvas.remove(); sheet.remove(); }, feel };
+  return { leave() { alive = false; cancelAnimationFrame(waiting); removeEventListener('resize', measure); quiet.removeEventListener('change', wake); canvas.width = canvas.height = 1; canvas.remove(); sheet.remove(); }, feel };
 }

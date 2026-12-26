@@ -19,6 +19,7 @@ from array import array
 sys.path.insert(0, __file__.rsplit('/', 1)[0] if '/' in __file__ else '.')
 from cyrillic import alphabet, signs, left, grow as size, move, ends
 SRC, OUT = sys.argv[1:3]
+FILE_VERSION = 'v1'
 UPM = 2000
 big = TTFont(f'{SRC}/BigelowRules-Regular.ttf')
 imb = instantiateVariableFont(TTFont(f'{SRC}/Imbue-Variable.ttf'), {'opsz': 62, 'wght': 400})
@@ -249,7 +250,7 @@ def family(name, file, cap, only_caps):
     fb.setupGvar(variations)
     kern = [] if only_caps else pairs(shapes, cmap)
     if kern: addOpenTypeFeaturesFromString(fb.font, 'languagesystem DFLT dflt; languagesystem latn dflt; feature kern {\n' + '\n'.join(f'pos {a} {b} {v};' for a, b, v in kern) + '\n} kern;')
-    fb.save(f'{OUT}/{file}.ttf'); fb.font.flavor = 'woff2'; fb.save(f'{OUT}/{file}.woff2'); print(len(order), 'glyphs', len(kern), 'pairs')
+    fb.save(f'{OUT}/{file}-{FILE_VERSION}.ttf'); fb.font.flavor = 'woff2'; fb.save(f'{OUT}/{file}-{FILE_VERSION}.woff2'); print(len(order), 'glyphs', len(kern), 'pairs')
     return shapes
 # ---------- spacing: the white between two letters is compared with the white inside n
 EDGES = {}

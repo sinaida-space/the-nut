@@ -20,7 +20,7 @@ export const noteAt = (line, i) => [START + SPREAD[i], LINES[line].y + LINES[lin
 const HIGH = [6.8, 10.4, 13.2, 16, 18.8, 7.6, 11.2, 13.4, 17.4];
 export const lastAt = (i, tall) => (tall ? [HIGH[i], (i < 5 ? 0 : -11) + LINES[0].steps[i] / 2] : noteAt(0, i));
 
-function engrave(tall, back) {
+function engrave(tall, back, titles) {
   const AREA = back ? BACK : BOOK;
   const c = document.createElement('canvas'), k = back ? 56 : tall ? 44 : 56; c.width = AREA.w * k; c.height = AREA.h * k;
   const x = c.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, c.width, c.height);
@@ -81,7 +81,7 @@ function engrave(tall, back) {
     if (mark) { x.save(); x.transform(1, 0, 0.24, 1, -0.24 * (y - 3.4), 0); type(mark, START - 1.2, y - (l === 2 ? 6.3 : 3.4), l === 2 ? 8 : 3, '640 SIZE Stahlbaum', 0); x.restore(); }
   });
   const title = (rows, px, py, size) => rows.forEach((r, i) => type(r, px, py - i * size * 0.98, size, '640 SIZE Stahlbaum', 0));
-  if (back) return c;
+  if (back || !titles) return c;
   if (ru && tall) { title(['Гамма', 'идёт вниз'], 0, 12, 3.1); title(['Почему', 'здесь плачут'], 23.5, -16.8, 3.2); title(['Гамма звучит', 'снова,', 'очень громко'], 0, -28, 3.2); }
   else if (ru) { title(['Гамма идёт вниз'], 0, 8.6, 5); title(['Почему', 'здесь плачут?'], 14.5, -16.4, 2.9); title(['Гамма звучит снова, очень громко'], 0, -34.4, 3.7); }
   else if (tall) { title(['A scale', 'comes down'], 0, 12, 3.1); title(['Many people', 'cry here'], 23.5, -16.8, 3.2); title(['The scale', 'returns,', 'very loud'], 0, -28, 3.4); }
@@ -197,7 +197,7 @@ export function page(canvas, back = false) {
       const d = [a - v.x - eye[0] * away, b - v.y - eye[1] * away, -eye[2] * away], z = dot(d, w) * FOV, m = dot(d, u) / z, n = dot(d, up) / z, c = Math.cos(v.roll), s = Math.sin(v.roll);
       return [((c * m + s * n) * canvas.height / canvas.width + 1) / 2, (1 - (c * n - s * m)) / 2];
     },
-    print(tall) { if (shape === tall) return; shape = tall; if (old) { gl.activeTexture(gl.TEXTURE0); gl.deleteTexture(old); } upload(0, engrave(tall, back), gl.CLAMP_TO_EDGE); old = gl.getParameter(gl.TEXTURE_BINDING_2D); },
+    print(tall, titles = true) { const key = `${tall}:${titles}`; if (shape === key) return; shape = key; if (old) { gl.activeTexture(gl.TEXTURE0); gl.deleteTexture(old); } upload(0, engrave(tall, back, titles), gl.CLAMP_TO_EDGE); old = gl.getParameter(gl.TEXTURE_BINDING_2D); },
     draw(v) {
       gl.viewport(0, 0, canvas.width, canvas.height); gl.uniform2f(U('size'), canvas.width, canvas.height);
       // the view is given by its middle, its width in staff spaces and how far the eye leans

@@ -10,6 +10,7 @@
 html { background: #08050a; color: #f3e8de; font: 450 1.05rem/1.5 var(--ui); -webkit-font-smoothing: antialiased; }
 .scene { position: relative; } .hold { position: sticky; top: 0; height: 100svh; overflow: hidden; }
 #adagio { height: 460vh; } #end { height: 170vh; }
+.score { display: contents; }
 #staff, #last, #air { position: absolute; inset: 0; width: 100%; height: 100%; }
 .words { position: absolute; left: var(--g); top: 50%; translate: 0 -50%; width: min(36vw, 38rem); z-index: 3; }
 .words[inert] { visibility: hidden; }
@@ -37,20 +38,35 @@ dialog > article { max-width: 44rem; margin: 0 auto; } dialog h2 { font: 400 cla
   #keys button { width: 46px; height: 60px; }
   #study { gap: 0 1rem; } #study button { font-size: 0.95rem; }
 }
-@media (prefers-reduced-motion: reduce) { #adagio { height: 330vh; } }
+html.calm #adagio { height: 330vh; }
 /* the titles of the first scene are printed on the page itself */
 #adagio .hold::after { content: ''; position: absolute; inset: auto 0 0; height: 46%; background: linear-gradient(0deg, rgba(8, 5, 10, 0.94) 22%, rgba(8, 5, 10, 0.72) 55%, transparent); pointer-events: none; }
 #adagio .words { top: auto; bottom: 5.6rem; translate: none; width: min(44vw, 34rem); } #adagio .words p { margin-top: 0; } #adagio .bars { bottom: 6.3rem; }
 .printed #adagio .title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 @media (max-width: 760px) { #adagio .words { width: auto; bottom: 7.4rem; } #adagio .bars { bottom: auto; } }
+@media (max-width: 390px), (max-height: 520px) {
+  .adagio main { padding-top: 4.5rem; } html .adagio :is(#adagio, #end) { height: auto; scroll-margin-top: 4rem; }
+  .adagio .hold { --score-height: clamp(10rem, 42vh, 20rem); position: relative; height: auto; overflow: visible; padding-bottom: 2rem; }
+  #adagio .hold::after { display: none; }
+  .score { display: block; position: sticky; top: 0; z-index: 4; background: #08050a; }
+  #staff, #last { position: relative; display: block; height: var(--score-height); }
+  #air, #keys { height: var(--score-height); overflow: clip; }
+  #adagio .words, #end .words, #adagio .bars, #said, #said.asks { position: static; width: auto; translate: none; margin: 0.75rem var(--g) 1.5rem; text-align: left; }
+  #adagio .bars { margin-block: 0; padding-block: 0.35rem; }
+  .printed #adagio .title { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
+  :root .adagio .title { font-size: clamp(1.9rem, min(8.5vw, 8vh), 3.2rem); overflow-wrap: anywhere; } #adagio .words p { margin-top: 0.55rem; }
+  #said:empty { display: none; } #said.asks { max-width: 20em; font-size: clamp(1.8rem, 6vw, 3rem); }
+  #study { position: static; }
+}
 </style><link rel="stylesheet" href="css/room.css"><link rel="alternate" hreflang="en" href="https://the-nut.sinaida.eu/adagio.html"><link rel="alternate" hreflang="ru" href="https://the-nut.sinaida.eu/adagio.ru.html"><link rel="alternate" hreflang="x-default" href="https://the-nut.sinaida.eu/adagio.html">
-</head><body><noscript><p class="noscript" style="position:fixed;z-index:99;inset:0 0 auto;margin:0;padding:1rem;background:#f1e6d0;color:#2b1a1a;font:1.1rem/1.5 Georgia,serif">Эта страница рисуется на JavaScript, но он сейчас отключён. Вся история рассказана и <a style="color:#7d1a28" href="text.ru.html">одними словами</a>, с <a style="color:#7d1a28" href="sources.ru.html">источниками</a> и <a style="color:#7d1a28" href="privacy.ru.html">политикой конфиденциальности</a>.</p></noscript><main>
+<noscript><link rel="stylesheet" href="css/no-script.css"></noscript>
+</head><body class="adagio"><a class="skip" href="#main">К содержанию</a><noscript><p class="noscript" style="margin:0;padding:1rem;background:#f1e6d0;color:#2b1a1a;font:1.1rem/1.5 Georgia,serif">Эта страница рисуется на JavaScript, но он сейчас отключён. Вся история рассказана и <a style="color:#7d1a28" href="text.ru.html">одними словами</a>, с <a style="color:#7d1a28" href="sources.ru.html">источниками</a> и <a style="color:#7d1a28" href="privacy.ru.html">политикой конфиденциальности</a>. <a style="color:#7d1a28" href="index.ru.html#adagio">← Назад к истории</a></p></noscript><main id="main" tabindex="-1">
 <section class="scene" id="adagio" aria-label="Адажио"><div class="hold">
-  <canvas id="staff" role="img" aria-label="Ноты, тиснённые золотом по синей ткани, при свете свечи. Тема: соль, фа-диез, ми, ре, до, си, ля, соль, по ступеньке сверху вниз"></canvas>
-  <div class="words" data-from="-0.3" data-to="0.27"><h2 class="title">Гамма идёт вниз</h2><p>После цветов вступают две арфы. Затем <a href="https://archive.org/details/31761034106393">партитура</a> отдаёт виолончелям восемь нот подряд, сверху вниз.</p><div class="acts"><button type="button" data-play="adagio">Послушать гамму</button></div></div>
+  <div class="score"><canvas id="staff" role="img" aria-label="Ноты, тиснённые золотом по синей ткани, при свете свечи. Тема: соль, фа-диез, ми, ре, до, си, ля, соль, по ступеньке сверху вниз"></canvas>
+  <p class="bars" id="bars"></p></div>
+  <div class="words" data-from="-0.3" data-to="0.27"><h1 class="title">Гамма идёт вниз</h1><p>После цветов вступают две арфы. Затем <a href="https://archive.org/details/31761034106393">партитура</a> отдаёт виолончелям восемь нот подряд, сверху вниз.</p><div class="acts"><button type="button" data-play="adagio">Послушать гамму</button></div></div>
   <div class="words" data-from="0.33" data-to="0.62"><h2 class="title">Многие здесь плачут</h2><p><span id="author" hidden>И автор этого сайта тоже. </span>В <a href="https://www.nature.com/articles/srep46063">одном эксперименте</a> с другой музыкой вместе со слезами дыхание становилось медленнее, сердце билось чаще, а слушатели испытывали удовольствие.</p><div class="acts"><button type="button" data-open="d-cry">Почему это трогает</button></div></div>
   <div class="words" data-from="0.68" data-to="1.3"><h2 class="title">Гамма возвращается, очень громко</h2><p>Ближе к концу те же ноты берут трубы. В партитуре стоит <i style="font-style:normal;font-weight:700">ffff</i>, четырежды «громко».</p><div class="acts"><button type="button" data-play="adagioPeak">Послушать возвращение</button></div></div>
-  <p class="bars" id="bars"></p>
 </div></section>
 
 <section class="scene" id="end" aria-label="Последняя нота"><div class="hold">
@@ -79,13 +95,13 @@ dialog > article { max-width: 44rem; margin: 0 auto; } dialog h2 { font: 400 cla
   <p>От грустной музыки бывает и просто больно. В <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4907454/">опросах более 2400 человек</a> чаще всего называли утешение и светлую печаль, но и обычная скорбь встречалась нередко. А некоторым слушателям <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7270397/">грустная музыка вовсе не доставляет удовольствия</a>.</p>
   <h3>Молитва в ритме?</h3>
   <p>Музыковед Роланд Джон Уайли слышит в ритме этой темы строку православной панихиды «Со святыми упокой» и скрытую дань памяти сестре композитора. Это его прочтение, пересказанное здесь по программке <a href="https://nac-cna.ca/en/event/notes/40367">Национального центра искусств Канады</a>. Ни одного письма Чайковского, подтверждающего такую трактовку, для этой страницы не нашлось.</p>
-  <p>На следующий день после того, как в апреле 1891 года до него дошла весть о её смерти, он действительно написал, что чувствует «<a href="https://en.tchaikovsky-research.net/pages/The_Nutcracker">полную неспособность воспроизвести музыкально Confiturenbourg</a>». Так называется страна сладостей, где происходит этот танец.</p>
+  <p>На следующий день после того, как в апреле 1891 года до него дошла весть о её смерти, он действительно написал, что чувствует «<a href="sources.ru.html#l4365">полную неспособность воспроизвести музыкально Confiturembourg</a>». Так называется страна сладостей, где происходит этот танец.</p>
   <h3>История, которую часто рассказывают</h3>
   <p>Нью-Йорк Сити балет пересказывает <a href="https://www.nycballet.com/discover/stories/tschaikovsky-and-the-land-of-sweets">легенду</a>: друг поспорил с Чайковским, что тот не сможет сложить мелодию из обычной гаммы. Сама труппа называет это легендой.</p>
 </article></dialog>
 <dialog id="d-dates" aria-labelledby="t-dates"><button type="button" class="shut">Закрыть</button><article>
   <h2 id="t-dates">Три даты</h2>
-  <p>В апреле 1891 года Чайковский уже работал над балетом, когда узнал о смерти своей сестры Александры. На следующий день он написал, что чувствует «полную неспособность» положить страну сладостей на музыку, отмечает <a href="https://en.tchaikovsky-research.net/pages/The_Nutcracker">Tchaikovsky Research</a>.</p>
+  <p>В апреле 1891 года Чайковский уже работал над балетом, когда узнал о смерти своей сестры Александры. На следующий день он написал, что <a href="sources.ru.html#l4365">не может передать страну сладостей в музыке</a>.</p>
   <p>Евгения Петипа училась на танцовщицу. Она умерла от саркомы в пятнадцать лет, <a href="sources.ru.html#v-petipa">вспоминал потом другой ребёнок Петипа</a>, а <a href="https://petipasociety.com/about/">Общество Мариуса Петипа</a> относит эту смерть к 1892 году. Её отец уже составил план балета. Танцы поставил Лев Иванов.</p>
   <p>Премьера состоялась 18 декабря 1892 года по новому стилю. <a href="https://petipasociety.com/the-nutcracker/">Общество Мариуса Петипа</a> собрало то, что писали газеты.</p>
   <p>Эти события произошли близко по времени. Ни один источник не утверждает, что одно вызвало другое.</p>

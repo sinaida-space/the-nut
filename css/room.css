@@ -1,25 +1,24 @@
 /* What every room shares with the story: the letters, the way back and the way on. Loaded last. */
 @import url('garland.css');
-@font-face { font-family: 'Old Standard'; src: url('../fonts/oldstandard/OldStandard-Regular.woff2') format('woff2'); font-display: swap; }
-@font-face { font-family: 'Old Standard'; src: url('../fonts/oldstandard/OldStandard-Italic.woff2') format('woff2'); font-style: italic; font-display: swap; }
-@font-face { font-family: 'Old Standard'; src: url('../fonts/oldstandard/OldStandard-Bold.woff2') format('woff2'); font-weight: 600 900; font-display: swap; }
-@font-face { font-family: Initials; src: url('../fonts/stahlbaum/StahlbaumInitials.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
-@font-face { font-family: Stahlbaum; src: url('../fonts/stahlbaum/Stahlbaum.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: 'Old Standard'; src: url('../fonts/oldstandard/OldStandard-Regular-v1.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'Old Standard'; src: url('../fonts/oldstandard/OldStandard-Italic-v1.woff2') format('woff2'); font-style: italic; font-display: swap; }
+@font-face { font-family: 'Old Standard'; src: url('../fonts/oldstandard/OldStandard-Bold-v1.woff2') format('woff2'); font-weight: 600 900; font-display: swap; }
+@font-face { font-family: Initials; src: url('../fonts/stahlbaum/StahlbaumInitials-v1.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: Stahlbaum; src: url('../fonts/stahlbaum/Stahlbaum-v1.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
 :root { --ui: 'Old Standard', Georgia, serif; --face: 'Old Standard', Georgia, serif; --display: Stahlbaum, Georgia, serif; }
 :root body { font-family: 'Old Standard', Georgia, serif; font-size-adjust: 0.5; }
 :root :is(h1, h2, dialog h2, .title, .say h1, .say h2, .asks li, #asked, #said, .stage h3, #read .title, #read .ask, .stage .item b, #break li, #read .big, .year .when, .year .where, .strip li p:not([lang]), .whole p, .last .big, .next h3) { font-family: Stahlbaum, Georgia, serif; font-size-adjust: none; font-synthesis: none; font-weight: 560; letter-spacing: 0; line-height: 1; }
 :root :is(.asks li, #asked, #said, .strip li p:not([lang]), .whole p, .last .big, #break li, .stage .item b) { font-weight: 300; line-height: 1.1; }
 .cap.first { font-family: Initials, Stahlbaum, serif; line-height: 0; }
-#room { position: fixed; z-index: 7; top: 0; left: 0; padding: 0.9rem clamp(20px, 4vw, 64px); display: flex; gap: 0.2rem 1.6rem; font: 400 1.02rem/1.4 'Old Standard', Georgia, serif; font-size-adjust: 0.5; }
-#room a { color: inherit; font-weight: 600; text-decoration: none; padding: 0.5rem 0; text-shadow: 0 0 16px rgba(4, 3, 10, 0.95), 0 0 4px rgba(4, 3, 10, 0.8); } #room a:hover { text-decoration: underline 1px; text-underline-offset: 0.3em; }
+#room { position: fixed; z-index: 7; top: 0; left: 0; padding: 0.9rem clamp(20px, 4vw, 64px); display: flex; gap: 0.2rem 1.6rem; font: 440 1.6rem/1 Stahlbaum, Georgia, serif; font-size-adjust: none; }
+#room a { color: inherit; font-weight: 440; text-decoration: none; padding: 0.5rem 0; text-shadow: 0 0 16px rgba(4, 3, 10, 0.95), 0 0 4px rgba(4, 3, 10, 0.8); } #room a:hover { text-decoration: underline 1px; text-underline-offset: 0.3em; }
 #on { position: relative; z-index: 3; min-height: 88vh; margin-top: -18vh; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 0.6rem; padding: 26vh clamp(20px, 4vw, 64px) 8vh; background: linear-gradient(transparent, #07060d 26%); color: #f4efe9; }
 #on p { margin: 0; font-size: 1.15rem; max-width: none; } #on a { color: inherit; font: 560 clamp(3rem, 8vw, 7.5rem)/1.05 Stahlbaum, Georgia, serif; font-size-adjust: none; text-decoration: none; } #on a:last-child { font: 600 1.2rem/1.5 'Old Standard', Georgia, serif; font-size-adjust: 0.5; border-bottom: 1px solid; margin-top: 1rem; }
-@media (max-width: 760px) { #room { padding-top: 1.05rem; font-size: 0.98rem; } }
+@media (max-width: 760px) { #room { padding-top: 1.05rem; font-size: 1.45rem; } }
 #study[hidden] { display: none; }
 article ~ #on { margin-top: 0; }
 @media (max-width: 760px) { .bars, #adagio .bars { top: 4rem; } }
 .inside #room { visibility: hidden; } .inside .shut { right: auto; left: clamp(20px, 4vw, 64px); } dialog .voice { right: clamp(20px, 4vw, 64px); } .last .ways { display: flex; flex-wrap: wrap; gap: 0.6rem 2.4rem; margin-top: 3rem; } .last .ways a { font: 300 2.2rem/1 Stahlbaum, Georgia, serif; font-size-adjust: none; text-decoration: none; color: #ffd9b0; }
-@media (max-width: 759px) { .inside .shut { left: auto; right: clamp(20px, 4vw, 64px); } }
 /* the last words of a room make way for the way on */
 .scene .hold > .words, body > .scene .deep, :is(#ball, #house, #roads, #flight) ~ main { transition: opacity 0.45s; } .leaving :is(.scene .hold > .words, .scene .deep, :is(#ball, #house, #roads, #flight) ~ main) { opacity: 0; pointer-events: none; }
 /* the map of the site under every room */

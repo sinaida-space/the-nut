@@ -1,5 +1,14 @@
+@import url('volume.css');
 #lamps { position: fixed; z-index: 4; inset: 0 0 auto; height: 0; } #lamps canvas { position: absolute; left: 0; top: 0; width: 100%; height: 104px; pointer-events: none; transition: opacity 1.6s; }
 #lamps a { position: absolute; width: clamp(24px, 3.6vw, 48px); height: 44px; translate: -50% -50%; } #lamps a:focus-visible { outline: 2px solid #ffd9c8; outline-offset: -4px; }
 .waiting #lamps { visibility: hidden; } .under #lamps { opacity: 0; } #lamps { transition: opacity 0.5s; }
 @media (max-width: 760px) { #lamps a { display: none; } }
 @media print { #lamps { display: none; } }
+/* one word under the lamp: which part of the programme this moment belongs to */
+#mark { position: absolute; top: 40px; translate: -50% 0; min-height: 30px; padding: 0.2rem 0.4rem; border: 0; background: none; color: #ffeee0; font: 400 15px/1.3 'Old Standard', Georgia, serif; white-space: nowrap; cursor: pointer; text-shadow: 0 0 8px #06040a, 0 0 3px #06040a; transition: opacity 0.3s; } #mark[hidden] { display: none; } #mark b { font-weight: 600; } #mark span { margin-right: 0.5em; opacity: 0.8; }
+#mark:hover b { text-decoration: underline 1px; text-underline-offset: 0.25em; } #mark:focus-visible { outline: 2px solid #ffd9c8; } #mark.under-hand:not(:focus-visible) { opacity: 0; }
+@media (max-width: 760px) { #mark { top: 18px; min-height: 44px; font-size: 13.5px; } #mark.bare span { display: none; } }
+/* The first link stands above the lamps and the door while it has focus. */
+.skip, .unseen { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip:focus { position: fixed; z-index: 20; inset: 0.75rem auto auto 0.75rem; width: auto; height: auto; margin: 0; padding: 0.65rem 1rem; clip-path: none; color: #2b1a1a; background: #f1e6d0; outline: 2px solid #7d1a28; outline-offset: -4px; }
+html.calm :is(#lamps, #lamps canvas, #mark) { transition: none; }

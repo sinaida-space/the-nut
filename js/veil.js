@@ -264,8 +264,10 @@ export function veil(canvas) {
   let coarse = devicePixelRatio >= 1.75 ? devicePixelRatio / 1.5 : 1, last = '';
   const known = new Map(), sheet = document.createElement('canvas'), pen = sheet.getContext('2d', { willReadFrequently: false });
   const widest = Math.min(4096, gl.getParameter(gl.MAX_TEXTURE_SIZE));
+  const [maxWidth, maxHeight] = gl.getParameter(gl.MAX_VIEWPORT_DIMS);
   const fit = () => {
-    canvas.width = Math.round(canvas.clientWidth * devicePixelRatio / coarse); canvas.height = Math.round(canvas.clientHeight * devicePixelRatio / coarse);
+    const w = canvas.clientWidth, h = canvas.clientHeight, k = Math.min(devicePixelRatio / coarse, Math.sqrt(8e6 / Math.max(1, w * h)), maxWidth / w, maxHeight / h);
+    canvas.width = Math.floor(w * k); canvas.height = Math.floor(h * k);
     gl.viewport(0, 0, canvas.width, canvas.height); last = '';
   };
   // The mask follows the browser’s line breaks and glyph positions.
@@ -302,9 +304,7 @@ export function veil(canvas) {
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, gl.RED, gl.UNSIGNED_BYTE, sheet);
     gl.generateMipmap(gl.TEXTURE_2D);
     for (const [n, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, n, v);
-    const made = { tex, em, pad, w, h, key: `${rect.width.toFixed(1)} ${rect.height.toFixed(1)} ${el.textContent}` };
-    known.set(el, made);
-    return made;
+    return { tex, em, pad, w, h, pixels: sheet.width * sheet.height, key: `${rect.width.toFixed(1)} ${rect.height.toFixed(1)} ${el.textContent}` };
   }
   return {
     fit,
@@ -335,6 +335,7 @@ export function veil(canvas) {
       for (const { el, rect, settle, wear, alpha, pose } of seen) {
         let t = known.get(el);
         if (t?.key !== `${rect.width.toFixed(1)} ${rect.height.toFixed(1)} ${el.textContent}`) t = cut(el, rect);
+        known.delete(el); known.set(el, t);
         const sheet = corners({ x: rect.left - t.pad, y: rect.top - t.pad, w: t.w, h: t.h }, pose, W, H);
         if (!sheet) continue;
         gl.useProgram(type.prog); gl.bindTexture(gl.TEXTURE_2D, t.tex); gl.uniform3fv(u.corner, sheet);
@@ -342,7 +343,13 @@ export function veil(canvas) {
         gl.uniform2f(u.lamp, lamp[0] - rect.top / 900, lamp[1] + rect.left / 1400); gl.uniform1f(u.settle, settle); gl.uniform1f(u.wear, wear); gl.uniform1f(u.alpha, alpha); gl.uniform1f(u.time, time);
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       }
-      for (const [el, t] of known) if (!el.isConnected) { gl.deleteTexture(t.tex); known.delete(el); }
+      // Retire old masks first. Large titles fill the budget faster than small ones.
+      let pixels = 0;
+      for (const [el, t] of known) if (el.isConnected) pixels += t.pixels; else { gl.deleteTexture(t.tex); known.delete(el); }
+      for (const [el, t] of known) {
+        if (known.size <= 24 && pixels <= 16e6) break;
+        gl.deleteTexture(t.tex); known.delete(el); pixels -= t.pixels;
+      }
     },
   };
 }

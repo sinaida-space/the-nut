@@ -2,7 +2,7 @@
   "name": "The Nut by sinaida.eu",
   "short_name": "The Nut",
   "description": "An art project about The Nutcracker",
-  "start_url": "./index.html",
+  "start_url": "/",
   "display": "browser",
   "background_color": "#07060d",
   "theme_color": "#0a0610",

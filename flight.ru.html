@@ -26,13 +26,16 @@ p { margin: 0.8rem 0 0; max-width: 27em; text-wrap: pretty; text-shadow: 0 0 18p
 .plain main { position: static; padding: 3rem clamp(20px, 4vw, 64px); }
 .plain main section { position: static; opacity: 1; margin: 0 0 4rem; }
 </style>
+<link rel="modulepreload" href="js/flight-page.js">
+<link rel="modulepreload" href="js/flight.js">
 <link rel="stylesheet" href="css/room.css">
 <link rel="alternate" hreflang="en" href="https://the-nut.sinaida.eu/flight.html"><link rel="alternate" hreflang="ru" href="https://the-nut.sinaida.eu/flight.ru.html"><link rel="alternate" hreflang="x-default" href="https://the-nut.sinaida.eu/flight.html">
+<noscript><link rel="stylesheet" href="css/no-script.css"></noscript>
 </head>
-<body><noscript><p class="noscript" style="position:fixed;z-index:99;inset:0 0 auto;margin:0;padding:1rem;background:#f1e6d0;color:#2b1a1a;font:1.1rem/1.5 Georgia,serif">Эта страница рисуется на JavaScript, но он сейчас отключён. Вся история рассказана и <a style="color:#7d1a28" href="text.ru.html">одними словами</a>, с <a style="color:#7d1a28" href="sources.ru.html">источниками</a> и <a style="color:#7d1a28" href="privacy.ru.html">политикой конфиденциальности</a>.</p></noscript><canvas id="flight" role="img" aria-label="Макет театра в снегу в разрезе, как кукольный домик. Камера летит сквозь грецкий орех, вокруг ёлки, сквозь ледяной кристалл, вылетает из стеклянного шара на письменном столе и снова оказывается над домом."></canvas>
-<main>
+<body class="flight"><a class="skip" href="#main">К содержанию</a><noscript><p class="noscript" style="margin:0;text-shadow:none;padding:1rem;background:#f1e6d0;color:#2b1a1a;font:1.1rem/1.5 Georgia,serif">Эта страница рисуется на JavaScript, но он сейчас отключён. Вся история рассказана и <a style="color:#7d1a28" href="text.ru.html">одними словами</a>, с <a style="color:#7d1a28" href="sources.ru.html">источниками</a> и <a style="color:#7d1a28" href="privacy.ru.html">политикой конфиденциальности</a>. <a style="color:#7d1a28" href="index.ru.html#invitation">← Назад к истории</a></p></noscript><canvas id="flight" role="img" aria-label="Макет театра в снегу в разрезе, как кукольный домик. Камера летит сквозь грецкий орех, вокруг ёлки, сквозь ледяной кристалл, вылетает из стеклянного шара на письменном столе и снова оказывается над домом."></canvas>
+<main id="main" tabindex="-1">
   <section data-from="0" data-to="0.09" style="opacity: 1"><h1>The Nut</h1><p>Арт-проект о <cite>«Щелкунчике»</cite>. Один полёт сквозь весь проект.</p></section>
-  <section data-from="0.185" data-to="0.29"><h2>Всё начинается с ореха, который никто не может раскусить</h2></section>
+  <section data-from="0.185" data-to="0.29"><h2>Всё начинается с ореха, который сумел расколоть лишь один&nbsp;юноша</h2></section>
   <section data-from="0.36" data-to="0.50"><h2>Ёлка начинает расти</h2></section>
   <section data-from="0.625" data-to="0.70"><h2>Комната исчезает</h2></section>
   <section data-from="0.775" data-to="0.875"><h2>Театр заказывает балет</h2></section>

@@ -1,7 +1,8 @@
 // The reading part: a camera over the glass crystal. Scrolling down carries it sideways along one arm,
 // through the warm core and down another arm; later the same glass breaks and it drifts between the pieces.
 // Places are counted on the picture, which is 1400 units wide and 630 high.
-const read = document.querySelector('#read'), quiet = matchMedia('(prefers-reduced-motion: reduce)'), forced = new URLSearchParams(location.search).has('still');
+import { quiet } from './power.js';
+const read = document.querySelector('#read'), forced = new URLSearchParams(location.search).has('still');
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 const picture = (name, left, top, scale) => ({ src: `media/snowfall/glass-${name}.webp`, left, top, scale, img: null });
 const RUNS = {

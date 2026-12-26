@@ -227,7 +227,7 @@ function begin() {
   const reach = () => { const h = innerHeight, y = clamp(scrollY / h, 0, whole - 0.001); let i = 0; while (i < LAST && starts[i + 1] <= y) i++; return i + (y - starts[i]) / (starts[i + 1] - starts[i]); };
   addEventListener('resize', size); quiet.addEventListener('change', size); document.fonts?.ready.then(size); addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') hand = [e.clientX / innerWidth * 2 - 1, e.clientY / innerHeight * 2 - 1]; }); size();
   const go = (id, how) => { const i = steps.findIndex((s) => s.id === id); if (i < 0 || quiet.matches) return false; scrollTo({ top: (starts[i] + 0.16 * steps[i].long) * innerHeight, behavior: how }); return true; };
-  for (const a of marks) a.addEventListener('click', (e) => { if (go(a.hash.slice(1), 'smooth')) { e.preventDefault(); history.replaceState(null, '', a.hash); } }); if (location.hash) setTimeout(() => go(location.hash.slice(1), 'instant'), 60);
+  for (const a of marks) a.addEventListener('click', (e) => { if (go(a.hash.slice(1), 'smooth')) { e.preventDefault(); history.replaceState(history.state, '', a.hash); } }); if (location.hash) setTimeout(() => go(location.hash.slice(1), 'instant'), 60);
   // between two keys: rise, stay, fall
   const span = (t, a, b, c, d) => ease((t - a) / (b - a)) * (1 - ease((t - c) / (d - c)));
   const camera = (t) => { const i = Math.min(LAST, Math.floor(t)), u = t - i, pose = (k, w) => EYES[k][0].map((v, j) => v.map((x, m) => mix(x, EYES[k][1][j][m], w))); const A = pose(i, ease(clamp(u / 0.86))); if (i === LAST || u < 0.80) return A; const w = ease((u - 0.80) / 0.20), B = pose(i + 1, 0); return A.map((v, j) => v.map((x, m) => mix(x, B[j][m], w))); };

@@ -6,9 +6,9 @@ import { say, ru } from './words.js';
 import { PIECES, hertz } from './score.js';
 import { STYLES, sound } from './sound.js';
 import { LINES, lastAt, noteAt, page } from './page.js';
+import { quiet as still } from './power.js';
 
 const $ = (q, r = document) => r.querySelector(q), $$ = (q, r = document) => [...r.querySelectorAll(q)];
-const still = matchMedia('(prefers-reduced-motion: reduce)');
 const smooth = (a, b, t) => { t = Math.min(1, Math.max(0, (t - a) / (b - a))); return t * t * (3 - 2 * t); };
 
 // ---- the score: "beat:notes~length", as in score.js ----
@@ -126,7 +126,7 @@ document.addEventListener('visibilitychange', () => player.hush(document.hidden)
 $$('[data-open]').forEach((b) => b.addEventListener('click', () => $(`#${b.dataset.open}`).showModal()));
 $$('dialog').forEach((d) => $('.shut', d).addEventListener('click', () => d.close()));
 $$('[data-to]').forEach((b) => b.addEventListener('click', () => { scrollTo({ top: $(`#${b.dataset.to}`).offsetTop, behavior: 'instant' }); wake(); }));
-$('#line').addEventListener('click', (e) => { const on = $('#author').hidden; $('#author').hidden = !on; e.currentTarget.setAttribute('aria-pressed', on); scrollTo({ top: (($('#adagio').offsetHeight - innerHeight) * 0.47), behavior: 'instant' }); wake(); });
+$('#line').addEventListener('click', (e) => { const author = $('#author'), on = author.hidden; author.hidden = !on; e.currentTarget.setAttribute('aria-pressed', on); if (compact.matches) author.closest('.words').scrollIntoView({ block: 'center' }); else scrollTo({ top: (($('#adagio').offsetHeight - innerHeight) * 0.47), behavior: 'instant' }); wake(); });
 
 // ---- the last note ----
 const FACTS = [[2, 11, say('1891. Tchaikovsky’s sister dies while he is writing this ballet.')], [12, 19, say('1892. Choreographer Marius Petipa loses his daughter. She was fifteen.')], [20, 27, say('December 1892. The premiere. The critics are harsh.')]];
@@ -152,12 +152,14 @@ const keys = NAMES.map((name, i) => {
 const VIEWS = [30, 36, 46, 88, 90, 92, 94], HOLD = 3.8, MELT = 2; let frost = null;
 const flakes = () => frost ??= VIEWS.map((f) => { const m = new Image(); m.onload = wake; m.src = `media/frost/${String(f).padStart(3, '0')}.webp`; return m; });
 const staff = $('#staff'), last = $('#last'), air = $('#air'), A = air.getContext('2d');
+const compact = matchMedia('(max-width: 390px), (max-height: 520px)');
+const score = staff.parentElement, passages = $$('#adagio .words'), positions = [0, 0.48, 0.86];
 let ratio = 1;
 function size() {
   ratio = Math.min(1.5, devicePixelRatio);
-  for (const c of [staff, last]) { c.width = innerWidth * ratio; c.height = innerHeight * ratio; }
-  air.width = innerWidth; air.height = innerHeight;
-  if (ready) { sheet?.print(tall()); back?.print(tall()); }
+  for (const c of [staff, last]) { c.width = c.clientWidth * ratio; c.height = c.clientHeight * ratio; }
+  air.width = air.clientWidth; air.height = air.clientHeight;
+  if (ready) { sheet?.print(tall(), !compact.matches); back?.print(tall()); }
   wake();
 }
 function snowfall(t) {
@@ -174,7 +176,7 @@ function snowfall(t) {
 // ---- the printed page ----
 let sheet = null, back = null; try { sheet = page(staff); back = page(last, true); } catch (e) { console.error(e); }
 document.documentElement.classList.toggle('printed', !!sheet);
-const tall = () => innerWidth / innerHeight < 0.9;
+const tall = () => staff.clientWidth / staff.clientHeight < 0.9;
 document.fonts.load('640 100px Stahlbaum', ru ? 'Гаммаидётвнз,Почуэлдс' : 'Aflcomedpwnrtsuvy,').then(() => { ready = true; size(); });
 // stops of the camera: scroll, middle of the view, width of the view, lean, turn, roll, blur
 const [tearX, tearY] = noteAt(1, 5);
@@ -188,18 +190,21 @@ const along = (way, t) => { let i = 1; while (i < way.length - 1 && t > way[i][0
 let ready = false, torch = null, force = 0, behind = 0, candle = null, follow = 0, before = 0;
 function notation(progress, time, into, playing) {
   const beat = playing ? beatNow() : -1, bar = playing ? Math.min(FIRST[playing] + PIECES[playing].bars.length - 1, FIRST[playing] + Math.max(0, Math.floor(beat / 4))) : 0;
+  const narrow = compact.matches;
+  if (narrow && playing) progress = positions[playing === 'adagioPeak' ? 2 : 0];
   const text = playing ? say('Bar {bar} of 74', { bar }) : say(progress < 0.31 ? 'The cellos, bars 4 and 8' : progress < 0.64 ? 'The note held across the beat' : 'The theme as it sounds in bar 55');
   if ($('#bars').textContent !== text) $('#bars').textContent = text;
   if (!sheet || !ready) return;
-  const high = tall(), [, x, y, wide, lean, turn, roll, blur] = along(high ? TALL : WAY, progress), notes = new Float32Array(27); let now = null, line = progress > 0.66 ? 2 : 0;
+  const high = tall(), notes = new Float32Array(27); let now = null, line = progress > 0.66 ? 2 : narrow && (playing ? beat >= 7 * 4 - 0.6 : progress > 0.31) ? 1 : 0;
   if (playing) for (const [b, l] of SOUNDS[playing]) if (beat >= b * 4 - 0.6 && beat < b * 4 + 7) { now = beat - b * 4; line = l; }
+  const [, x, y, wide, lean, turn, roll, blur] = narrow ? [0, 23, LINES[line].y + 2.5, 48, 0, 0, 0, 0] : along(high ? TALL : WAY, progress);
   LINES[line].steps.forEach((_, i) => { const t = now === null ? -1 : now - BEATS[i]; notes.set([...noteAt(line, i), burn(t, i) * (playing === 'adagioPeak' ? 1.25 : 0.85)], i * 3); });
   // the flame stands over the reader's place, and walks with the music while it sounds
   const step = Math.min(0.1, Math.max(0.001, time - before)); before = time;
   let goal = [x - wide * 0.1, y + (high ? 6 : 3.5), 8 + wide * 0.07];
   // away from the sounding line the flame stays with the reader, so the words there keep their light;
   // with reduced motion it stands still and only the notes light up
-  const near = !still.matches && (line === 2 ? progress > 0.7 : progress < 0.29);
+  const near = !narrow && !still.matches && (line === 2 ? progress > 0.7 : progress < 0.29);
   if (now !== null && near) { let i = 0; while (i < 7 && now > BEATS[i + 1]) i++; const k = smooth(BEATS[i], BEATS[i + 1], now), a = noteAt(line, i), b = noteAt(line, i + 1); goal = [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k + 1.6, 6]; }
   candle = !candle || still.matches ? goal : candle.map((v, i) => v + (goal[i] - v) * (1 - Math.exp(-step * 4)));
   const want = high && now !== null && near ? candle[0] - x : 0; follow += (want - follow) * (still.matches ? 1 : 1 - Math.exp(-step * 2.5));
@@ -249,19 +254,24 @@ function ending(time, into) {
 }
 
 // words come out of the mist and go back into it
-function appear(el, on) { el.style.opacity = on.toFixed(3); el.inert = on < 0.25; const blur = still.matches ? 0 : (1 - on) * 14; el.style.filter = blur > 0.3 ? `blur(${blur.toFixed(1)}px)` : 'none'; if (!still.matches) el.style.transform = `translateX(${((1 - on) * -34).toFixed(1)}px)`; }
+function appear(el, on) { el.style.opacity = on.toFixed(3); el.inert = on < 0.25; const fixed = still.matches || compact.matches, blur = fixed ? 0 : (1 - on) * 14; el.style.filter = blur > 0.3 ? `blur(${blur.toFixed(1)}px)` : 'none'; el.style.transform = fixed ? '' : `translateX(${((1 - on) * -34).toFixed(1)}px)`; }
 const span = (t, a, b, soft) => (still.matches ? +(t >= a - soft / 2 && t < b + soft / 2) : smooth(a - soft, a, t) * (1 - smooth(b, b + soft, t)));
 
 let due = 0;
-function wake() { if (still.matches && !due) due = requestAnimationFrame(paint); }
+function wake() { if (!due) due = requestAnimationFrame(paint); }
 function paint(at) {
   due = 0;
-  const time = still.matches ? 0 : at / 1000, parts = $$('.scene').map((s) => { const b = s.getBoundingClientRect(); return [s, -b.top / (b.height - innerHeight), b]; });
+  const narrow = compact.matches, time = still.matches ? 0 : at / 1000, parts = $$('.scene').map((s) => { const b = s.getBoundingClientRect(); return [s, -b.top / Math.max(1, b.height - innerHeight), b]; });
   const [, first] = parts[0], [, , box] = parts[1], into = smooth(0.9, 0.1, box.top / innerHeight);
   for (const [sec, t, b] of parts) {
+    if (narrow) for (const w of $$('.words', sec)) appear(w, 1);
     if (b.bottom < 1 || b.top > innerHeight - 1) continue;
-    for (const w of $$('.words', sec)) appear(w, sec.id === 'end' ? into * (act === 0) : span(t, +w.dataset.from, +w.dataset.to, 0.05));
-    if (sec.id === 'adagio') notation(first, time, into, SOUNDS[playing] ? playing : null); else ending(time, into);
+    if (!narrow) for (const w of $$('.words', sec)) appear(w, sec.id === 'end' ? into * (act === 0) : span(t, +w.dataset.from, +w.dataset.to, 0.05));
+    if (sec.id === 'adagio') {
+      const edge = narrow ? score.getBoundingClientRect().bottom + 24 : 0;
+      const passage = narrow ? passages.findLastIndex((w) => w.getBoundingClientRect().top <= edge) : -1;
+      notation(narrow ? positions[Math.max(0, passage)] : first, time, narrow ? 0 : into, SOUNDS[playing] ? playing : null);
+    } else ending(time, narrow ? 1 : into);
   }
   // sound leaves with its scene, and the end begins again for the next visit
   const mine = playing === 'adagio' || playing === 'adagioPeak'; if (mine && box.top < innerHeight * 0.35) silence();
@@ -270,6 +280,7 @@ function paint(at) {
   if (!still.matches || playing || player.on || act > 1) { due = requestAnimationFrame(paint); }
 }
 size(); addEventListener('resize', size); addEventListener('scroll', wake, { passive: true });
+still.addEventListener('change', wake);
 if (!due) due = requestAnimationFrame(paint);
 // a small door for checks from the console
 window.adagio = { turnTo, get act() { return act; }, player, opening, peak, PIECES, STYLES, sound, listen, beatNow, get playing() { return playing; } };

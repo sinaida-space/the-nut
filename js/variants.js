@@ -5,6 +5,7 @@ import { dream, AIRS, PALETTES } from './dream.js';
 import { atlas } from './globe.js';
 import { veil } from './veil.js';
 import { sound } from './sound.js';
+import { volumeControl } from './volume.js';
 import { hertz } from './score.js';
 import { capitals } from './capitals.js';
 import { breath } from './breath.js';
@@ -15,19 +16,21 @@ import { power, quiet, rest, choose } from './power.js';
 import { garland } from './garland.js';
 import { gate } from './gate.js';
 import { phone, pocket, ball } from './phone.js';
+import { plain, excursion } from './return.js';
 const $ = (s, from = document) => from.querySelector(s), $$ = (s, from = document) => [...from.querySelectorAll(s)];
 const make = (tag, props = {}, ...kids) => { const el = Object.assign(document.createElement(tag), props); el.append(...kids); return el; };
+const entries = $$('a[href]:not(.skip), button[data-deep]');
 
-$$('.beat h2, .tree h3, #bill, .earth h2, dialog h3').forEach((t) => capitals(t));
-$$('.beat h1').forEach((t) => capitals(t, true));
+$$('.beat h2, .tree h3, #bill, .earth h2, dialog.lid h2').forEach((t) => capitals(t));
+$$('.story-title').forEach((t) => capitals(t, true));
 const root = document.documentElement, canvas = $('#film'), front = $('#veil');
 // a phone reads the story as a plain page: no pinned scenes, nothing redrawn under the finger
 let surface = power.phone ? null : dream(canvas), cloth = surface && veil(front), reveil = null;
 const acts = $$('.act').map((el) => ({ el, id: el.id, name: el.dataset.film, base: +el.dataset.base, count: Math.min(+el.dataset.count, el.dataset.film === 'orbit' ? 120 : power.frames), full: +el.dataset.count, frames: [], asked: false, beats: $$('.beat', el), through: 0, eased: 0 }));
 // every scene knows its place in the journey, the sheets of its title and where its subject stands
 { let seed = 0; for (const a of acts) { a.seed = seed; seed += Math.max(1, a.beats.length); a.sheets = a.beats.map((b) => $$('.l', b)); a.says = a.beats.map((b) => $('.say', b)); a.cams = a.beats.map((b) => (b.dataset.cam ? b.dataset.cam.split(',').map(Number) : [0, 0, 1])); a.calm = a.beats.map((b) => b.classList.contains('still')); } }
-const tulle = { name: 'tulle', base: 0, count: 24, frames: [], asked: false, through: 0, beats: [] };
-const earthTitle = $('.earth h2'), stage = $('.earth'), foot = $('.atlas');
+const tulle = { name: 'tulle', base: 0, count: 24, full: 24, frames: [], asked: false, through: 0, beats: [] };
+const bill = $('#bill'), earthTitle = $('.earth h2'), stage = $('.earth'), foot = $('.atlas');
 const theatre = acts.find((a) => a.name === 'stage'), memory = acts.find((a) => a.id === 'memory'), change = acts.find((a) => a.name === 'change'), waltz = acts.find((a) => a.name === 'waltz'), versions = acts.find((a) => a.id === 'versions');
 // where the globe is on screen (x, y, radius in screen heights), and which way it faces
 const globe = { on: false, through: 0, turn: [0.3, 0.35], want: null, spin: 1, close: 1, stir: 0.6, whirl: 0, mark: null, lit: 0 };
@@ -47,6 +50,20 @@ const place = (act, t) => {
   const i = Math.max(1, m.findIndex(([x]) => x >= t)), [a, p] = m[i - 1], [b, q] = m[i]; return p + (q - p) * clamp((t - a) / (b - a));
 };
 const lamps = garland(); document.querySelector('header').after(lamps.nav);
+// Which part of the menu a moment belongs to: the part where its note lives. A scene without a note takes the part of its chapter.
+const HOME = { prologue: 'heroes', story: 'heroes', toy: 'heroes', tale: 'heroes', order: 'backstage', memory: 'music', stage: 'backstage', waltz: 'music', adagio: 'music', papers: 'backstage', travel: 'around', school: 'dance', cities: 'around', change: 'stagings', versions: 'stagings', atlas: 'stagings' };
+const partOf = (id) => $(`#d-contents a.note[href="#${id}"]`), partNamed = (k) => { const el = $(`#d-contents [data-part="${k}"], #d-contents [data-group="${k}"]`); return el && (el.matches('details') ? $('summary', el) : $('h3', el)); };
+const shelves = new Map();
+function shelfNow() {
+  if (globe.on) return partNamed('stagings');
+  let beat = active.beats[Math.round(place(active, active.through))];
+  if ((power.phone || root.classList.contains('flat')) && active.beats.length) {
+    const seen = power.phone ? active.beats.filter((b) => !b.classList.contains('away')) : [];
+    const far = (e) => { const r = e.getBoundingClientRect(); return Math.max(0, r.top - innerHeight / 2, innerHeight / 2 - r.bottom); };
+    beat = seen.length === 1 ? seen[0] : active.beats.reduce((a, b) => far(b) < far(a) ? b : a);
+  }
+  const key = beat ?? active.el; if (!shelves.has(key)) shelves.set(key, (beat && $('[data-deep]', beat) && partOf($('[data-deep]', beat).dataset.deep)) || partNamed(HOME[active.id] ?? 'story')); return shelves.get(key);
+}
 const clamp = (x) => Math.min(1, Math.max(0, x));
 const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 // The light of every scene, thinned with white: a word is lit by what stands next to it.
@@ -105,32 +122,36 @@ const nearest = (act, i) => {
 };
 
 function read(now = performance.now()) {
-  if (open) { tulle.through = clamp(open.scrollTop / Math.max(1, open.scrollHeight - open.clientHeight)); load(tulle); }
   const glide = 1 - Math.exp(-Math.min(0.2, Math.max(0, now - looked) / 1000) * 7); looked = now;
-  const mid = innerHeight / 2, box = (el) => el.getBoundingClientRect();
+  const W = innerWidth, H = innerHeight, mid = H / 2, box = (el) => el.getBoundingClientRect();
+  const boxes = new Map(scenes.map((a) => [a, box(a.el)])), s = boxes.get(planet), end = box(foot);
+  if (open && surface && curtain.entered) { tulle.through = clamp(open.scrollTop / Math.max(1, open.scrollHeight - open.clientHeight)); load(tulle); }
   words = [];
   // the window freezes over at the very end
-  const far = Math.min(...[[foot, 1]].map(([el, whole]) => { const r = box(el); return Math.max(0, r.top - mid, whole ? mid - r.bottom : mid - r.top); })) / innerHeight;
+  const far = Math.max(0, end.top - mid, mid - end.bottom) / H;
   const between = smooth(0.05, 0.47, far);
   curtain.part = open ? 1 : Math.min(between, curtain.open);
   // where one scene follows another directly, the eye goes through a snow crystal
   passing = null;
   if (!open) for (let i = 1; i < scenes.length; i++) {
-    const top = box(scenes[i].el).top;
-    if (scenes[i].after && top < innerHeight * 1.12 && top > -innerHeight * 0.12) passing = { from: scenes[i - 1], to: scenes[i], t: smooth(0, 1, (innerHeight * 1.12 - top) / (innerHeight * 1.24)) };
+    const top = boxes.get(scenes[i]).top;
+    if (scenes[i].after && top < H * 1.12 && top > -H * 0.12) passing = { from: scenes[i - 1], to: scenes[i], t: smooth(0, 1, (H * 1.12 - top) / (H * 1.24)) };
   }
   // words leave before the crystal opens and return when the eye has arrived
   const away = passing && !quiet.matches ? passing.t : 0;
   const clear = quiet.matches ? 1 : smooth(0.55, 1, between) * Math.max(1 - smooth(0.02, 0.22, away), smooth(0.80, 0.98, away));
   for (const act of acts) {
-    const r = box(act.el);
-    if (r.top < innerHeight * 2.5 && r.bottom > -innerHeight) { load(act); if (act.name === 'stage') plant(); }
-    else if (r.top > innerHeight * 5 || r.bottom < -innerHeight * 3) leave(act);
+    const r = boxes.get(act);
     if (r.top <= mid && r.bottom > mid) active = act;
     const n = act.beats.length;
-    act.through = clamp(-r.top / Math.max(1, r.height - innerHeight));
-    if (surface && r.top < innerHeight * 2 && r.bottom > -innerHeight) build(act);
+    act.through = clamp(-r.top / Math.max(1, r.height - H));
     if (!surface) continue;
+    if (curtain.entered) {
+      // the first picture can arrive while the prologue is being read
+      if (r.top < H * (act === story ? 7.5 : 2.5) && r.bottom > -H) { load(act); if (act.name === 'stage') plant(); }
+      else if (r.top > H * 5 || r.bottom < -H * 3) leave(act);
+      if (r.top < H * 2 && r.bottom > -H) build(act);
+    }
     act.eased = quiet.matches || Math.abs(act.through - act.eased) > 0.5 ? act.through : act.eased + (act.through - act.eased) * glide;
     const here = r.top <= mid && r.bottom > mid;
     const spot = place(act, act.eased);
@@ -142,12 +163,12 @@ function read(now = performance.now()) {
         const gone = !still && passing ? (passing.from === act ? smooth(0.02, 0.34, passing.t) : passing.to === act ? -(1 - smooth(0.72, 1, passing.t)) : 0) : 0;
         const at = clamp(Math.abs(off) * 2) * 0.5 * Math.sign(off), go = Math.abs(gone) * 0.5 > Math.abs(at) ? gone * 0.5 : at;
         const live = here && near <= 0.5;
-        const flat = live ? line('flat', go, 1, act.seed + i, innerWidth, innerHeight, [0, 0], still || act.calm[i] || !!b.dataset.sense) : null;
+        const flat = live ? line('flat', go, 1, act.seed + i, W, H, [0, 0], still || act.calm[i] || !!b.dataset.sense) : null;
         b.style.opacity = flat ? flat.alpha.toFixed(2) : 0; b.classList.toggle('away', !flat || flat.alpha < 0.2);
         if (!live) return;
-        const k = clamp((Math.abs(go) - 0.19) / 0.31), small = innerWidth < 761;
-        act.says[i].style.transform = still || !k ? '' : `translate3d(${(flat.x * 0.4).toFixed(1)}px,${(flat.y * 0.4).toFixed(1)}px,0) scale(${Math.max(small ? 0.7 : 0.2, Math.min(small ? 1.3 : 3, 0.86 * innerWidth / Math.max(60, 0.86 * innerWidth - flat.z))).toFixed(3)})`;
-        act.sheets[i].forEach((el, j) => { const pose = line(el.dataset.plane, go, j, act.seed + i, innerWidth, innerHeight, ease, still || act.calm[i], b.dataset.sense); if (pose.alpha > 0.005) words.push({ el, settle: 1, wear: 0, alpha: pose.alpha * (still ? clear : 1), pose }); });
+        const k = clamp((Math.abs(go) - 0.19) / 0.31), small = W < 761;
+        act.says[i].style.transform = still || !k ? '' : `translate3d(${(flat.x * 0.4).toFixed(1)}px,${(flat.y * 0.4).toFixed(1)}px,0) scale(${Math.max(small ? 0.7 : 0.2, Math.min(small ? 1.3 : 3, 0.86 * W / Math.max(60, 0.86 * W - flat.z))).toFixed(3)})`;
+        act.sheets[i].forEach((el, j) => { const pose = line(el.dataset.plane, go, j, act.seed + i, W, H, ease, still || act.calm[i], b.dataset.sense); if (pose.alpha > 0.005) words.push({ el, settle: 1, wear: 0, alpha: pose.alpha * (still ? clear : 1), pose }); });
         return;
       }
       const seen = here ? clamp((0.5 - near) * 6) : 0, shown = seen * (first ? 1 : clear);
@@ -158,10 +179,9 @@ function read(now = performance.now()) {
       words.push({ el: b.firstElementChild, settle: still ? 1 : Math.min(born, smooth(-0.5, -0.2, off)), wear: still ? 0 : smooth(0.2, 0.5, off), alpha: still ? seen : first ? 1 : clear });
     });
   }
-  const s = box(stage);
   globe.on = s.top <= mid && s.bottom > mid;
   if (!surface) return; // without the pictures the page is a plain text, and nothing is hidden
-  globe.through = clamp((innerHeight * 0.5 - s.top) / Math.max(1, s.height - innerHeight * 0.5));
+  globe.through = clamp((H * 0.5 - s.top) / Math.max(1, s.height - H * 0.5));
   const g = globe.through, shown = smooth(0.66, 0.8, g);
   stage.style.setProperty('--panel', (shown * clear).toFixed(3)); stage.classList.toggle('ready', shown > 0.5);
   stage.style.setProperty('--head', (smooth(0.12, 0.26, g) * (1 - smooth(0.46, 0.6, g))).toFixed(3));
@@ -171,20 +191,21 @@ function read(now = performance.now()) {
     const name = $('#country h3');
     if (name) words.push({ el: name, settle: still ? 1 : Math.min(clamp((now - named) / 1500), smooth(0.64, 0.84, g)), wear: 0, alpha: still ? shown : clear });
   }
-  if (!surface) return; // without the pictures the page is a plain text, and nothing is hidden
   // the tree of versions: its title first, then the ornament that faces the reader
   const v = versions.through, calm = quiet.matches, whole = active === versions && !globe.on ? 1 : 0;
   const ready = whole * (calm ? 1 : smooth(0.34, 0.42, v)) * clear;
   versions.el.classList.toggle('ready', ready > 0.5); versions.el.style.setProperty('--ready', ready.toFixed(3));
-  if (whole && !calm) words.push({ el: $('#bill'), settle: smooth(0, 0.12, v), wear: smooth(0.22, 0.32, v), alpha: v < 0.33 ? clear : 0 });
+  const billAlpha = whole && !calm && v < 0.33 ? clear : 0;
+  bill.style.setProperty('--bill', billAlpha.toFixed(3)); // the HTML title takes over if the veil goes away
+  if (whole && !calm) words.push({ el: bill, settle: smooth(0, 0.12, v), wear: smooth(0.22, 0.32, v), alpha: billAlpha });
   const near = Math.round(tour.at), off = Math.abs(tour.at - near), one = ((near % 10) + 10) % 10;
   ornaments.forEach((li, i) => { li.style.opacity = i === one ? (ready * (1 - smooth(0.12, 0.34, off))).toFixed(3) : 0; li.classList.toggle('away', i !== one); });
   if (ready > 0.01) words.push({ el: $('h3', ornaments[one]), settle: 1 - smooth(0.05, 0.4, off), wear: 0, alpha: ready * (1 - smooth(0.16, 0.36, off)) });
   // the things of paper and velvet that belong to one scene
-  cover = 0;
-  for (const [id, el] of props) { const a = acts.find((x) => x.id === id), on = a === active && !open && !globe.on, set = sets[id]; el.hidden = !on || (set && !set.draw); if (on && set) { const seen = set.seen(a.through) * clear; el.hidden = !set.draw || (!calm && seen < 0.004); el.style.opacity = calm ? 1 : seen.toFixed(3); if (!el.hidden) { cover = seen; set.draw(calm ? set.calm : set.at(a.eased), calm ? 3 : now / 1000, innerWidth / innerHeight); } } else if (on) { el.style.opacity = clear.toFixed(3); el.style.setProperty('--t', calm ? 0.5 : a.through.toFixed(4)); if (id === 'cities') { if (calm) el.hidden ||= a.through < 0.42 || a.through > 0.86; seat(calm ? 1 : smooth(0.38, 0.54, a.through)); if (!calm) el.style.opacity = (clear * (1 - smooth(0.84, 0.94, a.through))).toFixed(3); } } }
-  const page = innerHeight * 0.1;
-  root.classList.toggle('reading', [foot].some((el) => { const r = box(el); return r.top < -innerHeight * 0.3 + page && r.bottom > page; }));
+  cover = 0; drawProp = null;
+  for (const [id, el] of props) { const a = acts.find((x) => x.id === id), on = a === active && !open && !globe.on, set = sets[id]; el.hidden = !on || (set && !set.draw); if (on && set) { const seen = set.seen(a.through) * clear; el.hidden = !set.draw || (!calm && seen < 0.004); el.style.opacity = calm ? 1 : seen.toFixed(3); if (!el.hidden) { cover = seen; drawProp = () => set.draw(calm ? set.calm : set.at(a.eased), calm ? 3 : now / 1000, W / H); } } else if (on) { el.style.opacity = clear.toFixed(3); el.style.setProperty('--t', calm ? 0.5 : a.through.toFixed(4)); if (id === 'cities') { if (calm) el.hidden ||= a.through < 0.42 || a.through > 0.86; seat(calm ? 1 : smooth(0.38, 0.54, a.through)); if (!calm) el.style.opacity = (clear * (1 - smooth(0.84, 0.94, a.through))).toFixed(3); } } }
+  const page = H * 0.1;
+  root.classList.toggle('reading', end.top < -H * 0.3 + page && end.bottom > page);
   const m = clamp(memory.through / 0.6);
   // the losses are nearly silent; the sound returns with the new instrument between them
   hush = active === memory && !globe.on && !open ? 0.1 + 0.9 * smooth(0.22, 0.44, m) * (1 - smooth(0.62, 0.84, m)) : 1;
@@ -198,7 +219,7 @@ const sets = {
   memory: { el: $('.garden'), make: (c) => breath(c, { density: 1, still: quiet.matches }), at: (t) => clamp((t - 0.58) / 0.42) * 0.86, seen: (t) => smooth(0.57, 0.63, t), calm: 0.17 },
   papers: { el: $('.fall'), make: (c) => papers(c, { density: 1, still: quiet.matches }), at: (t) => clamp(t / 0.66), seen: (t) => 1 - smooth(0.62, 0.7, t), calm: 0.62 },
 };
-let cover = 0;
+let cover = 0, drawProp = null;
 function build(act) {
   const s = sets[act.id]; if (!s || s.asked) return; s.asked = true;
   Promise.resolve().then(() => s.make(s.el.firstElementChild)).then((draw) => { s.draw = draw; draw?.ready?.then(redraw); redraw(); }).catch(() => { s.el.remove(); });
@@ -245,6 +266,7 @@ function paint(now = last) {
   speed += ((dt ? Math.abs(y - lastScroll) / innerHeight / dt : 0) - speed) * step(3); lastScroll = y;
   const where = globe.on ? 'atlas' : active.id;
   if (curtain.entered) lamps.at(where, globe.on ? 0 : place(active, active.through) / Math.max(1, active.beats.length - 1));
+  if (curtain.entered) lamps.tell($('summary', shelfNow().closest('details')).firstChild.textContent.trim());
   if (where !== heard) known(where);
   heard = where;
   const part = active === waltz && Math.round(place(active, active.through)) === 2 ? 'lullaby' : where;
@@ -253,6 +275,7 @@ function paint(now = last) {
   const lead = words.find((w) => w.pose), side = lead ? clamp((lead.pose.x / innerWidth + 1) / 2) * 2 - 1 : 0, rise = lead ? clamp((1 - lead.pose.y / innerHeight) / 2) * 2 - 1 : 0;
   hall.follow(speed, cord, curtain.entered ? curtain.part * hush : 0.45, open || lid ? 1 : 0, quiet.matches ? null : versions === active ? tour.at * 0.628 : 0.55 * Math.sin(at * 6.3) + ease[0] * 0.3, [side, rise]);
   if (!surface) return;
+  drawProp?.(); drawProp = null;
   // while something is read against the window, the lamps go down
   const dim = 1 - 0.62 * smooth(1, 0.35, foot.getBoundingClientRect().top / innerHeight);
   // before the door is opened the page shows nothing of its scenes
@@ -386,16 +409,17 @@ let touched = false;
 addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') { touched = true; hand = [e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2]; if (lid && !quiet.matches) { lid.style.setProperty('--sx', (-hand[0]).toFixed(2)); lid.style.setProperty('--sy', hand[1].toFixed(2)); } } }, { passive: true });
 document.addEventListener('visibilitychange', () => { hall.hush(document.hidden); run(); });
 quiet.addEventListener('change', run);
-// the stage of a phone is built once, moving or calm: the other one needs a new start
-if (power.phone) quiet.addEventListener('change', () => { if (laid) location.reload(); });
 // a graphics card may drop its memory; the scene is then set up again
-for (const c of [canvas, front]) {
-  c.addEventListener('webglcontextlost', (e) => { e.preventDefault(); running = false; cancelAnimationFrame(turn); turn = 0; power.light = true; });
-  c.addEventListener('webglcontextrestored', () => {
-    if (c === canvas) { surface = dream(canvas); if (!surface) { root.classList.remove('typed'); return root.classList.add('flat'); } surface.ease(); forest.forEach((p, i) => p && surface.plant(i, p)); reveil?.(); } else { cloth = veil(front); if (cloth) cloth.ease(); else root.classList.remove('typed'); }
-    run();
-  });
-}
+canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); running = false; cancelAnimationFrame(turn); turn = 0; power.light = true; });
+canvas.addEventListener('webglcontextrestored', () => {
+  surface = dream(canvas); if (!surface) { root.classList.remove('typed'); return root.classList.add('flat'); }
+  surface.ease(); forest.forEach((p, i) => p && surface.plant(i, p)); reveil?.(); run();
+});
+front.addEventListener('webglcontextlost', (e) => { e.preventDefault(); cloth = null; root.classList.remove('typed'); redraw(); });
+front.addEventListener('webglcontextrestored', () => {
+  try { cloth = veil(front); cloth?.ease(); } catch { cloth = null; }
+  if (surface && cloth) root.classList.add('typed'); redraw();
+});
 $('main').addEventListener('focusin', (e) => {
   if (!surface) return;
   if (e.target.closest('.panel') && !stage.classList.contains('ready')) return scrollTo(0, stage.offsetTop + stage.offsetHeight - innerHeight);
@@ -406,12 +430,24 @@ $('main').addEventListener('focusin', (e) => {
 });
 
 // The door. The choice lives in this tab and is gone with it.
-const door = $('#gate'), bell = $('#sound'), main = $('main'), KEY = 'the-nut-mode';
+const door = $('#gate'), bell = $('#sound'), main = $('main'), night = $('#hush'), KEY = 'the-nut-mode';
 const keep = { get() { try { return sessionStorage.getItem(KEY); } catch { return null; } }, set(v) { try { sessionStorage.setItem(KEY, v); } catch { /* the page works without it */ } } };
-const ring = (want) => { hall.set(want); keep.set(want ? 'sound' : 'silence'); bell.setAttribute('aria-pressed', want); };
-function enter(slowly) {
+const targetAt = (hash) => { try { return document.getElementById(decodeURIComponent(hash.slice(1))); } catch { return null; } };
+const chapterAt = (hash) => { const el = targetAt(hash); return el !== main && el?.closest('main') ? el : null; };
+const noteAt = (hash) => { const el = targetAt(hash), d = el?.closest('dialog.lid'); return d && d.id !== 'd-place' ? { d, el } : null; };
+// a tune tried from the menu before the door is opened is no answer to the question at the door
+const ring = (want, trial = false) => { hall.set(want); if (!trial) keep.set(want ? 'sound' : 'silence'); voice.sync(); };
+const voice = volumeControl({
+  get on() { return hall.on; },
+  get volume() { return hall.volume; },
+  set(want, v) { hall.setVolume(v); if (want !== hall.on) ring(want); },
+}, { button: bell });
+let skip = location.hash === '#main';
+const focusMain = () => { main.scrollIntoView(); main.focus({ preventScroll: true }); skip = false; };
+function enter(slowly, chapter) {
   curtain.entered = true; curtain.since = performance.now(); if (!slowly) curtain.open = 1;
   curtain.born = performance.now(); root.classList.remove('waiting'); main.inert = false; door.hidden = true;
+  if (!power.phone) chapter?.scrollIntoView();
   run();
 }
 // The swing of the last scroll must not carry the reader through the first scene: it waits until the hand rests.
@@ -419,65 +455,223 @@ function settle() {
   const stop = new AbortController(), from = performance.now(); let timer = 0;
   // never longer than three seconds, however restless the hand
   const free = () => { clearTimeout(timer); timer = setTimeout(() => stop.abort(), Math.max(0, Math.min(from + 3000 - performance.now(), Math.max(450, from + (power.phone ? 700 : 2200) - performance.now())))); };
-  for (const type of ['wheel', 'touchmove']) addEventListener(type, (e) => { e.preventDefault(); free(); }, { passive: false, signal: stop.signal });
-  free();
+  for (const type of ['wheel', 'touchmove']) addEventListener(type, (e) => { if (e.target.closest?.('dialog[open]')) return; e.preventDefault(); free(); }, { passive: false, signal: stop.signal });
+  free(); return () => { clearTimeout(timer); stop.abort(); };
 }
 // The pictures of the phone page are laid once, after the opening words are in place.
-let laid = false;
-const lay = () => { if (!laid && power.phone) { laid = true; phone({ still: quiet.matches }); } };
+let laid = null;
+const lay = (chapter, withOpening) => {
+  if (laid || !power.phone) return;
+  if (withOpening) { const words = $('#hush .told'); words.className = 'told opening'; main.prepend(words); }
+  laid = phone({ still: quiet.matches, chapter });
+};
 // Between the door and the story: a few stars, and a few words written by the snow. Any movement leads on.
-function prelude() {
+function prelude(chapter, withOpening = true, ready = false) {
+  if (curtain.entered) return;
+  if (skip) { lay(null, false); enter(false); focusMain(); return; }
   // on a phone nothing lies over the page: the opening words are its first lines, read by the same thumb
   if (power.phone) {
-    const words = $('#hush .told'); words.className = 'told opening'; main.prepend(words);
-    lay(); enter(false); scrollTo(0, 0); return;
+    if (!chapter) scrollTo(0, 0);
+    lay(chapter, withOpening); enter(false); return;
   }
-  const night = $('#hush'); night.hidden = false; night.focus({ preventScroll: true, focusVisible: false });
-  overture(night, { calm: quiet.matches, done() {
-    night.classList.add('going'); settle(); enter(false); $('#contents').focus({ preventScroll: true, focusVisible: false });
-    setTimeout(() => { night.hidden = true; }, quiet.matches ? 0 : 3300);
+  night.hidden = false; if (!ready && !$('dialog[open]')) night.focus({ preventScroll: true, focusVisible: false });
+  opening.night?.stop();
+  opening.night = overture(night, { calm: quiet.matches, ready, done() {
+    night.classList.add('going'); night.inert = true;
+    if (!quiet.matches) opening.release = settle();
+    enter(false); $('#contents').focus({ preventScroll: true, focusVisible: false });
+    opening.hide = setTimeout(() => { night.hidden = true; }, quiet.matches ? 0 : 3300);
   } });
 }
+// A chapter chosen from the menu leads past every opening screen. Without an answer at the door the story starts in silence.
+const opening = {};
+function shutDoor() {
+  clearTimeout(opening.doorEnd); door.hidden = true; opening.room?.leave(); opening.room = null;
+}
+quiet.addEventListener('change', () => {
+  laid?.(quiet.matches);
+  if (quiet.matches) opening.release?.();
+  if (!door.hidden && door.matches('.going') && quiet.matches) {
+    clearTimeout(opening.doorStart); shutDoor(); if (night.hidden) prelude();
+  }
+  if (!opening.night || night.hidden) return;
+  if (!curtain.entered) prelude(null, true, true);
+  else if (quiet.matches) { clearTimeout(opening.hide); opening.night.stop(); night.hidden = true; }
+});
+function straight(chapter, withOpening) {
+  if (curtain.entered) return;
+  opening.tongue?.(); root.classList.remove('asking');
+  if (!keep.get()) keep.set('auto'); // Skip the door for this tab without recording an answer to it.
+  clearTimeout(opening.doorStart);
+  if (power.phone) { lay(chapter, withOpening); enter(false); } else { opening.night?.stop(); night.hidden = true; enter(false, chapter); }
+  shutDoor(); skip = false;
+}
+$('.skip').addEventListener('click', (e) => {
+  if (!plain(e)) return;
+  e.preventDefault();
+  if (curtain.entered) return focusMain();
+  skip = true;
+  if (!night.hidden) { opening.night?.stop(); night.hidden = true; shutDoor(); enter(false); focusMain(); }
+  else if (root.classList.contains('asking')) { $('#tongue a[lang="ru"]').hash = '#main'; $('#tongue a[lang="en"]').focus(); }
+  else if (!door.hidden && !door.matches('.going')) $('.choice button', door).focus();
+});
 curtain.born = performance.now();
+const saved = history.state?.stop, chapter = saved?.entered ? null : chapterAt(location.hash);
 if (keep.get()) {
-  lay(); enter(false);
+  lay(chapter, saved?.entered && saved.opening); enter(false, chapter);
+  if (skip) focusMain();
   // a browser lets sound begin only after a touch
-  if (keep.get() === 'sound') { bell.setAttribute('aria-pressed', true); addEventListener('pointerdown', (e) => { if (!e.target.closest('#sound')) ring(true); }, { once: true }); }
-} else {
+  if (keep.get() === 'sound') addEventListener('pointerdown', function wakeSound(e) {
+    if (voice.el.contains(e.target)) return;
+    removeEventListener('pointerdown', wakeSound);
+    if (keep.get() === 'sound' && !hall.on) ring(true);
+  });
+} else if (saved?.entered || (!saved && (chapter || noteAt(location.hash)))) straight(chapter, saved?.opening);
+else {
   main.inert = true; root.classList.add('waiting');
   const begin = () => {
-    if (power.phone) pocket(door);
-    door.hidden = false; const room = gate(door);
-    for (const b of $$('button', door)) b.addEventListener('click', () => {
+    if (power.phone) pocket(door, () => { dive('d-contents'); unfold(null); });
+    door.hidden = false; const room = opening.room = gate(door);
+    if (skip) $('.choice button', door).focus();
+    for (const b of $$('.choice button', door)) b.addEventListener('click', () => {
       if (door.classList.contains('going')) return;
-      ring(b.value === 'sound'); b.classList.add('chosen'); door.classList.add('going'); room?.feel(b.value); // the bar is sung, then the story opens
-      setTimeout(prelude, quiet.matches ? 0 : 700); setTimeout(() => { door.hidden = true; room?.leave(); }, quiet.matches ? 0 : 2300);
+      hall.choose('overture', true);
+      ring(b.value === 'sound'); b.classList.add('chosen'); door.classList.add('going'); door.inert = true; room?.feel(b.value); // the bar is sung, then the story opens
+      if (surface) load(story);
+      if (quiet.matches || skip) { shutDoor(); prelude(); return; }
+      opening.doorStart = setTimeout(prelude, 700); opening.doorEnd = setTimeout(shutDoor, 2300);
     });
   };
-  if (root.classList.contains('asking')) ask($('#tongue'), () => { root.classList.remove('asking'); begin(); }); else begin();
+  if (root.classList.contains('asking')) opening.tongue = ask($('#tongue'), () => { root.classList.remove('asking'); begin(); }); else begin();
 }
-bell.addEventListener('click', () => ring(!hall.on));
-
-// The map link leads to the globe when it is ready to be turned.
-$('.list a[href="#atlas"]').addEventListener('click', (e) => { e.preventDefault(); scrollTo(0, stage.offsetTop + stage.offsetHeight - innerHeight); $('#where').focus({ preventScroll: true }); });
-
 // Going deeper: story, then a question, then the evidence.
 function dive(id) {
-  const d = $(`#${id}`); if (!d) return;
-  if (d.matches('.lid')) { lid = d; root.classList.add('lidded'); d.showModal(); const page = $('.inside', d); page.scrollTop = 0; page.focus({ preventScroll: true, focusVisible: false }); return; } // the scene goes on under a lid
+  voice.close();
+  const d = document.getElementById(id); if (!d) return;
+  if (d.matches('.lid')) {
+    if (lid && lid !== d) closeLid(lid);
+    keepLid(d); if (d.open) return;
+    lid = d; root.classList.add('lidded'); d.showModal(); const page = $('.inside', d); page.scrollTop = 0; page.focus({ preventScroll: true, focusVisible: false }); return;
+  } // the scene goes on under a lid
+  if (d.open) return;
   open = d;
   root.classList.add('under');
   open.showModal(); open.scrollTop = 0;
   read(); paint(); redraw();
 }
-const shutLid = (d) => { if (!d.matches('.lid') || quiet.matches) return d.close(); if (d.matches('.going')) return; d.classList.add('going'); setTimeout(() => { d.classList.remove('going'); d.close(); }, 380); };
-for (const b of $$('[data-deep]')) b.addEventListener('click', () => dive(b.dataset.deep));
-for (const b of $$('[data-play]')) b.addEventListener('click', () => { hall.choose(b.dataset.play, true); if (!hall.on) ring(true); });
-for (const a of $$('.leave')) a.addEventListener('click', () => a.closest('dialog').close());
+let closeTimer = 0, trial = null;
+const keepLid = (d) => { if (d.classList.contains('going')) { clearTimeout(closeTimer); d.classList.remove('going'); } };
+function clearLid(d) {
+  if (lid !== d) return;
+  keepLid(d); lid = null; root.classList.remove('lidded'); if ($('[data-play]', d)) tune = null;
+  if (address?.d === d) { address.el.classList.remove('called'); address = null; }
+  if (trial === d) { trial = null; if (keep.get() !== 'sound') ring(false, true); hall.choose('overture'); }
+}
+function closeLid(d) { clearLid(d); d.close(); }
+function shut(d) {
+  const finish = () => {
+    if (d === address?.d && noteAt(location.hash)?.d === d) {
+      if (history.state?.note === address.el.id) { history.back(); return; }
+      const to = new URL(location.href); to.hash = from; history.replaceState(history.state, '', to); shown = location.hash;
+    }
+    if (d === menu && history.state?.stop?.menu) history.replaceState(null, '');
+    closeLid(d);
+  };
+  if (!d.matches('.lid') || quiet.matches) return finish(); if (d.matches('.going')) return; d.classList.add('going'); closeTimer = setTimeout(finish, 380);
+}
+for (const b of $$('[data-deep]')) b.addEventListener('click', () => { const n = noteAt(`#${b.dataset.deep}`); if (n) openNote(n, b); else dive(b.dataset.deep); });
+for (const b of $$('[data-play]')) b.addEventListener('click', () => {
+  if (!curtain.entered) trial = b.closest('dialog');
+  if (b.hasAttribute('aria-pressed')) {
+    if (!hall.on) ring(true, !curtain.entered);
+    b.setAttribute('aria-pressed', hall.preview(b.dataset.play, () => b.setAttribute('aria-pressed', 'false')));
+  } else { hall.choose(b.dataset.play, true); if (!hall.on) ring(true, !curtain.entered); }
+});
+for (const a of $$('.leave')) a.addEventListener('click', (e) => {
+  if (!plain(e)) return;
+  if (history.state?.stop?.menu) history.replaceState(null, '');
+  a.closest('dialog').close(); if (curtain.entered && a.hash !== '#atlas') return;
+  e.preventDefault(); if (!curtain.entered) { straight(); history.replaceState(null, '', a.hash); }
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    if (a.hash === '#atlas') { scrollTo(0, stage.offsetTop + stage.offsetHeight - innerHeight); $('#where').focus({ preventScroll: true }); return; }
+    const scene = document.getElementById(a.hash.slice(1)); if (scene) { scene.tabIndex = -1; scene.scrollIntoView(); scene.focus({ preventScroll: true }); }
+  }));
+});
+
+// The menu. It opens at the part the reader is in; on a phone all the names come first.
+const menu = $('#d-contents'), groups = $$('details', menu), wide = matchMedia('(min-width: 761px) and (min-height: 521px)');
+let gold = null;
+function shine(a) { gold?.removeAttribute('aria-current'); gold = a; gold?.setAttribute('aria-current', 'location'); }
+function unfold(at) {
+  const g = at?.closest('details') ?? (wide.matches ? groups[0] : null); for (const d of groups) d.open = d === g;
+  menu.scrollTop = 0; if (g) $('.leafs', g).scrollTop = 0;
+  shine(at?.matches('a') ? at : null);
+  if (g) requestAnimationFrame(() => (at?.matches('h3, a') ? at : g).scrollIntoView({ block: 'start' }));
+}
+$('#contents').addEventListener('click', () => unfold(null), { capture: true });
+lamps.mark.addEventListener('click', () => { const at = shelfNow(); dive('d-contents'); unfold(at); });
+// on a large screen one part is always open beside the names
+for (const g of groups) $('summary', g).addEventListener('click', (e) => { if (wide.matches && g.open) e.preventDefault(); });
+
+// Every note, and every part of a long one, has an address: #d-names, #coffee.
+let address = null, shown = null, from = '';
+function visit(n) {
+  if (!n) { if (address) closeLid(address.d); return; }
+  if (lid && lid !== n.d) closeLid(lid);
+  address?.el.classList.remove('called'); address = n;
+  const wasOpen = n.d.open;
+  dive(n.d.id);
+  if (n.el !== n.d) { n.el.tabIndex = -1; n.el.classList.add('called'); n.el.scrollIntoView({ block: 'start' }); n.el.focus({ preventScroll: true, focusVisible: false }); }
+  else if (wasOpen) { const page = $('.inside', n.d); page.scrollTop = 0; page.focus({ preventScroll: true, focusVisible: false }); }
+}
+function stopAt(entry) {
+  const g = menu.open ? groups.find((d) => d.open) : null;
+  return { entered: curtain.entered, opening: !!$('.opening', main), y: scrollY, menu: menu.open, group: g?.dataset.group, top: menu.scrollTop, list: g ? $('.leafs', g).scrollTop : 0,
+    entry: entries.indexOf(entry), gold: entries.indexOf(gold), noteTop: lid ? $('.inside', lid).scrollTop : null };
+}
+function openNote(n, entry) {
+  const stop = stopAt(entry);
+  history.replaceState({ ...history.state, stop }, '');
+  history.pushState({ stop, note: n.el.id }, '', `#${encodeURIComponent(n.el.id)}`);
+  shown = location.hash; visit(n);
+}
+function follow() {
+  shown = location.hash; const n = noteAt(shown), stop = history.state?.stop;
+  if (!stop && !curtain.entered) { const chapter = chapterAt(shown); if (chapter || n) straight(chapter); }
+  if (!n) { from = scenes.some((a) => `#${a.el.id}` === shown) ? shown : ''; visit(null); }
+  if (stop) {
+    if (stop.entered) straight(null, stop.opening);
+    scrollTo(0, stop.y);
+    if (stop.menu) {
+      dive('d-contents');
+      const g = groups.find((d) => d.dataset.group === stop.group);
+      for (const d of groups) d.open = d === g;
+      menu.scrollTop = stop.top; if (g) $('.leafs', g).scrollTop = stop.list;
+      const lit = Number.isInteger(stop.gold) ? entries[stop.gold] : null; shine(lit?.matches('a.note') && g?.contains(lit) ? lit : null);
+    } else if (menu.open) closeLid(menu);
+  } else if (!n && menu.open) closeLid(menu);
+  if (n) visit(n);
+  if (stop) {
+    const entry = Number.isInteger(stop.entry) ? entries[stop.entry] : null, dialog = entry?.closest('dialog');
+    if (n && stop.noteTop !== null) $('.inside', n.d).scrollTop = stop.noteTop;
+    if (!n || dialog === n.d) entry?.focus({ preventScroll: true });
+  }
+}
+for (const a of $$('a.note', menu)) a.addEventListener('click', (e) => { const n = noteAt(a.hash); if (n && plain(e)) { e.preventDefault(); openNote(n, a); } });
+for (const a of entries.filter((el) => el.matches('a[href]'))) a.addEventListener('click', (e) => {
+  if (!plain(e)) return;
+  const to = excursion(a, menu.open); if (!to) return;
+  e.preventDefault(); history.replaceState({ ...history.state, stop: stopAt(a) }, ''); location.assign(to);
+});
+let returning = 0;
+const resume = () => { returning ||= requestAnimationFrame(() => { returning = 0; follow(); }); };
+addEventListener('popstate', resume);
+addEventListener('hashchange', () => { if (shown !== location.hash) resume(); });
+addEventListener('pageshow', () => { if (history.state?.stop) resume(); });
 for (const d of $$('dialog')) {
-  d.addEventListener('click', (e) => { if (e.target === d || e.target.closest('.shut')) shutLid(d); });
-  d.addEventListener('cancel', (e) => { if (d.matches('.lid')) { e.preventDefault(); shutLid(d); } });
-  d.addEventListener('close', () => { if (lid === d) { lid = null; root.classList.remove('lidded'); if ($('[data-play]', d)) tune = null; return; } if (open !== d) return; open = null; root.classList.remove('under'); read(); paint(); redraw(); });
+  d.addEventListener('click', (e) => { if (e.target === d || e.target.closest('.shut')) shut(d); });
+  d.addEventListener('cancel', (e) => { e.preventDefault(); shut(d); });
+  d.addEventListener('close', () => { if (d.open) return; if (lid === d) { clearLid(d); return; } if (open !== d) return; open = null; root.classList.remove('under'); read(); paint(); redraw(); });
   d.addEventListener('scroll', redraw, { passive: true });
 }
 
@@ -498,5 +692,33 @@ eggs({ scene: () => (active.name === 'chest' ? 'chest' : active.id ?? 'story'), 
 
 // The globe.
 const small = power.phone && ball($('#ball'), globe, () => quiet.matches);
+if (small) quiet.addEventListener('change', small.paint);
+$('#where').addEventListener('click', () => dive('d-lands'));
+{
+  const input = $('#land-search'), count = $('#land-count'), list = $('#land-list'), locale = document.documentElement.lang;
+  const names = new Intl.Collator(locale), rows = $$('li', list).sort((a, b) => names.compare(a.textContent, b.textContent)), groups = new Map();
+  for (const row of rows) {
+    const letter = row.textContent.trim()[0].toLocaleUpperCase(locale);
+    if (!groups.has(letter)) {
+      const ul = make('ul'), el = make('div', {}, make('h3', { textContent: letter }), ul);
+      groups.set(letter, { el, ul, rows: [] });
+    }
+    const group = groups.get(letter); group.rows.push(row); group.ul.append(row);
+  }
+  list.replaceChildren(...Array.from(groups.values(), (group) => group.el));
+  const fold = (s) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/\s+/g, ' ').trim();
+  const total = rows.length;
+  const filter = () => {
+    const query = fold(input.value); let n = 0;
+    for (const { el, rows } of groups.values()) {
+      let found = 0;
+      for (const row of rows) { row.hidden = !fold(row.textContent).includes(query); found += +!row.hidden; }
+      el.hidden = !found; n += found;
+    }
+    count.textContent = count.dataset.caption.replace('{n}', n).replace('{total}', total) + (n ? '' : ' ' + count.dataset.empty);
+  };
+  input.addEventListener('input', filter); filter();
+}
 atlas({ $, $$, make, globe, canvas: small ? small.canvas : canvas, surface: () => small || surface, paint: () => { if (small) small.paint(); if (!running) paint(); }, chosen: () => { named = performance.now(); read(); }, dive }).then((wrap) => { reveil = wrap; }).catch(() => { /* the story goes on without the globe */ });
+follow();
 run();

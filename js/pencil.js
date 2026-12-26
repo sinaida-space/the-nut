@@ -8,15 +8,16 @@ const read = (box, key) => { try { return box().getItem(key); } catch { return n
 
 export function pencil() {
   // the choice made at the entrance holds here too
-  const saved = parseFloat(read(() => sessionStorage, LEVEL)), state = { on: read(() => sessionStorage, MODE) !== 'silence', volume: saved >= 0 && saved <= 1 ? saved : 0.6 };
-  let ctx, out, take, ear, heard, due = 0, rest = 0; const bag = { long: [], short: [] };
+  const saved = parseFloat(read(() => sessionStorage, LEVEL)), mode = read(() => sessionStorage, MODE);
+  const state = { on: mode !== 'silence' && mode !== 'auto', volume: saved >= 0 && saved <= 1 ? saved : 0.6 };
+  let ctx, out, take, ear, heard, due = 0, rest = 0, timer = 0; const bag = { long: [], short: [] };
   function build() {
     ctx = new AudioContext(); out = ctx.createGain(); out.gain.value = 0; out.connect(ctx.destination);
     // the light at the point of the pencil listens to the pressure of the hand
     ear = ctx.createAnalyser(); ear.fftSize = 1024; heard = new Float32Array(1024); out.connect(ear);
     fetch(TAKE.url).then((r) => r.arrayBuffer()).then((b) => ctx.decodeAudioData(b)).then((b) => { take = b; }).catch(() => { /* the page is then silent */ });
   }
-  const level = () => { if (ctx) out.gain.setTargetAtTime(state.on ? state.volume ** 1.6 * 2.4 : 0, ctx.currentTime, 0.05); };
+  const level = () => { if (ctx) { const t = ctx.currentTime; out.gain.cancelScheduledValues(t); out.gain.setTargetAtTime(state.on ? state.volume ** 1.6 * 2.4 : 0, t, 0.05); } };
   // every stroke is used once before any of them comes back
   const draw = (kind) => { if (!bag[kind].length) bag[kind] = [...TAKE[kind]].sort(() => Math.random() - 0.5); return bag[kind].pop(); };
   function stroke(at, kind, press) {
@@ -25,9 +26,16 @@ export function pencil() {
   }
   return {
     state,
+    get on() { return state.on && state.volume > 0; },
+    get volume() { return state.volume; },
     // browsers let sound begin only after a touch
-    wake() { if (!state.on) return; if (!ctx) build(); ctx.resume(); level(); },
-    set(on, volume) { state.on = on; state.volume = volume; keep(() => sessionStorage, MODE, on ? 'sound' : 'silence'); keep(() => sessionStorage, LEVEL, volume); this.wake(); level(); },
+    wake() { if (!state.on || state.volume <= 0) return; clearTimeout(timer); if (!ctx) build(); ctx.resume().catch(() => {}); level(); },
+    set(on, volume) {
+      state.on = on; state.volume = volume; clearTimeout(timer);
+      keep(() => sessionStorage, MODE, on ? 'sound' : 'silence'); keep(() => sessionStorage, LEVEL, volume);
+      if (on && volume > 0) this.wake();
+      else { level(); if (ctx) timer = setTimeout(() => { if (!state.on || state.volume <= 0) ctx.suspend(); }, 300); }
+    },
     // speed: how much of a room is drawn in a second, stage: lines first, shade in the second half
     hand(speed, stage = 0, dt = 0.016) {
       if (!ctx || !take || !state.on || ctx.state !== 'running' || document.hidden) return; const now = ctx.currentTime; if (due < now) due = now + 0.01;

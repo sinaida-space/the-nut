@@ -14,7 +14,7 @@ function turn() {
   again = 0;  if (quiet.matches) return;
   for (const f of films) {
     const r = f.box.getBoundingClientRect(), [a, size, all] = walk.on ? [r.left, r.width, innerWidth] : [r.top, r.height, innerHeight], at = 1 - (a + size) / (all + size);
-    if (at > -0.4 && at < 1.2) { load(f); draw(f, Math.min(1, Math.max(0, at))); } else if (f.pics.size && (at < -1 || at > 2)) { for (const p of f.pics.values()) if (!p.ready) p.src = ''; f.pics.clear(); f.canvas?.remove(); f.canvas = null; f.seen = -1; }
+    if (at > -0.4 && at < 1.2) { load(f); draw(f, Math.min(1, Math.max(0, at))); } else if (f.pics.size && (at < -1 || at > 2)) { for (const p of f.pics.values()) if (!p.ready) p.removeAttribute('src'); f.pics.clear(); f.canvas?.remove(); f.canvas = null; f.seen = -1; }
   }
 }
 start(() => {}, turn);

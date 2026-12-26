@@ -1,5 +1,6 @@
 // The film stock of the whole site. Every canvas is developed here last: one set of colours, one lens, one grain.
 // It copies the finished picture from the canvas, so any WebGL 2 page can use it without knowing how it works.
+import { quiet } from './power.js';
 const VERT = `#version 300 es
 out vec2 uv; void main() { vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2); uv = p; gl_Position = vec4(p * 2. - 1., 0., 1.); }`;
 // The shutter stays open a little longer when the page moves, and the last frames linger the way a step print does.
@@ -73,7 +74,7 @@ function table({ black, dark, middle, light, sat, curve, jade, dense, open }) {
 }
 
 export function cinema(gl, first = 'home') {
-  const canvas = gl.canvas, quiet = matchMedia('(prefers-reduced-motion: reduce)'), U0 = 20;
+  const canvas = gl.canvas, U0 = 20;
   const build = (f) => {
     const p = gl.createProgram();
     for (const [type, text] of [[gl.VERTEX_SHADER, VERT], [gl.FRAGMENT_SHADER, f]]) { const s = gl.createShader(type); gl.shaderSource(s, text); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); gl.attachShader(p, s); }
@@ -108,7 +109,7 @@ export function cinema(gl, first = 'home') {
       const was = { p: gl.getParameter(gl.CURRENT_PROGRAM), v: gl.getParameter(gl.VERTEX_ARRAY_BINDING), a: gl.getParameter(gl.ACTIVE_TEXTURE), box: gl.getParameter(gl.VIEWPORT), on: [gl.BLEND, gl.DEPTH_TEST, gl.CULL_FACE, gl.SCISSOR_TEST].filter((k) => gl.isEnabled(k)) };
       for (const k of was.on) gl.disable(k);
       const t = performance.now(), dt = Math.min(0.1, (t - last) / 1000 || 0.016); last = t;
-      const want = quiet.matches ? 0 : Math.max(-2.4, Math.min(2.4, (scrollY - lastY) / innerHeight / dt)); lastY = scrollY; rush += (want - rush) * (1 - Math.exp(-dt * 9));
+      const want = Math.max(-2.4, Math.min(2.4, (scrollY - lastY) / innerHeight / dt)); lastY = scrollY; rush = quiet.matches ? 0 : rush + (want - rush) * (1 - Math.exp(-dt * 9));
       if (canvas.width !== W || canvas.height !== H) cut();
       cross = quiet.matches ? 1 : Math.min(1, cross + dt / 1.6);
       gl.bindFramebuffer(gl.FRAMEBUFFER, null); unit(0, gl.TEXTURE_2D, now); gl.copyTexSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 0, 0, W, H);

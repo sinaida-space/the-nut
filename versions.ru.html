@@ -10,13 +10,13 @@
 <link rel="stylesheet" href="css/room.css">
 <link rel="alternate" hreflang="en" href="https://the-nut.sinaida.eu/versions.html"><link rel="alternate" hreflang="ru" href="https://the-nut.sinaida.eu/versions.ru.html"><link rel="alternate" hreflang="x-default" href="https://the-nut.sinaida.eu/versions.html">
 </head>
-<body><noscript><p class="noscript" style="position:fixed;z-index:99;inset:0 0 auto;margin:0;padding:1rem;background:#f1e6d0;color:#2b1a1a;font:1.1rem/1.5 Georgia,serif">Эта страница рисуется на JavaScript, но он сейчас отключён. Вся история рассказана и <a style="color:#7d1a28" href="text.ru.html">одними словами</a>, с <a style="color:#7d1a28" href="sources.ru.html">источниками</a> и <a style="color:#7d1a28" href="privacy.ru.html">политикой конфиденциальности</a>.</p></noscript>
+<body><a class="skip" href="#main">К содержанию</a><noscript><p class="noscript" style="margin:0;padding:1rem;background:#f1e6d0;color:#2b1a1a;font:1.1rem/1.5 Georgia,serif">Эта страница рисуется на JavaScript, но он сейчас отключён. Вся история рассказана и <a style="color:#7d1a28" href="text.ru.html">одними словами</a> (включая <a style="color:#7d1a28" href="text.ru.html#plot-hoffmann">четыре сюжета</a>), с <a style="color:#7d1a28" href="sources.ru.html">источниками</a> и <a style="color:#7d1a28" href="privacy.ru.html">политикой конфиденциальности</a>. <a style="color:#7d1a28" href="index.ru.html#versions">← Назад к истории</a></p></noscript>
 <canvas id="roads" role="img" aria-label="Линии света в темноте. Они рисуют орех, дом, сцену, два кольца, окно, листы с записью танца, ёлку, ткань, телевизор, вазу и книгу. Издалека дороги между ними складываются в дерево."></canvas>
-<main>
+<main id="main" tabindex="-1">
   <section class="first" style="opacity: 1"><h1>Все дороги</h1><p class="say">Сказка <cite>«Щелкунчик»</cite> и несколько способов её рассказать. По дороге меняются три вещи: как зовут девочку, кто танцует последний дуэт и просыпается ли она.</p></section>
-  <section><p class="year">1816</p><h2>Гофман пишет о твёрдом орехе</h2><p class="say">Берлин. <a class="ref" href="sources.ru.html#gutenberg">Сказка</a> полна ночи, и никто не верит ребёнку, который её пережил.</p><dl><div><dt>Девочка</dt><dd>Мари, семь лет</dd></div><div><dt>Утро</dt><dd>Он оставляет решение за читателем</dd></div></dl></section>
-  <section><p class="year">1840-е</p><h2>Дюма открывает окна</h2><p class="say">Париж. <a class="ref" href="sources.ru.html#dumas">Он пересказывает её</a> для французских читателей. <a class="ref" href="sources.ru.html#kummerling">Беттина Кюммерлинг-Майбауэр</a> отмечает более мягкий гротеск и другой финал.</p><dl><div><dt>Девочка</dt><dd>Всё ещё Мари</dd></div></dl></section>
-  <section><p class="year">1892</p><h2>В снегу открывается сцена</h2><p class="say">Санкт-Петербург. <a class="ref" href="sources.ru.html#work">Tchaikovsky Research</a> возводит балет к Дюма. <a class="ref" href="sources.ru.html#abyzova">Лариса Абызова</a>, ссылаясь на Галину Добровольскую, находит в плане и Гофмана.</p><dl><div><dt>Девочка</dt><dd>Клара, её танцует двенадцатилетняя ученица</dd></div><div><dt>Последний дуэт</dt><dd>Фея Драже, гостья из Италии</dd></div><div><dt>Утро</dt><dd><a class="ref" href="sources.ru.html#petipa">Никто не просыпается</a></dd></div></dl></section>
+  <section><p class="year">1816</p><h2>Гофман пишет о твёрдом орехе</h2><p class="say">Берлин. <a class="ref" href="sources.ru.html#gutenberg">Сказка</a> полна ночи, и никто не верит ребёнку, который её пережил.</p><dl><div><dt>Девочка</dt><dd>Мари, семь лет</dd></div><div><dt>Утро</dt><dd>Он оставляет решение за читателем</dd></div></dl><button type="button" class="plots-btn" data-plot="plot-hoffmann" aria-haspopup="dialog">Прочитать сюжеты</button></section>
+  <section><p class="year">1840-е</p><h2>Дюма открывает окна</h2><p class="say">Париж. <a class="ref" href="sources.ru.html#dumas">Он пересказывает её</a> для французских читателей. <a class="ref" href="sources.ru.html#kummerling">Беттина Кюммерлинг-Майбауэр</a> отмечает более мягкий гротеск и другой финал.</p><dl><div><dt>Девочка</dt><dd>Всё ещё Мари</dd></div></dl><button type="button" class="plots-btn" data-plot="plot-dumas" aria-haspopup="dialog">Прочитать сюжеты</button></section>
+  <section><p class="year">1892</p><h2>В снегу открывается сцена</h2><p class="say">Санкт-Петербург. <a class="ref" href="sources.ru.html#work">Tchaikovsky Research</a> возводит балет к Дюма. <a class="ref" href="sources.ru.html#abyzova">Лариса Абызова</a>, ссылаясь на Галину Добровольскую, находит в плане и Гофмана.</p><dl><div><dt>Девочка</dt><dd>Клара, её танцует двенадцатилетняя ученица</dd></div><div><dt>Последний дуэт</dt><dd>Фея Драже, гостья из Италии</dd></div><div><dt>Утро</dt><dd><a class="ref" href="sources.ru.html#petipa">Никто не просыпается</a></dd></div></dl><button type="button" class="plots-btn" data-plot="plot-1892" aria-haspopup="dialog">Прочитать сюжеты</button></section>
   <section><p class="year">1919</p><h2>Девочка взрослеет</h2><p class="say">Москва. <a class="ref" href="sources.ru.html#petipa">Александр Горский</a> отдаёт обе детские роли взрослым. Фея уходит, а её танцы переходят к героине.</p><dl><div><dt>Девочка</dt><dd>Клара, теперь взрослая танцовщица</dd></div><div><dt>Последний дуэт</dt><dd>Сама Клара</dd></div></dl></section>
   <section><p class="year">1934</p><h2>Она открывает глаза</h2><p class="say">Ленинград. <a class="ref" href="sources.ru.html#abyzova">Василий Вайнонен</a> обходится без феи. В прочтении <a class="ref" href="sources.ru.html#abyzova">Абызовой</a> герои перестают наблюдать за страной сладостей и начинают в ней действовать.</p><dl><div><dt>Девочка</dt><dd>Маша</dd></div><div><dt>Последний дуэт</dt><dd>Сама Маша, первой её станцевала Галина Уланова</dd></div><div><dt>Утро</dt><dd><a class="ref" href="sources.ru.html#petipa">Она просыпается дома</a></dd></div></dl></section>
   <section><p class="year">1934</p><h2>Та же зима, другая дорога</h2><p class="say">Лондон. <a class="ref" href="sources.ru.html#petipa">Николай Сергеев</a> ставит балет по листам, на которых были записаны старые танцы.</p><dl><div><dt>Последний дуэт</dt><dd>Фея Драже, Алисия Маркова</dd></div></dl></section>
@@ -28,6 +28,89 @@
   <section class="end"><h2>Издалека это дерево</h2><p class="say">Правильной версии здесь нет. Они выросли друг из друга, и <a class="ref" href="sources.ru.html#gutenberg">самая старая</a> до сих пор питает самую новую.</p><p class="say" id="found">Между остановками ждали маленькие огоньки. Каждый из них рассказывает ещё кое-что.</p></section>
 </main>
 <div id="lights"><div class="find" data-after="0" role="button" tabindex="0" aria-expanded="false" aria-label="Маленький огонёк на дороге"><i></i><p>В сказке Гофмана Кларой <a class="ref" href="sources.ru.html#gutenberg">зовут куклу</a>.</p></div><div class="find" data-after="1" role="button" tabindex="0" aria-expanded="false" aria-label="Маленький огонёк на дороге"><i></i><p>На титульном листе Чайковский <a class="ref" href="sources.ru.html#l4643">хотел видеть оба имени</a>: Гофмана и Дюма.</p></div><div class="find" data-after="2" role="button" tabindex="0" aria-expanded="false" aria-label="Маленький огонёк на дороге"><i></i><p>В 1911 году в Лондоне Анна Павлова <a class="ref" href="sources.ru.html#petipa">танцевала только снег</a>.</p></div><div class="find" data-after="3" role="button" tabindex="0" aria-expanded="false" aria-label="Маленький огонёк на дороге"><i></i><p>Почти десять лет у советских детей <a class="ref" href="sources.ru.html#elka">не было дома ёлки</a>.</p></div><div class="find" data-after="5" role="button" tabindex="0" aria-expanded="false" aria-label="Маленький огонёк на дороге"><i></i><p>В пятнадцать лет Баланчин <a class="ref" href="sources.ru.html#petipa">танцевал Принца</a> в Петрограде.</p></div><div class="find" data-after="7" role="button" tabindex="0" aria-expanded="false" aria-label="Маленький огонёк на дороге"><i></i><p>В 1966 году для Москвы институт <a class="ref" href="sources.ru.html#museum">составил сетку цветов</a> одному художнику.</p></div><div class="find" data-after="9" role="button" tabindex="0" aria-expanded="false" aria-label="Маленький огонёк на дороге"><i></i><p>В Гонолулу место Клары занимает <a class="ref" href="sources.ru.html#star">будущая королева</a>.</p></div></div>
+<dialog id="plots" aria-labelledby="t-plots">
+  <div class="plots-in" tabindex="-1">
+    <header class="plots-head">
+      <h2 id="t-plots">Сюжет за минуту</h2>
+      <button type="button" class="plots-shut">Закрыть</button>
+    </header>
+    <div class="plots-grid">
+      <article class="plot-card" id="plot-hoffmann" tabindex="-1">
+        <p class="plot-meta">1816 · Э. Т. А. Гофман</p>
+        <h3>Рождественская сказка Гофмана</h3>
+        <dl class="plot-facts">
+          <div><dt>Героиня</dt><dd>Мари Штальбаум, ей только исполнилось семь лет.</dd></div>
+          <div><dt>Кто дарит щелкунчика</dt><dd>Отец отдаёт игрушку всем троим детям. За ней присматривает Мари. Крёстный Дроссельмейер приносит заводной замок.</dd></div>
+          <div><dt>После битвы</dt><dd>Мышиный король грозит расправиться с игрушкой. Мари достаёт у Фрица саблю, и Щелкунчик убивает короля, приносит семь корон и ведёт Мари в Марципановый замок.</dd></div>
+          <div><dt>Чем кончается</dt><dd>После путешествия Мари просыпается дома. Её обещание снимает чары, племянник сватается, и через год за ней приезжает золотая карета. В конце рассказчик говорит, что она стала королевой.</dd></div>
+        </dl>
+        <details class="plot-more"><summary>Читать пересказ</summary><p>В сочельник семилетняя Мари Штальбаум находит у ёлки деревянного щелкунчика. Отец поручает его Мари, а Фриц ломает ему три зуба о твёрдый орех. В полночь по полу снуют мыши. Когда их король бросается к Щелкунчику, Мари кидает левую туфельку. Король возвращается с угрозами, пока Щелкунчик не убивает его и не приносит Мари семь корон. Через рукав шубы они попадают в кукольное царство. Мари просыпается в своей постели. Позже она снимает чары, выходит замуж за племянника Дроссельмейера и становится королевой.</p></details>
+        <ul class="plot-src" aria-label="Источники">
+          <li><a href="sources.ru.html#gutenberg">Гофман, Projekt Gutenberg-DE</a></li>
+          <li><a href="https://archive.org/details/kindermahrchen01cont" target="_blank" rel="noopener noreferrer">Первое издание 1816 года (Getty)</a></li>
+          <li><a href="https://www.gutenberg.org/cache/epub/31820/pg31820-images.html" target="_blank" rel="noopener noreferrer">Перевод Алекса Юинга, 1886</a></li>
+        </ul>
+      </article>
+      <article class="plot-card" id="plot-nut" tabindex="-1">
+        <p class="plot-meta">1816 · Э. Т. А. Гофман</p>
+        <h3>Сказка о твёрдом орехе</h3>
+        <dl class="plot-facts">
+          <div><dt>Героиня</dt><dd>Принцесса Пирлипат, ещё младенец, когда Мышиная королева добирается до её колыбели.</dd></div>
+          <div><dt>Кто дарит щелкунчика</dt><dd>Щелкунчиком во время испытания становится племянник часовщика.</dd></div>
+          <div><dt>После проклятия</dt><dd>Часовщик и звездочёт находят Кракатук. Племянник разгрызает орех, отдаёт Пирлипат ядро и должен пройти семь шагов назад, не споткнувшись.</dd></div>
+          <div><dt>Чем кончается</dt><dd>Пирлипат исцеляется и отвергает юношу. Звездочёт говорит, что к племяннику вернётся прежний облик, если он убьёт семиглавого Мышиного короля и его полюбит дама.</dd></div>
+        </dl>
+        <details class="plot-more"><summary>Читать пересказ</summary><p>Мышиную королеву угощают салом для королевского пира. На запах сбегается её родня. Придворный часовщик ставит мышеловки, и семеро сыновей мышиной королевы гибнут. В полночь она прижимает голову к лицу маленькой Пирлипат. Няньки видят у принцессы выпученные глаза и рот до ушей. После пятнадцати лет поисков часовщик со звездочётом находят твёрдый орех Кракатук в Нюрнберге. Молодой Дроссельмейер разгрызает его, и Пирлипат съедает ядро. На седьмом шаге назад юноша наступает на Мышиную королеву и спотыкается. Теперь у него лицо, каким было лицо Пирлипат. Принцесса велит его выгнать.</p></details>
+        <ul class="plot-src" aria-label="Источники">
+          <li><a href="sources.ru.html#gutenberg">Гофман, Projekt Gutenberg-DE</a></li>
+          <li><a href="https://archive.org/stream/kindermahrchen01cont/kindermahrchen01cont_djvu.txt" target="_blank" rel="noopener noreferrer">Текст первого издания 1816 года</a></li>
+        </ul>
+      </article>
+      <article class="plot-card" id="plot-dumas" tabindex="-1">
+        <p class="plot-meta">1844–1845 · Александр Дюма</p>
+        <h3><cite>Histoire d’un casse-noisette</cite></h3>
+        <dl class="plot-facts">
+          <div><dt>Героиня</dt><dd>Мари Зильберхаус, семь с половиной лет. Фрицу девять.</dd></div>
+          <div><dt>Кто дарит щелкунчика</dt><dd>Председатель Зильберхаус отдаёт игрушку обоим детям и поручает Мари за ней присматривать.</dd></div>
+          <div><dt>После битвы</dt><dd>Дроссельмейер рассказывает историю Пирлипат. Мышиный король возвращается, чтобы расправиться с игрушкой. Щелкунчик убивает его, приносит Мари семь корон и ведёт её в Конфитюренбург.</dd></div>
+          <div><dt>Чем кончается</dt><dd>После путешествия Мари просыпается дома. Её признание снимает чары, а родители дают согласие на брак. Через год молодые венчаются в Марципановом дворце, и Мари становится королевой.</dd></div>
+        </dl>
+        <details class="plot-more"><summary>Читать пересказ</summary><p>На вечере дети привязывают уснувшего Дюма к креслу и требуют сказку. Он рассказывает о Мари Зильберхаус и щелкунчике, которого она делит с братом Фрицем. Фриц ломает игрушку. Мари ухаживает за Щелкунчиком, а когда нападают мыши, сбивает их короля туфелькой. Позже Щелкунчик убивает его саблей игрушечного офицера и ведёт Мари через рукав шубы в кукольное царство. Она просыпается дома. Молодой Дроссельмейер сватается, и Мари просит согласия родителей. Через год он приезжает за ней в перламутровой карете.</p></details>
+        <ul class="plot-src" aria-label="Источники">
+          <li><a href="sources.ru.html#dumas">Дюма, скан в Internet Archive</a></li>
+          <li><a href="https://www.gutenberg.org/cache/epub/5104/pg5104.txt" target="_blank" rel="noopener noreferrer">Французский текст на Project Gutenberg</a></li>
+          <li><a href="https://ccfr.bnf.fr/portailccfr/ark:/16871/0019004460" target="_blank" rel="noopener noreferrer">Каталожная запись BnF, 1845</a></li>
+        </ul>
+      </article>
+      <article class="plot-card" id="plot-1892" tabindex="-1">
+        <p class="plot-meta">1892 · Санкт-Петербург, Мариинский театр</p>
+        <h3>Балет в Мариинском театре</h3>
+        <dl class="plot-facts">
+          <div><dt>Героиня</dt><dd>Клара Зильбергауз. На премьере Клару сыграла Станислава Белинская.</dd></div>
+          <div><dt>Кто дарит щелкунчика</dt><dd>Дроссельмейер достаёт его, чтобы утешить Клару и Фрица. Кларе он сразу нравится.</dd></div>
+          <div><dt>Второй акт</dt><dd>Фея Драже встречает Клару и принца Щелкунчика в Конфитюренбурге. Он рассказывает, как Клара его спасла, и придворные танцуют в её честь. Большой дуэт исполняют Фея Драже и принц Коклюш.</dd></div>
+          <div><dt>Чем кончается</dt><dd>За финальным вальсом следует картина с ульем. Клара остаётся в Конфитюренбурге до закрытия занавеса.</dd></div>
+        </dl>
+        <details class="plot-more"><summary>Читать пересказ</summary><p>На рождественском празднике у Зильбергаузов Дроссельмейер достаёт щелкунчика для Клары и Фрица. Фриц суёт в его пасть слишком большой орех и ломает игрушку. Ночью Клара возвращается к игрушке. Ёлка растёт, мыши заполняют комнату, и Клара бросает туфельку, чтобы спасти Щелкунчика. Он превращается в принца, и они идут через заснеженный лес. По плану Петипа дельфины везут их в Конфитюренбург на ладье из раковин. Фея Драже встречает гостей танцами, а большой дуэт танцует с принцем Коклюшем. После финального вальса пчёлы стерегут огромный улей.</p></details>
+        <p class="plot-note">Печатный буклет либретто 1892 года известен здесь по цитатам исследователей и по плану Петипа.</p>
+        <ul class="plot-src" aria-label="Источники">
+          <li><span>План Петипа (сборник «Мариус Петипа», 1971)</span></li>
+          <li><a href="https://www.mosconsv.ru/upload/images/Photos/Publications/Publications/schelkunchik_20062017.pdf" target="_blank" rel="noopener noreferrer">И. А. Скворцова, 2011</a></li>
+          <li><a href="https://vivaldi.nlr.ru/bx000008414/" target="_blank" rel="noopener noreferrer">Запись в РНБ</a></li>
+          <li><a href="https://danzaericerca.unibo.it/article/download/16069/15231#page=11" target="_blank" rel="noopener noreferrer">Даг Фуллингтон, 2022</a></li>
+          <li><a href="https://hdl.handle.net/1813/30630" target="_blank" rel="noopener noreferrer">Дамьен Майе, 2011</a></li>
+          <li><a href="https://deartchaikovsky.com/en/works/th14-the-nutcracker/#libretto" target="_blank" rel="noopener noreferrer">Tchaikovsky Handbook</a></li>
+          <li><a href="https://www.newyorker.com/magazine/1977/01/17/baryshnikovs-nutcracker" target="_blank" rel="noopener noreferrer">Арлин Кроче, 1977</a></li>
+          <li><a href="https://melody.su/upload/iblock/fa2/fa273227085f10357fb2be2c5321813e.pdf#page=15" target="_blank" rel="noopener noreferrer">Борис Мукосей, «Мелодия»</a></li>
+          <li><a href="sources.ru.html#komarov">А. В. Комаров, 2025</a></li>
+          <li><a href="https://cal.sptl.spb.ru/dek06" target="_blank" rel="noopener noreferrer">Петербургская театральная библиотека</a></li>
+          <li><a href="sources.ru.html#petipa">Общество Мариуса Петипа</a></li>
+          <li><a href="sources.ru.html#bsonut">Стивен Ледбеттер, БСО</a></li>
+        </ul>
+      </article>
+    </div>
+  </div>
+</dialog>
 <div id="way"></div>
 <script type="module" src="js/versions.js"></script>
 <script type="module" src="js/room.js"></script>

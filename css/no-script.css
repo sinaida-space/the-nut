@@ -1,0 +1,32 @@
+/* Read the same paragraphs in order when there is no stage. */
+.story > :is(header, #film, #veil, #props, #shade), .story main :is(button, #ball, .earth .key), #hush :is(canvas, button) { display: none; }
+.story #hush[hidden] { display: block; position: static; padding: 2rem var(--gutter) 0; }
+.story #hush .verse { width: auto; max-width: 34rem; margin: 0; }
+.story main { padding: 0 var(--gutter); }
+.story main > h1 { position: static; width: auto; height: auto; margin: 2rem 0; clip-path: none; font: 400 clamp(3rem, 12vw, 8rem)/1 Stahlbaum, Georgia, serif; }
+.story :is(.act, .earth, .atlas, .hold) { height: auto !important; min-height: 0; position: static; padding: 0; }
+.story :is(.beat, .set h2, .set .l, .set .say, #bill, .tree li, .earth h2, .panel, .ways) { position: static; opacity: 1; visibility: visible; translate: none; inset: auto; width: auto; max-width: none; }
+.story .beat:not(.wide) { width: auto; }
+.story .beat { margin: 0 0 3rem; padding: 0; }
+.story :is(.beat h2, .tree h3, #bill, .earth h2) { font-size: clamp(2.2rem, 6vw, 4.5rem) !important; line-height: 1.1; white-space: normal; overflow-wrap: anywhere; }
+.story .beat .story-title, .story .tree li::before, .story .tree li::after, .story .set .say::before, .story #country { display: none; }
+.story :is(.set .l, .set .l b) { display: inline; font-size: inherit; white-space: normal; }
+.story :is(.tree, .bill) { height: auto; padding: 0; margin: 0; }
+.story .tree li { margin: 1.5rem 0; }
+.story .tree li, .story .tree li a { pointer-events: auto; }
+.story :is(#spin, .round, .globe-back) { display: none; }
+.story .atlas { margin-bottom: 3rem; }
+.story .panel { pointer-events: auto; }
+.adagio :is(#adagio, #end) { height: auto; }
+.adagio .hold { position: static; height: auto; padding: 2rem var(--g); overflow: visible; }
+.adagio #adagio .hold::after, .adagio :is(.score, canvas, .acts, #study) { display: none; }
+.adagio #adagio .words, .adagio #end .words { position: static; width: auto; margin: 0 0 2rem; }
+.adagio #adagio .words p { margin-top: 1rem; }
+.evening main { position: static; padding: 2rem var(--g); }
+.evening main section { position: static; opacity: 1; margin: 0 0 2.5rem; }
+.evening :is(#ball, #way, #open, #shut) { display: none; }
+.evening dialog { display: block; position: static; width: auto; height: auto; }
+.flight :is(#flight, #way) { display: none; }
+.flight main { position: static; padding: 3rem clamp(20px, 4vw, 64px); }
+.flight main section { position: static; opacity: 1; margin: 0 0 4rem; }
+.flight main section::before { content: none; }

@@ -29,9 +29,9 @@ p { margin: 0.8rem 0 0; max-width: 34em; text-wrap: pretty; }
 #pins { position: fixed; inset: 0; pointer-events: none; overflow: clip; }
 #pins span { position: absolute; left: 0; top: 0; font-size: 14px; line-height: 1.25; white-space: nowrap; opacity: 0; will-change: transform; text-shadow: 0 0 12px #050918, 0 0 3px #050918; }
 #pins b { display: block; font-size: 17px; font-weight: 650; }
-#tools { position: fixed; z-index: 3; align-items: baseline; top: clamp(14px, 2.4vh, 26px); right: clamp(16px, 4vw, 64px); display: flex; gap: 0.4rem 1.4rem; flex-wrap: wrap; justify-content: flex-end; font-size: 15px; }
-#tools a, #tools button { color: inherit; background: none; border: 0; padding: 0.55rem 0; font: inherit; cursor: pointer; text-decoration: none; opacity: 0.85; min-height: 44px; }
-#tools a:hover, #tools button:hover, #tools [aria-current], #tools [aria-pressed=true] { opacity: 1; text-decoration: underline; text-underline-offset: 0.35em; }
+#tools { position: fixed; z-index: 7; align-items: center; top: clamp(14px, 2.4vh, 26px); right: clamp(16px, 4vw, 64px); display: flex; gap: 0.4rem 1.4rem; flex-wrap: wrap; justify-content: flex-end; font-size: 15px; }
+#tools a { color: inherit; background: none; border: 0; padding: 0.55rem 0; font: inherit; cursor: pointer; text-decoration: none; opacity: 0.85; min-height: 44px; }
+#tools a:hover, #tools [aria-current] { opacity: 1; text-decoration: underline; text-underline-offset: 0.35em; }
 #tools::before { content: ''; position: absolute; z-index: -1; inset: -4rem -8rem -3.5rem -6rem; background: radial-gradient(closest-side, rgba(5, 9, 24, 0.72), transparent); pointer-events: none; }
 cite { font-style: italic; }
 #sources li:target { color: #fff; text-decoration: underline; text-decoration-color: #e0607a; text-underline-offset: 0.25em; }
@@ -56,7 +56,7 @@ cite { font-style: italic; }
 #veil { position: fixed; inset: 0; z-index: 1; background: #050918; opacity: 0; pointer-events: none; }
 sup a { text-decoration: none; padding: 0.5em 0.25em; margin: 0 -0.1em; font-size: 0.72rem; color: var(--ice); } sup { line-height: 0; }
 [data-story='1'] .two, [data-story='2'] .one { display: none; }
-.plain #snow, .plain #way, .plain #pins, .plain #sound, .plain #globe, .plain #here, .plain #veil { display: none; }
+.plain #snow, .plain #way, .plain #pins, .plain #sound, .plain .voice, .plain #globe, .plain #here, .plain #veil { display: none; }
 .plain #words { position: static; padding: 7rem clamp(20px, 4vw, 64px) 0; } .plain #words section { position: static; opacity: 1; visibility: visible; margin-bottom: 4rem; } .plain #words section::before { content: none; }
 @media (max-width: 700px) { body { font-size: 17px; } #words section { bottom: 26px; } #pins span { font-size: 13px; } #pins b { font-size: 15px; } #tools { gap: 0 1rem; } .key, .key + p { font-size: 14px; } .key { margin-top: 0.6rem; } .key li { padding-block: 0.1rem; } .key li::before { top: 0.3rem; } #words .last h2 { font-size: 1.6rem; } #words .last p { margin-top: 0.5rem; } #here { font-size: 14px; } #here b { font-size: 16px; } }
 </style>
@@ -65,11 +65,11 @@ sup a { text-decoration: none; padding: 0.5em 0.25em; margin: 0 -0.1em; font-siz
 <link rel="stylesheet" href="css/room.css">
 <link rel="alternate" hreflang="en" href="https://the-nut.sinaida.eu/snowfall.html"><link rel="alternate" hreflang="ru" href="https://the-nut.sinaida.eu/snowfall.ru.html"><link rel="alternate" hreflang="x-default" href="https://the-nut.sinaida.eu/snowfall.html">
 </head>
-<body data-story="1"><noscript><p class="noscript" style="position:fixed;z-index:99;inset:0 0 auto;margin:0;padding:1rem;background:#f1e6d0;color:#2b1a1a;font:1.1rem/1.5 Georgia,serif">This page is drawn with JavaScript, which is switched off here. The whole story is also told <a style="color:#7d1a28" href="text.html">in words only</a>, with its <a style="color:#7d1a28" href="sources.html">sources</a> and the <a style="color:#7d1a28" href="privacy.html">privacy policy</a>.</p></noscript><canvas id="snow" role="img" aria-label="An ice crystal breaks. Its core survives, grows six short arms, then bursts into branches. The snow that follows falls on a turning Earth, on the countries where The Nutcracker is known to have been danced."></canvas>
+<body data-story="1"><a class="skip" href="#words">Skip to content</a><noscript><p class="noscript" style="margin:0;padding:1rem;background:#f1e6d0;color:#2b1a1a;font:1.1rem/1.5 Georgia,serif">This page is drawn with JavaScript, which is switched off here. The whole story is also told <a style="color:#7d1a28" href="text.html">in words only</a>, with its <a style="color:#7d1a28" href="sources.html">sources</a> and the <a style="color:#7d1a28" href="privacy.html">privacy policy</a>. <a style="color:#7d1a28" href="/#cities">← Back to the story</a></p></noscript><canvas id="snow" role="img" aria-label="An ice crystal breaks. Its core survives, grows six short arms, then bursts into branches. The snow that follows falls on a turning Earth, on the countries where The Nutcracker is known to have been danced."></canvas>
 <div id="pins" aria-hidden="true"></div>
 <div id="globe" role="slider" tabindex="0" aria-label="Turn the globe" aria-valuemin="-180" aria-valuemax="180" aria-valuenow="0"></div><p id="here" aria-hidden="true"></p>
-<nav id="tools" aria-label="Scene"><button type="button" id="sound" aria-pressed="false">Turn sound on</button></nav>
-<main id="words">
+<nav id="tools" aria-label="Scene"><div class="voice"><button type="button" id="sound" aria-expanded="false" aria-controls="sound-panel" aria-label="Sound, off"><svg class="speaker" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 9.5H7.2L11.8 5.5V18.5L7.2 14.5H3.5Z"/><path class="w1" d="M15.2 9.2a4 4 0 0 1 0 5.6"/><path class="w2" d="M18 6.6a7.6 7.6 0 0 1 0 10.8"/><path class="mute" d="M3.5 4.5L17.5 18.5"/></svg></button></div></nav>
+<main id="words" tabindex="-1">
   <section data-from="0" data-to="0.055"><h1>How it began to&nbsp;snow</h1><p>St&nbsp;Petersburg, December 1892. One theatre, one new ballet: <cite>The Nutcracker</cite>.</p></section>
   <section data-from="0.075" data-to="0.185"><h2>The first night cracks</h2><p>The critics are unhappy. Among their complaints: too many children on&nbsp;the&nbsp;stage.<sup><a href="#s-fortune" aria-label="Source 1">1</a></sup></p></section>
   <section data-from="0.21" data-to="0.462"><h2><span class="one">A&nbsp;core survives</span><span class="two">A&nbsp;little frost holds</span></h2><p>One staging here, another there. For&nbsp;sixty years <span class="one">the crystal grows slowly, and&nbsp;each arm goes its own way.</span><span class="two">small crystals form, far apart, in&nbsp;their own&nbsp;time.</span><sup><a href="#s-atlas" aria-label="Source 2">2</a></sup></p></section>
@@ -80,9 +80,9 @@ sup a { text-decoration: none; padding: 0.5em 0.25em; margin: 0 -0.1em; font-siz
   <section data-from="0.71" data-to="0.775"><h2>Then everyone wants one</h2><p>In&nbsp;1957 the staging goes out on national television.<sup><a href="#s-natgeo" aria-label="Source 5">5</a></sup> Its success prompts other companies to&nbsp;make their own.<sup><a href="#s-nycb" aria-label="Source 3">3</a></sup></p></section>
   <section data-from="0.79" data-to="0.88"><h2>It snows every winter</h2><p>One ballet brings New York City Ballet about 45&nbsp;per&nbsp;cent of&nbsp;a&nbsp;year’s ticket income.<sup><a href="#s-npr" aria-label="Source 4">4</a></sup></p></section>
   <section class="last" data-from="0.905" data-to="1"><h2>And the snow goes around the&nbsp;world</h2><p>So who was this man, and what should you look for when his dancers come on?</p><ul class="key">
-    <li style="--c: #f1f5ff">A staging danced by a company or in a main theatre</li>
-    <li style="--c: #3fc4bf">A smaller scale, often a ballet school</li>
-    <li style="--c: #f2708c">Seen when a company came on tour</li>
+    <li style="--c: #f1f5ff">Main theatre or company</li>
+    <li style="--c: #3fc4bf">Smaller-scale event</li>
+    <li style="--c: #f2708c">On tour</li>
     <li style="--c: #4a4d5e">Not known yet</li></ul><p><a href="sources.html#map">Every country with its&nbsp;sources</a></p></section>
 </main>
 <div id="way"></div>
@@ -123,19 +123,19 @@ sup a { text-decoration: none; padding: 0.5em 0.25em; margin: 0 -0.1em; font-siz
   <section id="yours"><img src="media/snowfall/glass-whole.webp" width="2000" height="900" loading="lazy" alt=""><h2>Do you know another Nutcracker?</h2><div><p>This page is one point of&nbsp;view, and some good stories are surely missing. If&nbsp;you know one, or&nbsp;see a&nbsp;mistake, please write.</p><p><a class="tell" href="https://sinaida.eu">Send your&nbsp;story</a></p><p class="aside">Would you rather share it with everyone? <a href="https://github.com/sinaida-space/the-nut/issues">Leave a&nbsp;public note on the&nbsp;project page</a>. It&nbsp;is on&nbsp;GitHub and needs a&nbsp;free account.</p></div></section>
 
   <section id="sources"><h2>Sources</h2><ol>
-    <li id="s-fortune">Fortune, 20 December 2026, with Jennifer Fisher, author of <cite>Nutcracker Nation</cite>, and Elizabeth Yntema of Dance Data Project. <a href="https://fortune.com/2026/12/20/nutcracker-ballet-business-economics-christmas-tradition/">Open</a></li>
-    <li id="s-atlas">Dates and towns come from the project’s own atlas, where every staging has its source. <a href="sources.html">Open</a></li>
-    <li id="s-nycb">New York City Ballet, <cite>George Balanchine’s The Nutcracker</cite>, repertory page. <a href="https://www.nycballet.com/discover/ballet-repertory/george-balanchines-the-nutcracker">Open</a></li>
-    <li id="s-npr">NPR, 22 December 2025, on the budgets of American companies. <a href="https://www.npr.org/2025/12/22/nx-s1-5628350/the-nutcracker-helps-keep-the-lights-on-for-american-dance-companies">Open</a></li>
-    <li id="s-natgeo">National Geographic, on the history of the ballet. <a href="https://www.nationalgeographic.com/history/article/the-nutcracker-ballet-christmas-story">Open</a></li>
-    <li id="s-bio">The George Balanchine Foundation, biography. <a href="https://balanchine.org/about-george-balanchine/biography/">Open</a></li>
-    <li id="s-gb">New York City Ballet, <cite>George Balanchine</cite>. <a href="https://www.nycballet.com/discover/our-history/george-balanchine/">Open</a></li>
-    <li id="s-pirouette">Dance Teacher, on three approaches to the pirouette, with Gloria Govrin. <a href="https://dance-teacher.com/theory-practice-how-to-master-the-pirouette/">Open</a></li>
-    <li id="s-pilarre">Dance Teacher, Susan Pilarre of the School of American Ballet on five essentials. <a href="https://dance-teacher.com/susan-pilarre-explains-5-balanchine-essential-elements/">Open</a></li>
-    <li id="s-dancing">Dance Spirit, <cite>Dancing Balanchine</cite>, with Suki Schorer. <a href="https://dancespirit.com/dancing-balanchine/">Open</a></li>
-    <li id="s-sab">School of American Ballet, excerpt on turns from <cite>Suki Schorer on Balanchine Technique</cite> (Knopf, 1999). <a href="https://sab.org/scenes/suki-says-part-7-pirouettes/">Open</a></li>
-    <li id="s-seventy">New York City Ballet, on 70 years of the staging. <a href="https://www.nycballet.com/discover/stories/celebrating-70-years-of-magic-mystery-and-delight-on-the-nycb-stage">Open</a></li>
-    <li id="s-danceusa">Dance/USA, 3 December 2018, <cite>Nutcracker</cite> survey of 16 to 24 member companies. <a href="https://www.danceusa.org/ejournal/2018/12/03/nutcracker-again">Open</a></li>
+    <li id="s-fortune">Fortune, 20 December 2026, with Jennifer Fisher, author of <cite>Nutcracker Nation</cite>, and Elizabeth Yntema of Dance Data Project. <a href="https://fortune.com/2026/12/20/nutcracker-ballet-business-economics-christmas-tradition/" aria-label="Open: Fortune, 20 December 2026, with Jennifer Fisher, author of Nutcracker Nation, and Elizabeth Yntema of Dance Data Project">Open</a></li>
+    <li id="s-atlas">Dates and towns come from the project’s own atlas, where every staging has its source. <a href="sources.html" aria-label="Open: Dates and towns come from the project’s own atlas, where every staging has its source">Open</a></li>
+    <li id="s-nycb">New York City Ballet, <cite>George Balanchine’s The Nutcracker</cite>, repertory page. <a href="https://www.nycballet.com/discover/ballet-repertory/george-balanchines-the-nutcracker" aria-label="Open: New York City Ballet, George Balanchine’s The Nutcracker, repertory page">Open</a></li>
+    <li id="s-npr">NPR, 22 December 2025, on the budgets of American companies. <a href="https://www.npr.org/2025/12/22/nx-s1-5628350/the-nutcracker-helps-keep-the-lights-on-for-american-dance-companies" aria-label="Open: NPR, 22 December 2025, on the budgets of American companies">Open</a></li>
+    <li id="s-natgeo">National Geographic, on the history of the ballet. <a href="https://www.nationalgeographic.com/history/article/the-nutcracker-ballet-christmas-story" aria-label="Open: National Geographic, on the history of the ballet">Open</a></li>
+    <li id="s-bio">The George Balanchine Foundation, biography. <a href="https://balanchine.org/about-george-balanchine/biography/" aria-label="Open: The George Balanchine Foundation, biography">Open</a></li>
+    <li id="s-gb">New York City Ballet, <cite>George Balanchine</cite>. <a href="https://www.nycballet.com/discover/our-history/george-balanchine/" aria-label="Open: New York City Ballet, George Balanchine">Open</a></li>
+    <li id="s-pirouette">Dance Teacher, on three approaches to the pirouette, with Gloria Govrin. <a href="https://dance-teacher.com/theory-practice-how-to-master-the-pirouette/" aria-label="Open: Dance Teacher, on three approaches to the pirouette, with Gloria Govrin">Open</a></li>
+    <li id="s-pilarre">Dance Teacher, Susan Pilarre of the School of American Ballet on five essentials. <a href="https://dance-teacher.com/susan-pilarre-explains-5-balanchine-essential-elements/" aria-label="Open: Dance Teacher, Susan Pilarre of the School of American Ballet on five essentials">Open</a></li>
+    <li id="s-dancing">Dance Spirit, <cite>Dancing Balanchine</cite>, with Suki Schorer. <a href="https://dancespirit.com/dancing-balanchine/" aria-label="Open: Dance Spirit, Dancing Balanchine, with Suki Schorer">Open</a></li>
+    <li id="s-sab">School of American Ballet, excerpt on turns from <cite>Suki Schorer on Balanchine Technique</cite> (Knopf, 1999). <a href="https://sab.org/scenes/suki-says-part-7-pirouettes/" aria-label="Open: School of American Ballet, excerpt on turns from Suki Schorer on Balanchine Technique (Knopf, 1999)">Open</a></li>
+    <li id="s-seventy">New York City Ballet, on 70 years of the staging. <a href="https://www.nycballet.com/discover/stories/celebrating-70-years-of-magic-mystery-and-delight-on-the-nycb-stage" aria-label="Open: New York City Ballet, on 70 years of the staging">Open</a></li>
+    <li id="s-danceusa">Dance/USA, 3 December 2018, <cite>Nutcracker</cite> survey of 16 to 24 member companies. <a href="https://www.danceusa.org/ejournal/2018/12/03/nutcracker-again" aria-label="Open: Dance/USA, 3 December 2018, Nutcracker survey of 16 to 24 member companies">Open</a></li>
   </ol><p>The crystal is grown with a model of real snow, after Gravner and Griffeath. Its branches picture the spread of the ballet and do not count stagings. Coastlines and countries: Natural Earth.</p></section>
 </article>
 <script type="module" src="js/snowfall-page.js"></script>

@@ -4,7 +4,7 @@ import { ru } from './words.js';
 import { cinema } from './cinema.js';
 export const PRINT = '"Nut Print", Didot, "Bodoni 72", serif';
 // the fat face of the nineteenth century, Abril Fatface under the Open Font License; Old Standard Bold carries the Russian letters
-export const printed = async () => { const f = new FontFace('Nut Print', `url(${new URL(ru ? '../fonts/oldstandard/OldStandard-Bold.woff2' : '../fonts/papers/fatface.woff2', import.meta.url)})`); try { document.fonts.add(await f.load()); } catch { /* the next serif in the list prints the page */ } };
+export const printed = async () => { const f = new FontFace('Nut Print', `url(${new URL(ru ? '../fonts/oldstandard/OldStandard-Bold-v1.woff2' : '../fonts/papers/fatface-v1.woff2', import.meta.url)})`); try { document.fonts.add(await f.load()); } catch { /* the next serif in the list prints the page */ } };
 
 export const LIGHT = `
 uniform mat4 lampView;

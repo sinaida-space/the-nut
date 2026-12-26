@@ -10,6 +10,7 @@
 html { background: #08050a; color: #f3e8de; font: 450 1.05rem/1.5 var(--ui); -webkit-font-smoothing: antialiased; }
 .scene { position: relative; } .hold { position: sticky; top: 0; height: 100svh; overflow: hidden; }
 #adagio { height: 460vh; } #end { height: 170vh; }
+.score { display: contents; }
 #staff, #last, #air { position: absolute; inset: 0; width: 100%; height: 100%; }
 .words { position: absolute; left: var(--g); top: 50%; translate: 0 -50%; width: min(36vw, 38rem); z-index: 3; }
 .words[inert] { visibility: hidden; }
@@ -37,20 +38,35 @@ dialog > article { max-width: 44rem; margin: 0 auto; } dialog h2 { font: 400 cla
   #keys button { width: 46px; height: 60px; }
   #study { gap: 0 1rem; } #study button { font-size: 0.95rem; }
 }
-@media (prefers-reduced-motion: reduce) { #adagio { height: 330vh; } }
+html.calm #adagio { height: 330vh; }
 /* the titles of the first scene are printed on the page itself */
 #adagio .hold::after { content: ''; position: absolute; inset: auto 0 0; height: 46%; background: linear-gradient(0deg, rgba(8, 5, 10, 0.94) 22%, rgba(8, 5, 10, 0.72) 55%, transparent); pointer-events: none; }
 #adagio .words { top: auto; bottom: 5.6rem; translate: none; width: min(44vw, 34rem); } #adagio .words p { margin-top: 0; } #adagio .bars { bottom: 6.3rem; }
 .printed #adagio .title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 @media (max-width: 760px) { #adagio .words { width: auto; bottom: 7.4rem; } #adagio .bars { bottom: auto; } }
+@media (max-width: 390px), (max-height: 520px) {
+  .adagio main { padding-top: 4.5rem; } html .adagio :is(#adagio, #end) { height: auto; scroll-margin-top: 4rem; }
+  .adagio .hold { --score-height: clamp(10rem, 42vh, 20rem); position: relative; height: auto; overflow: visible; padding-bottom: 2rem; }
+  #adagio .hold::after { display: none; }
+  .score { display: block; position: sticky; top: 0; z-index: 4; background: #08050a; }
+  #staff, #last { position: relative; display: block; height: var(--score-height); }
+  #air, #keys { height: var(--score-height); overflow: clip; }
+  #adagio .words, #end .words, #adagio .bars, #said, #said.asks { position: static; width: auto; translate: none; margin: 0.75rem var(--g) 1.5rem; text-align: left; }
+  #adagio .bars { margin-block: 0; padding-block: 0.35rem; }
+  .printed #adagio .title { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
+  :root .adagio .title { font-size: clamp(1.9rem, min(8.5vw, 8vh), 3.2rem); overflow-wrap: anywhere; } #adagio .words p { margin-top: 0.55rem; }
+  #said:empty { display: none; } #said.asks { max-width: 20em; font-size: clamp(1.8rem, 6vw, 3rem); }
+  #study { position: static; }
+}
 </style><link rel="stylesheet" href="css/room.css"><link rel="alternate" hreflang="en" href="https://the-nut.sinaida.eu/adagio.html"><link rel="alternate" hreflang="ru" href="https://the-nut.sinaida.eu/adagio.ru.html"><link rel="alternate" hreflang="x-default" href="https://the-nut.sinaida.eu/adagio.html">
-</head><body><noscript><p class="noscript" style="position:fixed;z-index:99;inset:0 0 auto;margin:0;padding:1rem;background:#f1e6d0;color:#2b1a1a;font:1.1rem/1.5 Georgia,serif">This page is drawn with JavaScript, which is switched off here. The whole story is also told <a style="color:#7d1a28" href="text.html">in words only</a>, with its <a style="color:#7d1a28" href="sources.html">sources</a> and the <a style="color:#7d1a28" href="privacy.html">privacy policy</a>.</p></noscript><main>
+<noscript><link rel="stylesheet" href="css/no-script.css"></noscript>
+</head><body class="adagio"><a class="skip" href="#main">Skip to content</a><noscript><p class="noscript" style="margin:0;padding:1rem;background:#f1e6d0;color:#2b1a1a;font:1.1rem/1.5 Georgia,serif">This page is drawn with JavaScript, which is switched off here. The whole story is also told <a style="color:#7d1a28" href="text.html">in words only</a>, with its <a style="color:#7d1a28" href="sources.html">sources</a> and the <a style="color:#7d1a28" href="privacy.html">privacy policy</a>. <a style="color:#7d1a28" href="/#adagio">← Back to the story</a></p></noscript><main id="main" tabindex="-1">
 <section class="scene" id="adagio" aria-label="The adagio"><div class="hold">
-  <canvas id="staff" role="img" aria-label="Music stamped in gold on blue cloth, by candlelight. The theme: G, F sharp, E, D, C, B, A, G, one step at a time from top to bottom"></canvas>
-  <div class="words" data-from="-0.3" data-to="0.27"><h2 class="title">A scale comes down</h2><p>After the flowers, two harps begin. Then <a href="https://archive.org/details/31761034106393">the score</a> gives the cellos eight notes in a row, from the top to the bottom.</p><div class="acts"><button type="button" data-play="adagio">Hear the scale</button></div></div>
+  <div class="score"><canvas id="staff" role="img" aria-label="Music stamped in gold on blue cloth, by candlelight. The theme: G, F sharp, E, D, C, B, A, G, one step at a time from top to bottom"></canvas>
+  <p class="bars" id="bars"></p></div>
+  <div class="words" data-from="-0.3" data-to="0.27"><h1 class="title">A scale comes down</h1><p>After the flowers, two harps begin. Then <a href="https://archive.org/details/31761034106393">the score</a> gives the cellos eight notes in a row, from the top to the bottom.</p><div class="acts"><button type="button" data-play="adagio">Hear the scale</button></div></div>
   <div class="words" data-from="0.33" data-to="0.62"><h2 class="title">Many people cry here</h2><p><span id="author" hidden>The author of this site included. </span>In <a href="https://www.nature.com/articles/srep46063">one experiment</a> with other music, tears came with slow breathing and a faster heart, and with pleasure.</p><div class="acts"><button type="button" data-open="d-cry">Why it moves people</button></div></div>
   <div class="words" data-from="0.68" data-to="1.3"><h2 class="title">The scale returns, very loud</h2><p>Near the end the trumpets take the same notes. The score marks them <i style="font-style:normal;font-weight:700">ffff</i>, four times “loud”.</p><div class="acts"><button type="button" data-play="adagioPeak">Hear it return</button></div></div>
-  <p class="bars" id="bars"></p>
 </div></section>
 
 <section class="scene" id="end" aria-label="The last note"><div class="hold">
@@ -79,13 +95,13 @@ dialog > article { max-width: 44rem; margin: 0 auto; } dialog h2 { font: 400 cla
   <p>Sad music can also simply hurt. In <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4907454/">surveys of more than 2,400 people</a>, comfort and sweet sorrow were the most frequent, and plain grief was not rare. And some listeners <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7270397/">do not enjoy sad music at all</a>.</p>
   <h3>A prayer in the rhythm?</h3>
   <p>The musicologist Roland John Wiley hears a line of the Russian Orthodox funeral service, “With the saints give rest”, in the rhythm of this theme, and a hidden tribute to the composer’s sister. This is his reading, retold here from the programme notes of <a href="https://nac-cna.ca/en/event/notes/40367">Canada’s National Arts Centre</a>. No letter by Tchaikovsky that confirms it was found for this page.</p>
-  <p>The day after the news of her death reached him in April 1891 he did write that he felt “<a href="https://en.tchaikovsky-research.net/pages/The_Nutcracker">absolutely incapable of depicting Confitüremburg in music</a>”. Confitüremburg is the land of sweets, where this dance takes place.</p>
+  <p>The day after the news of her death reached him in April 1891 he did write that he felt “<a href="sources.html#l4365">a complete inability to reproduce Confiturembourg in music</a>”. Confiturembourg is the land of sweets, where this dance takes place.</p>
   <h3>A story often told</h3>
   <p>New York City Ballet repeats <a href="https://www.nycballet.com/discover/stories/tschaikovsky-and-the-land-of-sweets">a legend</a>: a friend bet that Tchaikovsky could not make a melody from a plain scale. The company itself calls it a legend.</p>
 </article></dialog>
 <dialog id="d-dates" aria-labelledby="t-dates"><button type="button" class="shut">Close</button><article>
   <h2 id="t-dates">Three dates</h2>
-  <p>In April 1891 Tchaikovsky was already at work on the ballet when he learned that his sister Aleksandra had died. The next day he wrote that he felt “absolutely incapable” of putting the land of sweets into music, <a href="https://en.tchaikovsky-research.net/pages/The_Nutcracker">Tchaikovsky Research</a> records.</p>
+  <p>In April 1891 Tchaikovsky was already at work on the ballet when he learned that his sister Aleksandra had died. The next day he wrote that he was <a href="sources.html#l4365">unable to set the land of sweets to music</a>.</p>
   <p>Evgenia Petipa was training to be a dancer. She died of sarcoma at fifteen, <a href="sources.html#v-petipa">one of Petipa’s other children recalled</a>, and <a href="https://petipasociety.com/about/">the Marius Petipa Society</a> dates the death to 1892. Her father had already written the plan of the ballet. Lev Ivanov staged the dances.</p>
   <p>The premiere was on 18 December 1892 by today’s calendar. <a href="https://petipasociety.com/the-nutcracker/">The Marius Petipa Society</a> collects what the newspapers wrote.</p>
   <p>These things happened close together. No source says that one caused the other.</p>

@@ -1,10 +1,13 @@
 // One small glass chime when a new part of Ballet 101 comes up. Made in the browser; no recording is used.
-import { soundControl } from './sound-ui.js';
+import { volumeControl } from './volume.js';
 
-let ctx = null, master = null, on = true, volume = 0.6, last = '', rung = 0;
-try { on = sessionStorage.getItem('the-nut-mode') !== 'silence'; } catch { /* the page works without it */ }
+const KEY = 'the-nut-mode';
+const choice = document.querySelector('#chime-choice');
+let saved = null;
+try { saved = sessionStorage.getItem(KEY); } catch { /* the page works without it */ }
+let ctx = null, master = null, on = saved === 'sound', volume = 0.6, last = '', rung = 0, timer = 0;
 
-function build() { ctx = new AudioContext(); master = ctx.createGain(); master.gain.value = volume; master.connect(ctx.destination); }
+function build() { ctx = new AudioContext(); master = ctx.createGain(); master.gain.value = on ? volume : 0; master.connect(ctx.destination); }
 function chime(step) {
   if (!ctx || !on || document.hidden || ctx.currentTime - rung < 0.35) return;
   rung = ctx.currentTime;
@@ -16,14 +19,32 @@ function chime(step) {
   }
 }
 const player = {
-  get state() { return { on: on && ctx !== null, volume }; },
-  set(next, loud) { on = next; volume = loud; if (on && !ctx) build(); ctx?.resume(); if (master) master.gain.value = on ? volume : 0; },
+  get on() { return on && ctx !== null; },
+  get volume() { return volume; },
+  set(next, loud) {
+    on = next; volume = loud; clearTimeout(timer);
+    if (on && !ctx) build();
+    if (ctx) {
+      if (on) ctx.resume().catch(() => {});
+      const t = ctx.currentTime;
+      master.gain.cancelScheduledValues(t);
+      master.gain.setTargetAtTime(on ? volume : 0, t, 0.04);
+      if (!on) timer = setTimeout(() => { if (!on) ctx.suspend(); }, 300);
+    }
+    try { sessionStorage.setItem(KEY, on ? 'sound' : 'silence'); } catch { /* the page works without it */ }
+    choice.hidden = true;
+  },
 };
-const voice = soundControl(player); document.body.append(voice);
+const voice = volumeControl(player); document.body.append(voice.el);
+choice.hidden = saved === 'sound' || saved === 'silence';
+for (const button of choice.querySelectorAll('button')) button.addEventListener('click', () => {
+  player.set(button.value === 'sound', volume);
+  voice.sync();
+  voice.button.focus({ preventScroll: true }); // the question is gone; the keyboard goes on from the sound button
+});
 
 // browsers let a page sound only after a touch or a key
-const wake = (e) => { if (!on || ctx || voice.contains(e.target)) return; build();
-  const b = voice.querySelector('button'); voice.classList.remove('off'); b.setAttribute('aria-pressed', 'true'); };
+const wake = (e) => { if (!on || ctx || voice.el.contains(e.target)) return; build(); ctx.resume().catch(() => {}); voice.sync(); };
 addEventListener('pointerdown', wake); addEventListener('keydown', wake);
 
 const links = [...document.querySelectorAll('#steps a')];

@@ -27,8 +27,9 @@ const BREATH = { glass: ['sine', 6, 0.09, 0.9, 0.05], flute: ['triangle', 3.2, 0
 
 // stay: the piece of the scene comes round again, and no other follows it
 export function sound({ context, first = 'fairy', stay = false } = {}) {
-  let ctx = null, pump = 0, bed, out, band, tape, horn, breeze, air, dry, wet, dirt, worn, age, wind, high, snow, pad, on = false, timer = 0, bar = 0, due = 0, calm = 1, crunch = 0, walked = 0, turn = 0, been = [0, 0], shift = [0, 0], bent = 0;
-  let style = 'dream', want = first, piece = first, order = ['overture', 'fairy', 'flowers', 'coffee', 'flutes'], spots = {}, told = () => {};
+  let ctx = null, pump = 0, bed, out, master, band, tape, horn, breeze, air, dry, wet, dirt, worn, age, wind, high, snow, pad, on = false, timer = 0, bar = 0, due = 0, calm = 1, crunch = 0, walked = 0, turn = 0, been = [0, 0], shift = [0, 0], bent = 0, vol = 0.75, lastVol = 0.75;
+  let style = 'dream', want = first, piece = first, order = ['overture', 'fairy', 'flowers', 'coffee', 'flutes'], spots = {}, told = () => {}, sample = null, dismissed = null;
+  const gainOf = (v) => (v <= 0 ? 0 : (v / 0.75) ** 1.5);
   function noise(seconds, shape) {
     const len = Math.round(ctx.sampleRate * seconds), b = ctx.createBuffer(2, len, ctx.sampleRate);
     for (const ch of [0, 1]) shape(b.getChannelData(ch), len, ctx.sampleRate);
@@ -37,7 +38,7 @@ export function sound({ context, first = 'fairy', stay = false } = {}) {
   const gain = (v, to) => { const g = ctx.createGain(); g.gain.value = v; if (to) g.connect(to); return g; };
   function build() {
     ctx = context ?? new AudioContext();
-    const soft = ctx.createDynamicsCompressor(); soft.threshold.value = -20; soft.connect(ctx.destination);
+    const soft = ctx.createDynamicsCompressor(); soft.threshold.value = -20; master = gain(context ? 1 : gainOf(vol), ctx.destination); soft.connect(master);
     out = gain(context ? 1 : 0, soft); bed = gain(context ? 1 : 0, out); // wind and dust are heard only under the music
     const hiss = noise(6, (d, len, rate) => {
       let a = 0, b = 0;
@@ -129,14 +130,26 @@ export function sound({ context, first = 'fairy', stay = false } = {}) {
     s.connect(f).connect(g).connect(p).connect(out); s.start(); s.onended = () => p.disconnect();
   }
   const start = (name, wait) => { piece = name; bar = 0; due = ctx.currentTime + wait; told(name); };
+  const clearSample = () => { const last = sample; sample = null; last?.done(); };
+  const endSample = () => {
+    const name = sample.name; clearSample();
+    if (want !== name) start(want, 1.6);
+    else if (stay) dismissed = name;
+    else next();
+  };
   function next() { if (stay) return start(want, 5); const i = order.indexOf(piece); want = order[(i + 1) % order.length]; start(want, 5); }
   // notes are written a second ahead; a piece that ends is followed by another one
   function write(until) {
+    if (!sample && piece === dismissed) return;
     const t = ctx.currentTime;
     if (due < t - 0.2) due = t + 0.2;
     while (due < until) {
       const p = PIECES[piece], beat = 60 / (p.tempo * STYLES[style].tempo);
-      if (bar >= p.bars.length) { if (context) return; next(); continue; }
+      if (bar >= p.bars.length) {
+        if (context) return;
+        if (sample) { if (due > t) return; endSample(); if (piece === dismissed) return; } else next();
+        continue;
+      }
       play(bar++, due, beat); due += p.beats * beat;
     }
   }
@@ -145,28 +158,43 @@ export function sound({ context, first = 'fairy', stay = false } = {}) {
   const wake = () => ctx.resume().catch(() => { /* the browser waits for a touch */ });
   return {
     get on() { return on; },
+    get volume() { return vol; },
     get piece() { return piece; },
     get bar() { return bar; },
     get context() { return ctx; },
     heard(call) { told = call; },
+    setVolume(v) {
+      vol = Math.max(0, Math.min(1, v));
+      if (vol > 0) lastVol = vol;
+      if (master) { const t = ctx.currentTime; master.gain.cancelScheduledValues(t); master.gain.setTargetAtTime(gainOf(vol), t, 0.04); }
+    },
     set(wish) {
       const was = on;
-      on = wish; clearTimeout(timer);
+      on = wish; clearTimeout(timer); if (!on) clearSample();
+      if (on && vol <= 0) vol = lastVol || 0.75;
       if (on && !ctx) build();
       if (!ctx) return;
       keep(on); bed.gain.setTargetAtTime(on ? 1 : 0, ctx.currentTime, 0.2);
-      if (on) { wake(); if (!was) start(want, 0.8); }
+      if (on) {
+        wake(); if (!was) start(want, 0.8);
+        master.gain.cancelScheduledValues(ctx.currentTime); master.gain.setTargetAtTime(gainOf(vol), ctx.currentTime, 0.04);
+      }
       out.gain.cancelScheduledValues(ctx.currentTime); out.gain.setTargetAtTime(on ? 1.5 : 0, ctx.currentTime, on ? 0.7 : 0.25);
       if (!on) timer = setTimeout(() => ctx.suspend(), 1500);
     },
     style(name) { style = name; if (ctx) dress(); },
     // the piece of a scene; the bar in progress is finished first
-    choose(name, now = false) { if (name === want && !now) return; want = name; if (ctx && on) start(name, now ? 0.4 : 1.6); },
+    choose(name, now = false) { if (name === want && !now) return; clearSample(); dismissed = null; want = name; if (ctx && on) start(name, now ? 0.4 : 1.6); },
+    preview(name, done) {
+      if (!on || !ctx) return false;
+      if (sample?.name === name) { endSample(); return false; }
+      clearSample(); sample = { name, done }; start(name, 0.4); return true;
+    },
     // one note of the celesta, for a finger on its keys
     key(freq) {
       if (!ctx) build();
       wake();
-      if (!on) { clearTimeout(timer); out.gain.cancelScheduledValues(ctx.currentTime); out.gain.setTargetAtTime(1.5, ctx.currentTime, 0.01); timer = setTimeout(() => { if (!on) { out.gain.setTargetAtTime(0, ctx.currentTime, 0.4); timer = setTimeout(() => ctx.suspend(), 1800); } }, 3500); }
+      if (!on) { clearTimeout(timer); if (vol <= 0) { master.gain.cancelScheduledValues(ctx.currentTime); master.gain.setTargetAtTime(1, ctx.currentTime, 0.01); } out.gain.cancelScheduledValues(ctx.currentTime); out.gain.setTargetAtTime(1.5, ctx.currentTime, 0.01); timer = setTimeout(() => { if (!on) { out.gain.setTargetAtTime(0, ctx.currentTime, 0.4); timer = setTimeout(() => ctx.suspend(), 1800); } }, 3500); }
       strike(freq, ctx.currentTime + 0.03, 1.6, BODY.celesta, spots.lead);
     },
     // everything at once, for a context that renders faster than real time

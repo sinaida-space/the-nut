@@ -1,11 +1,11 @@
 // One lens hangs in the scene. Under its glass there are threads of light; the eye goes through it into five rooms that a pencil of light draws in the dark.
 const $ = (s, from = document) => from.querySelector(s), $$ = (s, from = document) => [...from.querySelectorAll(s)];
-import { page as leaf } from './words.js';
+import './return.js';
 import { pencil as pencilSound } from './pencil.js';
-import { soundControl } from './sound-ui.js';
+import { volumeControl } from './volume.js';
 import { cinema } from './cinema.js';
+import { quiet } from './power.js';
 
-const quiet = matchMedia('(prefers-reduced-motion: reduce)');
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mix = (a, b, t) => a + (b - a) * t;
 const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 
@@ -166,7 +166,7 @@ const RINGS = 17, rings = [], state = { open: 0, to: 0, raw: 0, hand: [0.5, 0.5]
 let pages = [];
 let scene, ring, thread, spread, near, model, blank, last = 0, asleep = true, sharp = 1, pace = 0.016, eased = 0, cues = [];
 
-const scratch = pencilSound(), voice = soundControl(scratch); $('.top').append(voice);
+const scratch = pencilSound(), voice = volumeControl(scratch); $('.top').append(voice.el);
 
 function program(fs, vs = VERT) {
   const p = gl.createProgram();
@@ -332,9 +332,9 @@ function tick(now) {
 }
 
 function enter() {
-  if (state.to || story.open) return; state.to = 1; state.hold = false; story.style.setProperty('--there', scene ? 0 : 1); root.classList.add('inside');
+  if (state.to || story.open) return; state.to = 1; state.hold = false; voice.close(); story.style.setProperty('--there', scene ? 0 : 1); root.classList.add('inside');
   if (quiet.matches && scene) canvas.animate([{ opacity: 0 }, { opacity: 1 }], 260);
-  story.showModal(); story.append(voice); scratch.wake(); page.scrollTop = 0; measure(); pose(); shut.focus({ preventScroll: true, focusVisible: false }); wake();
+  story.showModal(); story.focus({ preventScroll: true }); story.append(voice.el); scratch.wake(); page.scrollTop = 0; measure(); pose(); wake();
 }
 function leave() {
   if (!story.open || !state.to) return; if (quiet.matches || !scene) { story.close(); return; }
@@ -342,27 +342,45 @@ function leave() {
 }
 // a browser may close the dialog on its own, so the way back hangs on the closing itself
 story.addEventListener('close', () => {
-  $('.top').append(voice); if (!state.to) return; state.to = 0; if (!scene) { state.open = state.raw = 0; root.classList.remove('inside'); }
+  voice.close(); $('.top').append(voice.el); if (!state.to) return; state.to = 0; if (!scene) { state.open = state.raw = 0; root.classList.remove('inside'); }
   if (history.state?.lens) history.back(); deep.focus({ preventScroll: true }); if (quiet.matches && scene) { root.classList.remove('inside'); canvas.animate([{ opacity: 0 }, { opacity: 1 }], 260); } wake();
 });
-const away = () => { location.href = leaf('index.html#toy'); };
-deep.addEventListener('click', enter); shut.addEventListener('click', away); story.addEventListener('cancel', (e) => { e.preventDefault(); away(); }); addEventListener('popstate', leave);
+const back = $('a[data-return]', story), away = () => back.click();
+shut.textContent = back.textContent;
+deep.addEventListener('click', enter); shut.addEventListener('click', away); story.addEventListener('cancel', (e) => { e.preventDefault(); if (voice.open) { voice.close(true); return; } away(); }); addEventListener('popstate', leave);
+story.querySelector('.skip').addEventListener('click', (e) => { e.preventDefault(); page.focus(); });
 deep.addEventListener('pointerenter', (e) => { state.hold = e.pointerType !== 'touch'; wake(); }); deep.addEventListener('pointerleave', () => { state.hold = false; });
 deep.addEventListener('focus', () => { state.hold = deep.matches(':focus-visible'); wake(); }); deep.addEventListener('blur', () => { state.hold = false; });
 addEventListener('pointermove', (e) => { if (e.pointerType !== 'touch') state.hand = [e.clientX / innerWidth, e.clientY / innerHeight]; }, { passive: true });
-page.addEventListener('scroll', wake, { passive: true }); addEventListener('resize', () => { if (state.to) measure(); wake(); }); document.addEventListener('visibilitychange', () => { if (!document.hidden) wake(); }); quiet.addEventListener('change', () => { if (state.to) measure(); wake(); });
+page.addEventListener('scroll', wake, { passive: true }); addEventListener('resize', () => { if (state.to) measure(); wake(); }); document.addEventListener('visibilitychange', () => { if (!document.hidden) wake(); });
+let opening = 0, warming = false;
+async function warm() {
+  if (!model || warming || quiet.matches) return;
+  warming = true;
+  for (let d = 1; d <= 8 && !quiet.matches; d++) for (const i of [8 - d, 8 + d]) if (!rings[i] && scene) {
+    try { rings[i] = texture(await bitmap(`media/lens/${String(i).padStart(3, '0')}.webp`, true), true); } catch { /* the lens turns with the pictures it has */ }
+  }
+  warming = false;
+}
+quiet.addEventListener('change', () => {
+  if (quiet.matches && opening) { clearTimeout(opening); opening = 0; enter(); }
+  if (state.to) measure();
+  warm(); wake();
+});
 const plain = () => { scene = null; root.classList.add('plain'); state.open = state.raw = state.to; story.style.setProperty('--there', 1); }; canvas.addEventListener('webglcontextlost', plain);
 
-if (history.state?.lens) history.replaceState(null, '');
+if (history.state?.lens) {
+  const here = { ...history.state }; delete here.lens; history.replaceState(here, '');
+}
 if (!gl) plain(); else try {
   scene = program(SCENE); ring = program(RING); thread = program(THREADF, THREAD); spread = program(SPREAD); blank = texture(null);
   const [a, b, air, lines] = await Promise.all([bitmap('media/nut/018.webp').then((x) => texture(x)), bitmap('media/lens/008.webp', true).then((x) => texture(x, true)), bitmap('media/house/air.webp').then((x) => texture(x)), fetch('media/house/threads.bin').then((r) => r.arrayBuffer()).then(threads)]);
   near = a; rings[8] = b; model = { air, lines };
   // a still for a closer look: ?open=0.5 on the way in, ?at=1200 for a place in the story
   const still = new URLSearchParams(location.search);
-  if (still.has('open') || still.has('at')) { await document.fonts.ready; if (still.has('at') || +still.get('open') === 1) { root.classList.add('inside'); story.showModal(); story.append(voice); measure(); page.scrollTop = +(still.get('at') ?? 0); measure(); state.open = 1; sketch(99); state.open = state.raw = state.to = 1; pose(); } else { state.open = state.raw = state.to = +still.get('open'); root.classList.toggle('inside', state.open > 0); sketch(99); } draw(3000); }
-  else { wake(); setTimeout(enter, quiet.matches ? 0 : 1700); } // the glass comes to the eye by itself
-  if (!quiet.matches) for (let d = 1; d <= 8; d++) for (const i of [8 - d, 8 + d]) { try { rings[i] = texture(await bitmap(`media/lens/${String(i).padStart(3, '0')}.webp`, true), true); } catch { /* the lens then turns with the pictures it has */ } }
+  if (still.has('open') || still.has('at')) { await document.fonts.ready; if (still.has('at') || +still.get('open') === 1) { root.classList.add('inside'); story.showModal(); story.focus({ preventScroll: true }); story.append(voice.el); measure(); page.scrollTop = +(still.get('at') ?? 0); measure(); state.open = 1; sketch(99); state.open = state.raw = state.to = 1; pose(); } else { state.open = state.raw = state.to = +still.get('open'); root.classList.toggle('inside', state.open > 0); sketch(99); } draw(3000); }
+  else { wake(); opening = setTimeout(() => { opening = 0; enter(); }, quiet.matches ? 0 : 1700); } // the glass comes to the eye by itself
+  warm();
 } catch (e) { console.error(e); plain(); }
 
 // Je suis le spectre d'une rose que tu portais hier au bal.
