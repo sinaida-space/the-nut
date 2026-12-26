@@ -85,6 +85,24 @@ def alphabet(up, h, stem, hair, breve, big_letter, own):
     if own.get('Н'): n['Н'] = own['Н']
     return n
 
+def be(o, h, stem, hair):
+    """Small be: the bowl of o, whose left side climbs over it and leaves to the right in a wave.
+    The open top with its flag keeps it apart from the figure six."""
+    from math import hypot
+    x0, _, x1, _ = ends(o); w = x1 - x0; s = stem * .94
+    # the middle of the stroke and its width, from the side of the bowl to the tip of the flag
+    knots = [(x0 + s * .52, h * .46, s), (x0 + s * .50, h * .80, s * 1.0), (x0 + s * .86, h * 1.10, s * .80), (x0 + w * .56, h * 1.262, s * .66), (x0 + w * .86, h * 1.318, s * .62), (x0 + w * 1.03, h * 1.42, hair * 1.25), (x0 + w * 1.055, h * 1.56, hair * .95)]
+    mid = []
+    for i in range(len(knots) - 1):
+        p = [knots[max(0, i - 1)], knots[i], knots[i + 1], knots[min(len(knots) - 1, i + 2)]]
+        for j in range(5):
+            t = j / 5; mid.append(tuple(.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3) for a, b, c, d in zip(*p)))
+    mid.append(knots[-1]); one, two = [], []
+    for i, (x, y, k) in enumerate(mid):
+        a, b = mid[max(0, i - 1)], mid[min(len(mid) - 1, i + 1)]; l = hypot(b[0] - a[0], b[1] - a[1]); nx, ny = -(b[1] - a[1]) / l, (b[0] - a[0]) / l
+        one.append((x + nx * k / 2, y + ny * k / 2)); two.append((x - nx * k / 2, y - ny * k / 2))
+    return o + poly(one + two[::-1])
+
 def signs(h, stem, hair):
     """A few signs of the theatre and of the season."""
     from math import cos, sin, pi

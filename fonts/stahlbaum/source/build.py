@@ -17,9 +17,9 @@ from fontTools.varLib.instancer import instantiateVariableFont
 from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
 from array import array
 sys.path.insert(0, __file__.rsplit('/', 1)[0] if '/' in __file__ else '.')
-from cyrillic import alphabet, signs, left, grow as size, move, ends
+from cyrillic import alphabet, be, signs, left, grow as size, move, ends
 SRC, OUT = sys.argv[1:3]
-FILE_VERSION = 'v1'
+FILE_VERSION = {'Stahlbaum': 'v2', 'StahlbaumInitials': 'v1'}
 UPM = 2000
 big = TTFont(f'{SRC}/BigelowRules-Regular.ttf')
 imb = instantiateVariableFont(TTFont(f'{SRC}/Imbue-Variable.ttf'), {'opsz': 62, 'wght': 400})
@@ -193,7 +193,7 @@ def cyr(only_caps, kb, grow, stem, cap):
     hair = 35; br = contours(imb, ic[0x2D8], 1)
     a = alphabet(low, IX, stem, hair, br, False, {'Н': low('H'), 'У': left(contours(imb, ic[ord('y')], 1))})
     for k, v in {'в': 'B', 'м': 'M', 'т': 'T'}.items(): a[v and k.upper()] = low(v)
-    a['К'] = low('K'); six = left(contours(imb, ic[ord('6')], 1)); a['Б'] = size(six, .93, 1.04)
+    a['К'] = low('K'); a['Б'] = be(low('O'), IX, stem, hair)
     for k, cs in a.items():
         k = k.lower(); cs = left(cs); r = 48 if k in 'оюэєфяз' else 40; l = 50 if k in 'эєфобз' else 40
         if k in 'лд': l = r = 14
@@ -242,7 +242,7 @@ def family(name, file, cap, only_caps):
     nd = Glyph(); nd.numberOfContours = 0; glyphs['.notdef'] = nd; metrics['.notdef'] = (600, 0)
     fb = FontBuilder(UPM, isTTF=True); fb.setupGlyphOrder(order); fb.setupCharacterMap(cmap); fb.setupGlyf(glyphs); fb.setupHorizontalMetrics(metrics)
     fb.setupHorizontalHeader(ascent=1900, descent=-500)
-    fb.setupNameTable({'familyName': name, 'styleName': 'Regular', 'uniqueFontIdentifier': f'1.000;{name}', 'fullName': name, 'psName': name.replace(' ', '') + '-Regular', 'version': 'Version 1.000',
+    fb.setupNameTable({'familyName': name, 'styleName': 'Regular', 'uniqueFontIdentifier': f'1.001;{name}', 'fullName': name, 'psName': name.replace(' ', '') + '-Regular', 'version': 'Version 1.001',
       'copyright': 'Copyright 2026 Sinaida Krivchenko. ' + big['name'].getDebugName(0).replace('ReservedFont', 'Reserved Font') + '. ' + imb['name'].getDebugName(0) + '.',
       'licenseDescription': 'This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: https://openfontlicense.org', 'licenseInfoURL': 'https://openfontlicense.org'})
     fb.setupOS2(sTypoAscender=1900, sTypoDescender=-500, sTypoLineGap=0, usWinAscent=2300, usWinDescent=700, sxHeight=IX, sCapHeight=round(cap), usWeightClass=100, fsType=0); fb.setupPost()
@@ -250,7 +250,7 @@ def family(name, file, cap, only_caps):
     fb.setupGvar(variations)
     kern = [] if only_caps else pairs(shapes, cmap)
     if kern: addOpenTypeFeaturesFromString(fb.font, 'languagesystem DFLT dflt; languagesystem latn dflt; feature kern {\n' + '\n'.join(f'pos {a} {b} {v};' for a, b, v in kern) + '\n} kern;')
-    fb.save(f'{OUT}/{file}-{FILE_VERSION}.ttf'); fb.font.flavor = 'woff2'; fb.save(f'{OUT}/{file}-{FILE_VERSION}.woff2'); print(len(order), 'glyphs', len(kern), 'pairs')
+    fb.save(f'{OUT}/{file}-{FILE_VERSION[file]}.ttf'); fb.font.flavor = 'woff2'; fb.save(f'{OUT}/{file}-{FILE_VERSION[file]}.woff2'); print(len(order), 'glyphs', len(kern), 'pairs')
     return shapes
 # ---------- spacing: the white between two letters is compared with the white inside n
 EDGES = {}

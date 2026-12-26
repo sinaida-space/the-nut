@@ -180,10 +180,10 @@ function begin() {
 }
 try { if (!gl) throw new Error('no WebGL 2'); way.style.height = `${(LAST * 135 + 100).toFixed(0)}vh`; begin(); } catch (e) { console.error(e); root.classList.add('plain'); }
 
-// ---------- four plot cards in one dialog
+// ---------- plot cards in one dialog
 const plots = document.querySelector('#plots');
 if (plots) {
-  const PLOT_IDS = new Set(['plots', 'plot-hoffmann', 'plot-nut', 'plot-dumas', 'plot-1892']);
+  const PLOT_IDS = new Set(['plots', ...[...plots.querySelectorAll('.plot-card')].map((c) => c.id)]);
   const inner = plots.querySelector('.plots-in'), shut = plots.querySelector('.plots-shut');
   const cards = [...plots.querySelectorAll('.plot-card')];
   const hidden = new Map();

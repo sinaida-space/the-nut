@@ -210,7 +210,7 @@ html:not(.calm) .wave:not(.still) i { animation: wave 1.5s calc(var(--i) * -0.21
 
 /* Headings: Stahlbaum, drawn for this site from two open fonts. Its weight axis runs from evening, 100, to midnight, 900: scenes with magic bend the letters, scenes with a death keep them still. */
 @font-face { font-family: Initials; src: url('../fonts/stahlbaum/StahlbaumInitials-v1.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
-@font-face { font-family: Stahlbaum; src: url('../fonts/stahlbaum/Stahlbaum-v1.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: Stahlbaum; src: url('../fonts/stahlbaum/Stahlbaum-v2.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
 :root :is(#gate-name, .beat .story-title, .beat h2, .tree h3, #bill, .earth h2, #country h3, dialog.lid h2, .atlas h2, .doc h1) { font-family: Stahlbaum, Georgia, serif; font-weight: var(--hour, 300); font-size-adjust: none; font-synthesis: none; letter-spacing: 0; line-height: 0.98; margin-left: 0; }
 #memory { --hour: 100; } 
 :root :is(#gate-name, .beat .story-title, #none h1) { font-weight: 100; line-height: 0.88; }
