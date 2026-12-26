@@ -52,6 +52,8 @@ html.plots-open, html.plots-open body { overflow: hidden; }
 .plots-shut { flex: none; min-width: 44px; min-height: 44px; padding: 0.55rem 1.05rem; border: 1px solid rgba(207, 217, 236, 0.6); border-radius: 2px; background: #0f1322; color: #f1eef0; font: 400 1rem/1.2 'Old Standard', Georgia, serif; cursor: pointer; transition: border-color 0.2s, background-color 0.2s; }
 .plots-shut:hover { border-color: #f1eef0; background: #192038; }
 .plots-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(1rem, 2vw, 1.75rem); align-items: start; }
+#plots .plots-part { margin: clamp(2.2rem, 4vw, 3.4rem) 0 0; font-size: clamp(1.9rem, 3.4vw, 2.8rem); }
+.plots-lead { margin: 0.7rem 0 1.4rem; max-width: 46rem; color: #cfd9ec; text-wrap: pretty; }
 .plot-card { padding: clamp(1.1rem, 2vw, 1.6rem); background: #0f1322; border: 1px solid rgba(207, 217, 236, 0.24); display: flex; flex-direction: column; scroll-margin-top: 1rem; }
 .plot-card.is-target { border-color: #cfd9ec; box-shadow: 0 0 0 1px rgba(207, 217, 236, 0.45); }
 .plot-meta { margin: 0 0 0.35rem; font-size: 0.96rem; color: #cfd9ec; }
