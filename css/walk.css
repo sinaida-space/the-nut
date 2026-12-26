@@ -3,7 +3,7 @@
 @font-face { font-family: 'Old Standard'; src: url('../fonts/oldstandard/OldStandard-Regular-v1.woff2') format('woff2'); font-display: swap; }
 @font-face { font-family: 'Old Standard'; src: url('../fonts/oldstandard/OldStandard-Italic-v1.woff2') format('woff2'); font-style: italic; font-display: swap; }
 @font-face { font-family: 'Old Standard'; src: url('../fonts/oldstandard/OldStandard-Bold-v1.woff2') format('woff2'); font-weight: 600 900; font-display: swap; }
-@font-face { font-family: Stahlbaum; src: url('../fonts/stahlbaum/Stahlbaum-v2.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: Stahlbaum; src: url('../fonts/stahlbaum/Stahlbaum-1.001.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
 :root { --paper: #f1ebe0; --ink: #1f1614; --red: #8a1526; --u: 1.625rem; --m: calc(var(--u) * 4); --top: calc(var(--u) * 2); --gap: clamp(16px, 1.9vw, 32px); --edge: clamp(20px, 4vw, 64px); --one: calc((100vw - 2 * var(--edge) - 11 * var(--gap)) / 12); --three: calc(var(--one) * 3 + var(--gap) * 2); --title: Stahlbaum, Georgia, serif; color-scheme: light; }
 * { box-sizing: border-box; } html { overflow-anchor: none; background: var(--paper); -webkit-text-size-adjust: 100%; } body { margin: 0; color: var(--ink); font: 1.13rem/var(--u) 'Old Standard', Georgia, serif; font-size-adjust: 0.5; overflow-x: clip; }
 a { color: inherit; text-decoration: underline 1px; text-underline-offset: 0.2em; } a:hover { color: var(--red); } :focus-visible { outline: 2px solid var(--red); outline-offset: 4px; }
