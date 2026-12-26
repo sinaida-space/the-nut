@@ -19,7 +19,8 @@ from array import array
 sys.path.insert(0, __file__.rsplit('/', 1)[0] if '/' in __file__ else '.')
 from cyrillic import alphabet, be, signs, left, grow as size, move, ends
 SRC, OUT = sys.argv[1:3]
-FILE_VERSION = {'Stahlbaum': 'v2', 'StahlbaumInitials': 'v1'}
+# A changed font needs a new file name: browsers keep the old file for a year.
+FILE_VERSION = {'Stahlbaum': '1.001', 'StahlbaumInitials': '1.000'}
 UPM = 2000
 big = TTFont(f'{SRC}/BigelowRules-Regular.ttf')
 imb = instantiateVariableFont(TTFont(f'{SRC}/Imbue-Variable.ttf'), {'opsz': 62, 'wght': 400})

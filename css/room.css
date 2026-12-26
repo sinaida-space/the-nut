@@ -3,8 +3,8 @@
 @font-face { font-family: 'Old Standard'; src: url('../fonts/oldstandard/OldStandard-Regular-v1.woff2') format('woff2'); font-display: swap; }
 @font-face { font-family: 'Old Standard'; src: url('../fonts/oldstandard/OldStandard-Italic-v1.woff2') format('woff2'); font-style: italic; font-display: swap; }
 @font-face { font-family: 'Old Standard'; src: url('../fonts/oldstandard/OldStandard-Bold-v1.woff2') format('woff2'); font-weight: 600 900; font-display: swap; }
-@font-face { font-family: Initials; src: url('../fonts/stahlbaum/StahlbaumInitials-v1.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
-@font-face { font-family: Stahlbaum; src: url('../fonts/stahlbaum/Stahlbaum-v2.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: Initials; src: url('../fonts/stahlbaum/StahlbaumInitials-1.000.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: Stahlbaum; src: url('../fonts/stahlbaum/Stahlbaum-1.001.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
 :root { --ui: 'Old Standard', Georgia, serif; --face: 'Old Standard', Georgia, serif; --display: Stahlbaum, Georgia, serif; }
 :root body { font-family: 'Old Standard', Georgia, serif; font-size-adjust: 0.5; }
 :root :is(h1, h2, dialog h2, .title, .say h1, .say h2, .asks li, #asked, #said, .stage h3, #read .title, #read .ask, .stage .item b, #break li, #read .big, .year .when, .year .where, .strip li p:not([lang]), .whole p, .last .big, .next h3) { font-family: Stahlbaum, Georgia, serif; font-size-adjust: none; font-synthesis: none; font-weight: 560; letter-spacing: 0; line-height: 1; }
