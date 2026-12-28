@@ -6,7 +6,8 @@ import { PNG } from 'pngjs';
 import { browser, localPage, errors, repo, site } from './browser.mjs';
 
 const update = process.argv.includes('--update');
-const baseline = repo + 'tools/baselines/';
+// Each system draws letters its own way, so it has its own baselines; the Mac set is at the root.
+const baseline = repo + 'tools/baselines/' + (process.platform === 'darwin' ? '' : process.platform + '/');
 const actual = repo + 'test-results/';
 if (update) mkdirSync(baseline, { recursive: true });
 mkdirSync(actual, { recursive: true });
