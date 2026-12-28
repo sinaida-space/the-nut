@@ -1,0 +1,1 @@
+main { min-height: 100vh; min-height: 100svh; display: grid; align-content: center; padding: 0 var(--gutter); } h1 { font-size: clamp(2.8rem, 7vw, 6.4rem); max-width: 9em; } p { max-width: 27em; margin: 1.4rem 0; }

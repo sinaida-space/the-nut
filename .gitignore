@@ -1,0 +1,19 @@
+node_modules/
+dist/
+.wrangler/
+test-results/
+__pycache__/
+.release-*/
+citation-report.txt
+
+# Public downloads built from the bilingual catalogue by tools/check-site.py.
+/data/productions.json
+/data/productions.csv
+/data/productions.ru.csv
+/data/references.json
+/data/references.csv
+/data/references.ru.csv
+/data/references.bib
+/data/references.ru.bib
+/data/references.ris
+/data/references.ru.ris

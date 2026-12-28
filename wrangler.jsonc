@@ -6,11 +6,12 @@
   "preview_urls": false,
   "observability": { "enabled": false },
   "routes": [{ "pattern": "the-nut.sinaida.eu", "custom_domain": true }],
+  "build": { "command": "python3 tools/release.py", "watch_dir": ["js", "css", "data", "media", "fonts", "assets", "cards", "tools"] },
   "assets": {
-    "directory": ".",
+    "directory": "./dist",
     "binding": "ASSETS",
     "html_handling": "none",
-    "not_found_handling": "404-page",
-    "run_worker_first": ["/", "/index.html", "/fonts/*", "/media/*", "/assets/*"]
+    "not_found_handling": "none",
+    "run_worker_first": ["/", "/index.html"]
   }
 }

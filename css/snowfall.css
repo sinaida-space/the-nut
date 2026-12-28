@@ -1,0 +1,60 @@
+:root { color-scheme: dark; --ice: #cfe0f7; }
+* { box-sizing: border-box; }
+html { background: #060b1a; -webkit-text-size-adjust: 100%; }
+body { margin: 0; color: #f1f3f9; font: 400 18px/1.7 Tale, 'Old Standard', Georgia, serif; overflow-x: clip; }
+a { color: inherit; text-decoration-color: rgba(207, 224, 247, 0.45); text-underline-offset: 0.18em; }
+a:hover { text-decoration-color: currentColor; }
+:focus-visible { outline: 2px solid var(--ice); outline-offset: 4px; border-radius: 2px; }
+#snow { position: fixed; inset: 0; width: 100%; height: 100vh; height: 100lvh; opacity: 0; transition: opacity 1.6s; }
+.ready #snow { opacity: 1; }
+#way { height: 2090vh; }
+#words { position: fixed; inset: 0; pointer-events: none; }
+#words section { position: absolute; inset: auto clamp(20px, 4vw, 64px) clamp(28px, 7vh, 72px); max-width: 33rem; opacity: 0; visibility: hidden; }
+#words section::before { content: ''; position: absolute; z-index: -1; inset: -6rem -9rem -8rem -8rem; background: radial-gradient(closest-side, rgba(5, 9, 24, 0.8), rgba(5, 9, 24, 0.5) 50%, transparent); }
+#words section:first-child { opacity: 1; visibility: visible; }
+#words a { pointer-events: auto; }
+h1, h2 { margin: 0; font-weight: 700; letter-spacing: -0.04em; line-height: 1; text-wrap: balance; }
+h1 { font-size: clamp(2.6rem, 6vw, 5.4rem); }
+h2 { font-size: clamp(1.9rem, 3.5vw, 3.2rem); }
+p { margin: 1.3rem 0 0; max-width: 34em; text-wrap: pretty; }
+#pins { position: fixed; inset: 0; pointer-events: none; overflow: clip; }
+#pins span { position: absolute; left: 0; top: 0; font-size: 14px; line-height: 1.25; white-space: nowrap; opacity: 0; will-change: transform; text-shadow: 0 0 12px #050918, 0 0 3px #050918; }
+#pins b { display: block; font-size: 17px; font-weight: 650; }
+#tools { position: fixed; z-index: 7; align-items: center; top: clamp(14px, 2.4vh, 26px); right: clamp(16px, 4vw, 64px); display: flex; gap: 0.4rem 1.4rem; flex-wrap: wrap; justify-content: flex-end; font-size: 15px; }
+#tools a { color: inherit; background: none; border: 0; padding: 0.55rem 0; font: inherit; cursor: pointer; text-decoration: none; opacity: 0.85; min-height: 44px; }
+#tools a:hover, #tools [aria-current] { opacity: 1; text-decoration: underline; text-underline-offset: 0.35em; }
+#tools::before { content: ''; position: absolute; z-index: -1; inset: -4rem -8rem -3.5rem -6rem; background: radial-gradient(closest-side, rgba(5, 9, 24, 0.72), transparent); pointer-events: none; }
+cite { font-style: italic; }
+#sources li:target { color: #fff; text-decoration: underline; text-decoration-color: #e0607a; text-underline-offset: 0.25em; }
+/* the year arrives with the glitter */
+#words .year { inset: 0; max-width: none; display: grid; align-content: center; justify-items: center; text-align: center; padding: 0 20px 6vh; }
+#words .year::before { content: none; }
+.year .when { display: block; font-size: clamp(8rem, 25vw, 25rem); line-height: 0.8; letter-spacing: -0.075em; font-weight: 800; text-shadow: 0 0 60px rgba(5, 9, 24, 0.75); }
+.year .where { display: block; margin-top: 0.35em; font-size: clamp(2.4rem, 6vw, 5.6rem); letter-spacing: -0.05em; text-shadow: 0 0 30px #050918, 0 0 8px rgba(5, 9, 24, 0.8); }
+.year p { text-shadow: 0 0 16px #050918, 0 0 5px #050918; }
+/* what the colours of the globe mean */
+.key { list-style: none; margin: 1rem 0 0; padding: 0; font-size: 15px; line-height: 1.35; }
+.key li { padding: 0.22rem 0 0.22rem 1.6rem; position: relative; } .key b { font-weight: 700; }
+.key li::before { content: ''; position: absolute; left: 0; top: 0.5rem; width: 0.85rem; height: 0.85rem; border-radius: 50%; background: var(--c); box-shadow: 0 0 10px var(--c); }
+.key li:last-child::before { box-shadow: none; }
+.key + p { font-size: 15px; margin-top: 0.7rem; }
+/* the globe can be turned by hand */
+#globe { position: fixed; left: 0; top: 0; border-radius: 50%; cursor: grab; touch-action: pan-y; visibility: hidden; user-select: none; -webkit-user-select: none; }
+#globe:active { cursor: grabbing; } #globe:focus-visible { border-radius: 50%; }
+#here { position: fixed; left: 0; top: 0; margin: 0; max-width: calc(100vw - 32px); text-align: center; font-size: 17px; line-height: 1.25; visibility: hidden; pointer-events: none; text-shadow: 0 0 12px #050918, 0 0 4px #050918; }
+#here b { display: block; font-size: 20px; font-weight: 700; }
+#here b::before { content: ''; display: inline-block; width: 0.6em; height: 0.6em; margin-right: 0.4em; border-radius: 50%; background: var(--c, #f1f5ff); } #here .local { --c: #3fc4bf; } #here .tour { --c: #f2708c; } #here .open { --c: #7b7f94; }
+#veil { position: fixed; inset: 0; z-index: 1; background: #050918; opacity: 0; pointer-events: none; }
+sup a { text-decoration: none; padding: 0.5em 0.25em; margin: 0 -0.1em; font-size: 0.72rem; color: var(--ice); } sup { line-height: 0; }
+[data-story='1'] .two, [data-story='2'] .one { display: none; }
+#words { overflow-wrap: anywhere; }
+#words .jump { display: flex; flex-wrap: wrap; gap: 0 1.2rem; }
+#words .jump a { display: inline-block; padding-block: 0.5rem; }
+html:not(.projecting) :is(#snow, #way, #pins, #tools, #globe, #here, #veil, .key, .still) { display: none; }
+html:not(.projecting) #words { position: static; pointer-events: auto; padding: 6rem clamp(20px, 6vw, 96px) 0; }
+html:not(.projecting) #words section { position: static; opacity: 1; visibility: visible; margin: 0 auto 4rem; }
+html:not(.projecting) #words section::before { content: none; }
+html:not(.projecting) #words .year { display: block; max-width: 33rem; padding: 0; text-align: left; }
+html:not(.projecting) .year .when { font-size: clamp(5rem, 19vw, 9rem); }
+html:not(.projecting) .year .where { font-size: clamp(2.2rem, 6vw, 4rem); }
+@media (max-width: 700px) { body { font-size: 17px; } #words section { bottom: 26px; } #pins span { font-size: 13px; } #pins b { font-size: 15px; } #tools { gap: 0 1rem; } .key, .key + p { font-size: 14px; } .key { margin-top: 0.6rem; } .key li { padding-block: 0.1rem; } .key li::before { top: 0.3rem; } #words .last h2 { font-size: 1.6rem; } #words .last p { margin-top: 0.5rem; } #here { font-size: 14px; } #here b { font-size: 16px; } }

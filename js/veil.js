@@ -19,13 +19,13 @@ void main() {
   vec3 c = corner[gl_VertexID];
   gl_Position = vec4((c.x * 2. - 1.) * c.z, (1. - c.y * 2.) * c.z, 0., c.z);
 }`;
-// The eye stands EYE screen widths in front of the page. pose: rx, ry in radians, x, y, z in pixels, and the point it turns around.
+// The eye stands EYE screen widths in front of the page. pose: rx, ry in radians, x, y, z in pixels, pull for a stretch along the way, and the point it turns around.
 const EYE = 0.86;
 export function corners(box, pose, W, H) {
   const far = W * EYE, [px, py] = pose?.pivot ?? [0.5, 0.5], ox = box.x + box.w * px, oy = box.y + box.h * py;
-  const { rx = 0, ry = 0, x = 0, y = 0, z = 0 } = pose ?? {}, cx = Math.cos(rx), sx = Math.sin(rx), cy = Math.cos(ry), sy = Math.sin(ry), out = [];
+  const { rx = 0, ry = 0, x = 0, y = 0, z = 0, pull = 0 } = pose ?? {}, cx = Math.cos(rx), sx = Math.sin(rx), cy = Math.cos(ry), sy = Math.sin(ry), out = [];
   for (const [u, v] of [[0, 0], [1, 0], [0, 1], [1, 1]]) {
-    const a = box.x + box.w * u - ox, b = box.y + box.h * v - oy, y1 = b * cx, z1 = b * sx, x2 = a * cy - z1 * sy, z2 = a * sy + z1 * cy;
+    const a = (box.x + box.w * u - ox) * (1 - pull * 0.5), b = (box.y + box.h * v - oy) * (1 + pull), y1 = b * cx, z1 = b * sx, x2 = a * cy - z1 * sy, z2 = a * sy + z1 * cy;
     const d = (far - z2 - z) / far;
     if (d < 0.05) return null;
     out.push(0.5 + (ox + x2 + x - W / 2) / d / W, 0.5 + (oy + y1 + y - H / 2) / d / H, d);
@@ -228,6 +228,10 @@ void main() {
 }`;
 
 export function veil(canvas) {
+  // The DOM titles remain visible if the graphics layer cannot be compiled.
+  try { return lettering(canvas); } catch { return null; }
+}
+function lettering(canvas) {
   const gl = canvas.getContext('webgl2', { antialias: false, alpha: true, premultipliedAlpha: true });
   if (!gl) return null;
   const build = (f, v = VERT) => {
@@ -267,7 +271,9 @@ export function veil(canvas) {
   const [maxWidth, maxHeight] = gl.getParameter(gl.MAX_VIEWPORT_DIMS);
   const fit = () => {
     const w = canvas.clientWidth, h = canvas.clientHeight, k = Math.min(devicePixelRatio / coarse, Math.sqrt(8e6 / Math.max(1, w * h)), maxWidth / w, maxHeight / h);
-    canvas.width = Math.floor(w * k); canvas.height = Math.floor(h * k);
+    const width = Math.floor(w * k), height = Math.floor(h * k);
+    if (canvas.width === width && canvas.height === height) return;
+    canvas.width = width; canvas.height = height;
     gl.viewport(0, 0, canvas.width, canvas.height); last = '';
   };
   // The mask follows the browser’s line breaks and glyph positions.
@@ -308,7 +314,7 @@ export function veil(canvas) {
   }
   return {
     fit,
-    ease() { coarse *= 1.4; for (const t of known.values()) t.key = ''; fit(); },
+    ease() { coarse *= 1.4; for (const t of known.values()) t.key = ''; last = ''; fit(); },
     forget() { for (const t of known.values()) t.key = ''; last = ''; },
     // part: 0 closed, 1 open. words: [{ el, settle, wear, alpha }]
     draw({ part, words, time = 0, dim = 1, lamp = [0, 0], tone = [.95, .93, .91], drift = .5, shine = 1, spot = null, dust = 1 }) {

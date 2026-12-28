@@ -1,13 +1,19 @@
+import { withLocations } from './program.js';
+import { drawingClock } from './frames.js';
+import { clamp, cross, ease, mix } from './math.js';
 // Every road: one tale and its versions as threads of light in the dark. The camera climbs along them; from far away the roads are a tree.
+import { plain as plainClick, replaceAddress } from './return.js';
 import { say } from './words.js';
 import { cinema } from './cinema.js';
 import { power, quiet } from './power.js';
 
 const canvas = document.querySelector('#roads'), root = document.documentElement, way = document.querySelector('#way');
 const stops = [...document.querySelectorAll('main section')], finds = [...document.querySelectorAll('.find')], TAU = Math.PI * 2;
-const mix = (a, b, t) => a + (b - a) * t, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), ease = (t) => t * t * (3 - 2 * t);
+root.classList.add('plain');
+document.body.classList.remove('plain');
+
 const add = (a, b, k = 1) => a.map((v, i) => v + b[i] * k), sub = (a, b) => a.map((v, i) => v - b[i]), len = (a) => Math.hypot(...a), unit = (a) => { const l = len(a) || 1; return a.map((v) => v / l); };
-const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 let seed = 7; const chance = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
 
 // ---------- the places: a cone of time, the oldest at the foot, the newest at the top
@@ -55,13 +61,15 @@ const FORMS = [
     for (const s of [-1, 1]) for (let k = 0; k < 9; k++) { const a = (k + 0.5) / 9 * Math.PI; put(curve(30, (t) => { const b = (t - 0.5) * Math.PI, r = 0.62 * (1 + 0.07 * Math.sin(b * 9 + k)), x = Math.sin(a) * Math.cos(b) * r, y = Math.sin(b) * r * 1.25, c = Math.cos(0.5), z = Math.sin(0.5); return [s * (x * c + y * z + 0.42), 0.32 + y * c - x * z, Math.cos(a) * Math.cos(b) * r]; }), 0.75); } for (let j = 0; j < 28; j++) { const a = j / 28 * TAU, r = j % 2 ? 0.34 : 0.7 + 0.5 * chance(); put([[Math.cos(a) * 0.1, 0.55 + Math.sin(a) * 0.1, 0], [Math.cos(a) * r, 0.55 + Math.sin(a) * r, 0]], 1.5); } },
 ];
 const SIZE = [1.25, 1.35, 1.35, 1.3, 1.35, 1.35, 1.35, 1.35, 1.3, 1.3, 1.35];
-FORMS.forEach((make, i) => { const c = NODES[i], f = outward(c), r = cross([0, 1, 0], f), k = SIZE[i]; make((points, strength = 1) => line(points.map(([x, y, z]) => [c[0] + (r[0] * x + f[0] * z) * k, c[1] + y * k, c[2] + (r[2] * x + f[2] * z) * k]), i, strength)); });
-// a road is a handful of threads that keep near each other
-ROADS.forEach(([a, b], i) => { const A = NODES[a], B = NODES[b], from = add(add(A, outward(A), -0.9), [0, -2.2, 0]), to = add(add(B, outward(B), -0.9), [0, -2.2, 0]), middle = add(from, to).map((v) => v / 2), bow = add([middle[0] * 0.3, middle[1], middle[2] * 0.3], [0, -1.5, 0]);
-  for (let k = 0; k < 13; k++) { const p = chance() * TAU, w = 0.10 + 0.75 * chance(); line(curve(56, (t) => { const q = from.map((v, j) => mix(mix(v, bow[j], t), mix(bow[j], to[j], t), t)), s = Math.sin(t * Math.PI) * w; return [q[0] + s * Math.sin(t * 9 + p), q[1] + s * Math.cos(t * 7 + p * 2), q[2] + s * Math.cos(t * 8 + p)]; }), 11 + i, k ? 0.55 : 1.2); } });
-// the boughs: seen near as a few threads in the dark, seen from afar as a tree
-for (let k = 0; k < (power.light ? 300 : 620); k++) { const y = TOP * (1.03 - Math.sqrt(chance()) * 1.08), a = chance() * TAU, r = radius(Math.max(-2, y)) * (0.86 + 0.28 * chance()), from = 0.30 + 0.35 * chance(); line(curve(9, (t) => { const q = mix(from, 1, t); return [Math.cos(a + t * 0.06) * r * q, y - r * 0.34 * q * q + 0.35 * t ** 6, Math.sin(a + t * 0.06) * r * q]; }), 30, 0.35 + 0.6 * chance()); }
-for (let j = 0; j < 12; j++) { const a = j / 12 * TAU, r = j % 2 ? 1.1 : 2.6; line([[0, TOP + 2.4, 0], [Math.cos(a) * r, TOP + 2.4 + Math.sin(a) * r, 0]], 30, 3); line([[0, TOP + 2.4, 0], [0, TOP + 2.4 + Math.sin(a) * r, Math.cos(a) * r]], 30, 2); }
+function drawThreads() {
+  FORMS.forEach((make, i) => { const c = NODES[i], f = outward(c), r = cross([0, 1, 0], f), k = SIZE[i]; make((points, strength = 1) => line(points.map(([x, y, z]) => [c[0] + (r[0] * x + f[0] * z) * k, c[1] + y * k, c[2] + (r[2] * x + f[2] * z) * k]), i, strength)); });
+  // a road is a handful of threads that keep near each other
+  ROADS.forEach(([a, b], i) => { const A = NODES[a], B = NODES[b], from = add(add(A, outward(A), -0.9), [0, -2.2, 0]), to = add(add(B, outward(B), -0.9), [0, -2.2, 0]), middle = add(from, to).map((v) => v / 2), bow = add([middle[0] * 0.3, middle[1], middle[2] * 0.3], [0, -1.5, 0]);
+    for (let k = 0; k < 13; k++) { const p = chance() * TAU, w = 0.10 + 0.75 * chance(); line(curve(56, (t) => { const q = from.map((v, j) => mix(mix(v, bow[j], t), mix(bow[j], to[j], t), t)), s = Math.sin(t * Math.PI) * w; return [q[0] + s * Math.sin(t * 9 + p), q[1] + s * Math.cos(t * 7 + p * 2), q[2] + s * Math.cos(t * 8 + p)]; }), 11 + i, k ? 0.55 : 1.2); } });
+  // the boughs: seen near as a few threads in the dark, seen from afar as a tree
+  for (let k = 0; k < (power.light ? 300 : 620); k++) { const y = TOP * (1.03 - Math.sqrt(chance()) * 1.08), a = chance() * TAU, r = radius(Math.max(-2, y)) * (0.86 + 0.28 * chance()), from = 0.30 + 0.35 * chance(); line(curve(9, (t) => { const q = mix(from, 1, t); return [Math.cos(a + t * 0.06) * r * q, y - r * 0.34 * q * q + 0.35 * t ** 6, Math.sin(a + t * 0.06) * r * q]; }), 30, 0.35 + 0.6 * chance()); }
+  for (let j = 0; j < 12; j++) { const a = j / 12 * TAU, r = j % 2 ? 1.1 : 2.6; line([[0, TOP + 2.4, 0], [Math.cos(a) * r, TOP + 2.4 + Math.sin(a) * r, 0]], 30, 3); line([[0, TOP + 2.4, 0], [0, TOP + 2.4 + Math.sin(a) * r, Math.cos(a) * r]], 30, 2); }
+}
 
 // ---------- the camera: two keys at every place, a way out through the nut and a last look from far away
 const small = () => innerWidth < 760, keys = [];
@@ -135,10 +143,11 @@ float h(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33
 float n(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
 void main() { vec2 p = gl_FragCoord.xy / size.y, d = p - spot; float f = n(p * 2.3 + vec2(time * .02 * still, 0.)) * .6 + n(p * 5.1 - time * .03 * still) * .4, r = length(d * vec2(1., 1.25)); o = vec4(vec3(.010, .011, .020) + vec3(.050, .070, .120) * glow * exp(-r * r * 5.) * (.45 + f) + vec3(.044, .018, .030) * f * exp(-r * 2.4) * glow, 1.); }`;
 
-const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, powerPreference: 'high-performance' });
-const program = (vs, fs) => { const p = gl.createProgram(); for (const [k, s] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) { const q = gl.createShader(k); gl.shaderSource(q, s); gl.compileShader(q); if (!gl.getShaderParameter(q, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(q)); gl.attachShader(p, q); } gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p)); const at = {}; for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i++) { const n = gl.getActiveUniform(p, i).name; at[n.replace('[0]', '')] = gl.getUniformLocation(p, n); } return { p, at }; };
+let gl;
+const program = (vs, fs) => withLocations(gl, vs, fs);
 
 function begin() {
+  drawThreads();
   const roads = program(VERT, FRAG), snow = program(SNOWV, SNOWF), air = program(AIRV, AIRF), grain = program(GRAINV, GRAINF), film = cinema(gl, 'velvet');
   let count = 0; for (const l of lines) count += l.points.length - 1; const data = new Float32Array(count * 11); let k = 0;
   for (const l of lines) { const s = chance(), n = l.points.length - 1; for (let i = 0; i < n; i++, k += 11) data.set([...l.points[i], i / n, ...l.points[i + 1], (i + 1) / n, l.group, l.strength, s], k); }
@@ -148,98 +157,166 @@ function begin() {
   const beach = gl.createVertexArray(), grains = sand.length / 7; gl.bindVertexArray(beach); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(sand), gl.STATIC_DRAW); [[4, 0], [3, 16]].forEach(([size, from], i) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, size, gl.FLOAT, false, 28, from); }); gl.bindVertexArray(null);
   let sharp = power.light ? 0.8 : 1, at = null, last = 0, pace = 16, hand = [0, 0], lean = [0, 0]; const lit = new Float32Array(31), drawn = new Float32Array(31), taken = new Set();
   const size = () => { const d = Math.min(power.phone ? 1.6 : 2, devicePixelRatio || 1) * sharp; canvas.width = Math.round(innerWidth * d); canvas.height = Math.round(canvas.clientHeight * d); plan(); };
-  addEventListener('resize', size); addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') hand = [e.clientX / innerWidth * 2 - 1, e.clientY / innerHeight * 2 - 1]; }); size();
+  addEventListener('resize', () => {
+    if (!fits()) return read();
+    for (const el of finds) el.style.removeProperty('transform');
+    size();
+  }, { signal });
+  addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') hand = [e.clientX / innerWidth * 2 - 1, e.clientY / innerHeight * 2 - 1]; }, { signal });
+  size();
   const progress = () => clamp(scrollY / Math.max(1, way.offsetHeight - innerHeight)) * LAST;
   // the lights along the road: each belongs to the stretch between two places
   const spots = finds.map((el) => { const i = +el.dataset.after, side = i % 2 ? 1 : -1, c = camera(i + 1.66), f = unit(sub(c.look, c.eye)), r = unit(cross(f, [0, 1, 0])); return { el, from: i + 1.54, to: i + 1.98, p: add(add(add(c.eye, f, 4.2), r, side * (small() ? 0.5 : 1.3)), [0, 0.5, 0]) }; });
   const tell = document.querySelector('#found');
-  const open = (el, i) => { el.classList.add('open'); el.setAttribute('aria-expanded', 'true'); taken.add(i); if (tell) tell.textContent = taken.size === finds.length ? say('You found every small light on the way.') : say('You found {n} of {m} small lights. The others are still on the road.', { n: taken.size, m: finds.length }); };
-  finds.forEach((el, i) => { el.addEventListener('click', () => open(el, i)); el.addEventListener('keydown', (e) => { if (e.target === el && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); open(el, i); } }); });
-  const frame = (now) => {
-    requestAnimationFrame(frame); if (document.hidden) return; const calm = quiet.matches, dt = Math.min(0.1, (now - last) / 1000 || 0.016); last = now;
-    let want = progress(); if (calm) want = want < 0.5 ? 0 : want > N + 0.8 ? LAST : Math.floor(clamp(want, 1, N)) + 0.3;
-    at = at === null || calm ? want : at + (want - at) * (1 - Math.exp(-dt * 4.2)); lean = lean.map((v, i) => v + ((calm ? 0 : hand[i]) - v) * (1 - Math.exp(-dt * 2.2)));
-    const view = camera(at), ahead = unit(sub(view.look, view.eye)), right = unit(cross(ahead, [0, 1, 0])), up = cross(right, ahead), whole = ease(clamp((at - N - 0.55) / 0.55)), W = canvas.width, H = canvas.height, zoom = small() ? 0.86 : 1.02;
+  finds.forEach((el, i) => {
+    const button = el.querySelector('button');
+    button.addEventListener('click', () => {
+      button.setAttribute('aria-expanded', String(el.classList.toggle('open')));
+      taken.add(i);
+      tell.textContent = taken.size === finds.length ? say('You found every small light on the way.') : say('You found {n} of {m} small lights. The others are still on the road.', { n: taken.size, m: finds.length });
+    }, { signal });
+  });
+  const draw = (now) => {
+    const dt = Math.min(0.1, (now - last) / 1000 || 0.016); last = now;
+    const want = progress();
+    at = at === null ? want : at + (want - at) * (1 - Math.exp(-dt * 4.2));
+    lean = lean.map((v, i) => v + (hand[i] - v) * (1 - Math.exp(-dt * 2.2)));
+    const view = camera(at), ahead = unit(sub(view.look, view.eye)), right = unit(cross(ahead, [0, 1, 0])), up = cross(right, ahead), whole = ease((at - N - 0.55) / 0.55), W = canvas.width, H = canvas.height, zoom = small() ? 0.86 : 1.02;
     const eye = add(add(view.eye, right, lean[0] * 0.28 * (1 - whole)), up, -lean[1] * 0.18 * (1 - whole)), here = clamp(Math.floor(at - 0.72), 0, N - 1), focus = Math.max(1.4, mix(Math.min(...NODES.map((c) => { const z = dot(sub(c, eye), ahead); return z > 0.8 ? z : 99; })), 100, whole));
-    for (let i = 0; i < N; i++) { const come = calm ? +(at >= i + 0.9) : ease(clamp((at - i - 0.42 + (i ? 0 : 2)) / 0.62)); drawn[i] = come * 1.02; lit[i] = come * mix(i === here ? 1 : 0.5, 0.42, whole); }
-    ROADS.forEach(([a, b], i) => { drawn[11 + i] = calm ? +(at >= b + 0.9) : ease(clamp((at - b - 0.02) / 0.9)) * 1.02; lit[11 + i] = drawn[11 + i] > 0 ? mix(0.8, 0.34, whole) * (1 + 0.25 * taken.size / finds.length) : 0; }); drawn[30] = 1.02; lit[30] = mix(0.24, 0.50, whole) * clamp(at * 3);
+    for (let i = 0; i < N; i++) { const come = ease((at - i - 0.42 + (i ? 0 : 2)) / 0.62); drawn[i] = come * 1.02; lit[i] = come * mix(i === here ? 1 : 0.5, 0.42, whole); }
+    ROADS.forEach(([, b], i) => { drawn[11 + i] = ease((at - b - 0.02) / 0.9) * 1.02; lit[11 + i] = drawn[11 + i] > 0 ? mix(0.8, 0.34, whole) * (1 + 0.25 * taken.size / finds.length) : 0; }); drawn[30] = 1.02; lit[30] = mix(0.24, 0.50, whole) * clamp(at * 3);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, H); gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST); gl.bindVertexArray(empty);
-    const c = whole > 0.5 ? [0, 28, 0] : NODES[here], d = sub(c, eye), z = Math.max(0.5, dot(d, ahead)); gl.useProgram(air.p); gl.uniform2f(air.at.size, W, H); gl.uniform2f(air.at.spot, W / H / 2 + clamp(dot(d, right) / z * zoom, -1, 1), 0.5 + clamp(dot(d, up) / z * zoom, -0.5, 0.5)); gl.uniform1f(air.at.time, now / 1000); gl.uniform1f(air.at.still, +!calm); gl.uniform1f(air.at.glow, 1); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    const c = whole > 0.5 ? [0, 28, 0] : NODES[here], d = sub(c, eye), z = Math.max(0.5, dot(d, ahead)); gl.useProgram(air.p); gl.uniform2f(air.at.size, W, H); gl.uniform2f(air.at.spot, W / H / 2 + clamp(dot(d, right) / z * zoom, -1, 1), 0.5 + clamp(dot(d, up) / z * zoom, -0.5, 0.5)); gl.uniform1f(air.at.time, now / 1000); gl.uniform1f(air.at.still, 1); gl.uniform1f(air.at.glow, 1); gl.drawArrays(gl.TRIANGLES, 0, 3);
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
-    for (const q of [roads, snow, grain]) { gl.useProgram(q.p); gl.uniform3fv(q.at.eye, eye); gl.uniform3fv(q.at.right, right); gl.uniform3fv(q.at.up, up); gl.uniform3fv(q.at.ahead, ahead); gl.uniform2f(q.at.size, W, H); gl.uniform1f(q.at.time, (now / 1000) % 1000); gl.uniform1f(q.at.zoom, zoom); gl.uniform1f(q.at.focus, focus); gl.uniform1f(q.at.whole, whole); gl.uniform1f(q.at.still, +!calm); }
+    for (const q of [roads, snow, grain]) { gl.useProgram(q.p); gl.uniform3fv(q.at.eye, eye); gl.uniform3fv(q.at.right, right); gl.uniform3fv(q.at.up, up); gl.uniform3fv(q.at.ahead, ahead); gl.uniform2f(q.at.size, W, H); gl.uniform1f(q.at.time, (now / 1000) % 1000); gl.uniform1f(q.at.zoom, zoom); gl.uniform1f(q.at.focus, focus); gl.uniform1f(q.at.whole, whole); gl.uniform1f(q.at.still, 1); }
     gl.useProgram(roads.p); gl.uniform1fv(roads.at.lit, lit); gl.uniform1fv(roads.at.drawn, drawn); gl.uniform1f(roads.at.dpr, H / 900); gl.bindVertexArray(vao); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, count);
     gl.useProgram(grain.p); gl.uniform1fv(grain.at.lit, lit); gl.uniform1fv(grain.at.drawn, drawn); gl.bindVertexArray(beach); gl.drawArrays(gl.POINTS, 0, grains);
     if (whole < 0.99) { gl.useProgram(snow.p); gl.bindVertexArray(empty); gl.drawArrays(gl.POINTS, 0, power.light ? 900 : 2600); }
     gl.disable(gl.BLEND); film.load(whole > 0.5 ? 'home' : 'velvet'); film.develop();
-    stops.forEach((s, i) => { const end = i === stops.length - 1, v = calm ? +(i === 0 ? at < 0.5 : end ? at > N + 0.8 : Math.floor(at) === i && at <= N + 0.8) : i === 0 ? 1 - ease(clamp((at - 0.28) / 0.22)) : end ? ease(clamp((at - N - 1.0) / 0.3)) : ease(clamp((at - i + 0.12) / 0.16)) * (1 - ease(clamp((at - i - 0.50) / 0.14))); s.style.opacity = v.toFixed(3); s.style.visibility = v < 0.01 ? 'hidden' : 'visible'; s.style.setProperty('--come', v.toFixed(3)); s.style.setProperty('--away', (at - i - 0.25).toFixed(3)); });
-    for (const s of spots) { if (calm) { const on = Math.floor(at) - 1 === +s.el.dataset.after && at < N + 0.8; s.el.classList.toggle('open', on); s.el.classList.remove('left'); s.el.style.visibility = on ? 'visible' : 'hidden'; s.el.style.opacity = +on; s.el.style.transform = `translate(${small() ? 34 : 60}px, ${(innerHeight * (small() ? 0.13 : 0.26)).toFixed(0)}px)`; continue; } const q = sub(s.p, eye), z_ = dot(q, ahead), v = calm ? 0 : ease(clamp((at - s.from) / 0.08)) * (1 - ease(clamp((at - s.to) / 0.06))) * +(z_ > 0.4); s.el.style.visibility = v < 0.02 ? 'hidden' : 'visible'; s.el.style.opacity = v.toFixed(3); if (v > 0.02) { const x = (0.5 + dot(q, right) / z_ * zoom * H / W) * innerWidth, y = (0.5 - dot(q, up) / z_ * zoom) * canvas.clientHeight; s.el.style.transform = `translate(${clamp(x, 40, innerWidth - 40).toFixed(1)}px, ${clamp(y, 90, innerHeight - 160).toFixed(1)}px)`; s.el.classList.toggle('left', x > innerWidth * 0.55); } }
-    // a slower machine gets a softer picture before it gets a slower one
-    pace += (dt * 1000 - pace) * 0.04; if (pace > 34 && sharp > 0.5) { sharp *= 0.85; pace = 16; size(); }
-  };
-  root.classList.add('ready'); requestAnimationFrame(frame);
-}
-try { if (!gl) throw new Error('no WebGL 2'); way.style.height = `${(LAST * 135 + 100).toFixed(0)}vh`; begin(); } catch (e) { console.error(e); root.classList.add('plain'); }
-
-// ---------- plot cards in one dialog
-const plots = document.querySelector('#plots');
-if (plots) {
-  const PLOT_IDS = new Set(['plots', ...[...plots.querySelectorAll('.plot-card')].map((c) => c.id)]);
-  const inner = plots.querySelector('.plots-in'), shut = plots.querySelector('.plots-shut');
-  const cards = [...plots.querySelectorAll('.plot-card')];
-  const hidden = new Map();
-  let opener = null;
-
-  const lockBehind = (on) => {
-    root.classList.toggle('plots-open', on);
-    if (on) {
-      for (const el of document.body.children) {
-        if (el === plots || hidden.has(el)) continue;
-        hidden.set(el, el.inert);
-        el.inert = true;
+    stops.forEach((s, i) => {
+      const end = i === stops.length - 1;
+      const v = i === 0 ? 1 - ease((at - 0.28) / 0.22) : end ? ease((at - N - 1.0) / 0.3) : ease((at - i + 0.12) / 0.16) * (1 - ease((at - i - 0.50) / 0.14));
+      if ((v === 0 && s.style.opacity === '0') || (v === 1 && s.style.opacity === '1')) return;
+      s.style.opacity = v.toFixed(3);
+      s.style.visibility = v < 0.01 ? 'hidden' : 'visible';
+      s.style.setProperty('--come', v.toFixed(3));
+    });
+    for (const s of spots) {
+      const q = sub(s.p, eye), depth = dot(q, ahead);
+      const v = ease((at - s.from) / 0.08) * (1 - ease((at - s.to) / 0.06));
+      if (v < 0.02) {
+        if (s.el.style.visibility === 'hidden') continue;
+        s.el.style.visibility = 'hidden';
+        s.el.style.opacity = '0';
+        s.el.style.removeProperty('transform');
+        continue;
       }
-    } else {
-      for (const [el, was] of hidden) el.inert = was;
-      hidden.clear();
+      s.el.style.visibility = 'visible';
+      s.el.style.opacity = v.toFixed(3);
+      // The camera can pass the light while the reader is moving from its button to its source.
+      if (s.el.style.transform && (depth < 0.7 || s.el.classList.contains('open') || s.el.matches(':focus-within'))) continue;
+      const x = clamp((depth < 0.7 ? 0.28 : 0.5 + dot(q, right) / depth * zoom * H / W) * innerWidth, 40, innerWidth - 40);
+      const y = clamp((depth < 0.7 ? 0.42 : 0.5 - dot(q, up) / depth * zoom) * canvas.clientHeight, 100, innerHeight - 210);
+      s.el.style.setProperty('--x', x.toFixed(1) + 'px');
+      s.el.style.transform = `translate(var(--x), ${y.toFixed(1)}px)`;
+      s.el.classList.toggle('left', x > innerWidth * 0.5);
     }
+    // a slower machine gets a softer picture before it gets a slower one
+    pace += (clock.interval - pace) * 0.04; if (pace > 34 && sharp > 0.5) { sharp *= 0.85; pace = 16; size(); }
   };
+  const clock = drawingClock();
+  const frame = (now) => {
+    if (signal.aborted) return;
+    if (!document.hidden && !plots.open && clock.due(now)) {
+      try { draw(now); } catch { read(); return; }
+    }
+    requestAnimationFrame(frame);
+  };
+  root.classList.add('ready');
+  requestAnimationFrame(frame);
+}
 
-  const openPlots = (targetId = 'plots', trigger = null) => {
+// Keep native links, sections and disclosures until the motion view can take over.
+const controller = new AbortController(), { signal } = controller;
+const section = document.querySelector('#plots'), plots = document.createElement('dialog');
+const cards = [...section.querySelectorAll('.plot-card')], links = [...document.querySelectorAll('.plots-btn')];
+const later = section.querySelector('.plots-part');
+const plotIds = new Set([section.id, section.getAttribute('aria-labelledby'), later.id, ...cards.map((c) => c.id)]);
+const inline = () => /^#(?:timeline|lights|t-lights|light-\d+)$/.test(location.hash);
+const fits = () => innerHeight >= 540 && stops.every((s) => [...s.children].every((c) => c.offsetTop >= 72 && c.offsetTop + c.offsetHeight <= innerHeight));
+function read() {
+  if (signal.aborted) return;
+  const target = document.getElementById(location.hash.slice(1)) || stops.find((s) => s.style.visibility === 'visible');
+  controller.abort();
+  if (plots.open) plots.close();
+  if (plots.isConnected) { section.append(...plots.childNodes); plots.replaceWith(section); }
+  root.classList.remove('ready', 'plots-open');
+  root.classList.add('plain');
+  for (const el of [...stops, ...finds, way]) el.removeAttribute('style');
+  for (const a of links) a.removeAttribute('aria-haspopup');
+  if (target && (scrollY > 0 || plotIds.has(target.id))) (target === plots ? section : target).scrollIntoView();
+}
+
+function enablePlots() {
+  const grid = section.querySelector('.plots-grid'), shut = section.querySelector('.plots-shut');
+  plots.id = section.id;
+  plots.setAttribute('aria-labelledby', section.getAttribute('aria-labelledby'));
+  plots.append(...section.childNodes);
+  section.replaceWith(plots);
+  let opener = null;
+  const openPlots = (id, trigger = null) => {
     if (!plots.open) {
-      opener = trigger || (document.activeElement instanceof HTMLElement && document.activeElement !== document.body ? document.activeElement : null);
-      lockBehind(true);
+      opener = trigger;
       plots.showModal();
+      root.classList.add('plots-open');
     }
-    const id = PLOT_IDS.has(targetId) ? targetId : 'plots';
     for (const c of cards) c.classList.toggle('is-target', c.id === id);
-    const card = id !== 'plots' ? plots.querySelector(`#${id}`) : null;
-    if (card) {
-      card.scrollIntoView({ block: 'start', behavior: quiet.matches ? 'auto' : 'smooth' });
-      card.focus({ preventScroll: true });
-    } else if (inner) {
-      inner.scrollTop = 0;
-      inner.focus({ preventScroll: true });
-    }
-    if (location.hash !== `#${id}`) history.replaceState(history.state, '', `#${id}`);
+    const target = id === later.id ? later : cards.find((c) => c.id === id);
+    if (target) target.scrollIntoView({ block: 'start' });
+    else grid.scrollTop = 0;
+    (target || grid).focus({ preventScroll: true });
+    if (location.hash !== '#' + id) replaceAddress('#' + id);
   };
 
   plots.addEventListener('close', () => {
-    lockBehind(false);
+    root.classList.remove('plots-open');
     for (const c of cards) c.classList.remove('is-target');
-    if (PLOT_IDS.has(location.hash.slice(1))) history.replaceState(history.state, '', location.pathname + location.search);
-    if (opener && opener.isConnected) opener.focus({ preventScroll: true });
-    if (document.activeElement === document.body) document.querySelector('main')?.focus({ preventScroll: true }); // the button may belong to a part that has passed
+    if (plotIds.has(location.hash.slice(1))) replaceAddress(location.pathname + location.search);
+    opener?.focus({ preventScroll: true });
+    if (document.activeElement === document.body) document.querySelector('main').focus({ preventScroll: true });
     opener = null;
-  });
-
-  for (const btn of document.querySelectorAll('.plots-btn')) btn.addEventListener('click', () => openPlots(btn.dataset.plot, btn));
-  shut?.addEventListener('click', () => plots.close());
-  plots.addEventListener('click', (e) => { if (e.target === plots) plots.close(); });
-
+  }, { signal });
+  for (const a of links) {
+    a.setAttribute('aria-haspopup', 'dialog');
+    a.addEventListener('click', (e) => {
+      if (!plainClick(e)) return;
+      e.preventDefault();
+      openPlots(a.hash.slice(1), a);
+    }, { signal });
+  }
+  shut.addEventListener('click', () => plots.close(), { signal });
+  plots.addEventListener('click', (e) => { if (e.target === plots) plots.close(); }, { signal });
   const syncHash = () => {
     const id = location.hash.slice(1);
-    if (PLOT_IDS.has(id)) openPlots(id, null);
+    if (inline()) { read(); document.getElementById(id)?.focus(); }
+    else if (plotIds.has(id)) openPlots(id);
     else if (plots.open) plots.close();
   };
-  addEventListener('hashchange', syncHash);
+  addEventListener('hashchange', syncHash, { signal });
   syncHash();
+}
+
+if (!quiet.matches && !inline() && innerHeight >= 540 && plots.showModal) {
+  try {
+    gl = canvas.getContext('webgl2', { alpha: false, antialias: false, powerPreference: 'high-performance' });
+    if (gl) {
+      root.classList.remove('plain');
+      way.style.height = `${(LAST * 135 + 100).toFixed(0)}vh`;
+      begin();
+      enablePlots();
+      canvas.addEventListener('webglcontextlost', read, { signal });
+      quiet.addEventListener('change', () => { if (quiet.matches) read(); });
+      document.fonts.ready.then(() => { if (!signal.aborted && !fits()) read(); });
+    }
+  } catch { read(); }
 }

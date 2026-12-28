@@ -51,6 +51,9 @@ void main() {
 }`;
 
 export function air(canvas) {
+  try { return sky(canvas); } catch { return null; }
+}
+function sky(canvas) {
   const gl = canvas.getContext('webgl2', { alpha: true, antialias: false, depth: false }); if (!gl) return null;
   const prog = gl.createProgram();
   for (const [type, src] of [[gl.VERTEX_SHADER, '#version 300 es\nvoid main() { gl_Position = vec4(vec2[3](vec2(-1), vec2(3, -1), vec2(-1, 3))[gl_VertexID], 0., 1.); }'], [gl.FRAGMENT_SHADER, FRAG]]) {
@@ -60,7 +63,12 @@ export function air(canvas) {
   gl.useProgram(prog); gl.bindVertexArray(gl.createVertexArray());
   const at = Object.fromEntries(['size', 'hand', 'time', 'amount', 'ratio', 'travel', 'few', 'fine'].map((k) => [k, gl.getUniformLocation(prog, k)]));
   let w = 0, h = 0, ratio = 1;
-  const fit = () => { ratio = Math.min(devicePixelRatio || 1, power.light || power.phone ? 1 : 1.25); w = innerWidth; h = innerHeight; canvas.width = Math.round(w * ratio); canvas.height = Math.round(h * ratio); gl.viewport(0, 0, canvas.width, canvas.height); };
+  const fit = () => {
+    w = innerWidth; h = innerHeight;
+    const budget = power.light ? 6e5 : 2e6;
+    ratio = Math.min(devicePixelRatio || 1, power.light || power.phone ? 1 : 1.25, Math.sqrt(budget / Math.max(1, w * h)));
+    canvas.width = Math.round(w * ratio); canvas.height = Math.round(h * ratio); gl.viewport(0, 0, canvas.width, canvas.height);
+  };
   fit();
   // hand: where the pointer is, from -0.5 to 0.5; amount: how much glitters; few and fine: how many of them there are, and how large
   return { fit, draw(time, hand, amount = 1, travel = 0, few = 1, fine = 1) { gl.uniform1f(at.few, few); gl.uniform1f(at.fine, fine); gl.uniform1f(at.travel, travel); gl.uniform2f(at.size, w, h); gl.uniform2f(at.hand, hand[0], hand[1]); gl.uniform1f(at.time, time); gl.uniform1f(at.amount, amount); gl.uniform1f(at.ratio, ratio); gl.drawArrays(gl.TRIANGLES, 0, 3); } };

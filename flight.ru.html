@@ -1,40 +1,24 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="utf-8"><script src="js/words.ru.js"></script><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Один полёт, The Nut</title>
+<meta charset="utf-8"><script defer src="js/words.ru.js"></script><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Полёт сквозь «Щелкунчика» | The Nut</title>
 <link rel="icon" href="favicon.ico" sizes="32x32"><link rel="icon" href="assets/icons/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png"><link rel="manifest" href="site.webmanifest"><meta name="theme-color" content="#0a0610">
-<meta name="description" content="Сквозь орех, ёлку и снег. Проект sinaida.eu"><meta name="author" content="sinaida.eu"><link rel="author" href="humans.txt" type="text/plain"><link rel="canonical" href="https://the-nut.sinaida.eu/flight.ru.html">
-<meta property="og:locale" content="ru_RU"><meta property="og:type" content="website"><meta property="og:site_name" content="The Nut, проект sinaida.eu"><meta property="og:title" content="Один полёт"><meta property="og:description" content="Сквозь орех, ёлку и снег. Проект sinaida.eu"><meta property="og:url" content="https://the-nut.sinaida.eu/flight.ru.html"><meta property="og:image" content="https://the-nut.sinaida.eu/assets/og.jpg"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="The Nut, арт-проект sinaida.eu о «Щелкунчике»"><meta name="twitter:card" content="summary_large_image">
-<style>
-:root { color-scheme: dark; }
-* { box-sizing: border-box; }
-html { background: #0b1526; -webkit-text-size-adjust: 100%; }
-body { margin: 0; color: #f4efe9; font: 400 18px/1.5 'Old Standard', Georgia, serif; overflow-x: clip; }
-#flight { position: fixed; inset: 0; width: 100%; height: 100vh; height: 100lvh; opacity: 0; transition: opacity 1.8s; }
-.ready #flight { opacity: 1; }
-#way { height: 2200vh; }
-main { position: fixed; inset: 0; pointer-events: none; }
-main section { position: absolute; inset: auto clamp(20px, 4vw, 64px) clamp(28px, 7vh, 72px); opacity: 0; max-width: 34rem; }
-main section::before { content: ''; position: absolute; z-index: -1; inset: -6rem -10rem -8rem -8rem; background: radial-gradient(closest-side, rgba(6, 10, 26, 0.72), rgba(6, 10, 26, 0.4) 50%, transparent); }
-.plain main section::before { content: none; }
-h1, h2 { margin: 0; font-weight: 700; letter-spacing: -0.04em; line-height: 0.98; text-wrap: balance; text-shadow: 0 0 40px rgba(4, 8, 20, 0.6); }
-h1 { font-size: clamp(3rem, 7vw, 6.4rem); }
-h2 { font-size: clamp(1.9rem, 3.6vw, 3.4rem); }
-p { margin: 0.8rem 0 0; max-width: 27em; text-wrap: pretty; text-shadow: 0 0 18px rgba(4, 8, 20, 0.9), 0 0 3px rgba(4, 8, 20, 0.6); }
-.plain #flight, .plain #way { display: none; }
-.plain main { position: static; padding: 3rem clamp(20px, 4vw, 64px); }
-.plain main section { position: static; opacity: 1; margin: 0 0 4rem; }
-</style>
+<meta name="description" content="Короткое путешествие в картинках от твёрдого ореха и растущей ёлки до театра, заказавшего «Щелкунчика»."><meta name="author" content="Sinaida Krivchenko"><link rel="author" href="humans.txt" type="text/plain"><link rel="canonical" href="https://the-nut.sinaida.eu/flight.ru.html">
+<meta property="og:locale" content="ru_RU"><meta property="og:type" content="website"><meta property="og:site_name" content="The Nut, проект sinaida.eu"><meta property="og:title" content="Полёт сквозь «Щелкунчика» | The Nut"><meta property="og:description" content="Короткое путешествие в картинках от твёрдого ореха и растущей ёлки до театра, заказавшего «Щелкунчика»."><meta property="og:url" content="https://the-nut.sinaida.eu/flight.ru.html"><meta property="og:image" content="https://the-nut.sinaida.eu/assets/og.jpg"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Сквозь снег виден грецкий орех под надписью The Nut. Арт-проект sinaida.eu о «Щелкунчике»."><meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/flight.css">
 <link rel="modulepreload" href="js/flight-page.js">
 <link rel="modulepreload" href="js/flight.js">
+<link rel="stylesheet" href="css/garland.css">
 <link rel="stylesheet" href="css/room.css">
 <link rel="alternate" hreflang="en" href="https://the-nut.sinaida.eu/flight.html"><link rel="alternate" hreflang="ru" href="https://the-nut.sinaida.eu/flight.ru.html"><link rel="alternate" hreflang="x-default" href="https://the-nut.sinaida.eu/flight.html">
 <noscript><link rel="stylesheet" href="css/no-script.css"></noscript>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","url":"https://the-nut.sinaida.eu/flight.ru.html","name":"Полёт сквозь «Щелкунчика» | The Nut","description":"Короткое путешествие в картинках от твёрдого ореха и растущей ёлки до театра, заказавшего «Щелкунчика».","inLanguage":"ru","isPartOf":{"@type":"WebSite","name":"The Nut","url":"https://the-nut.sinaida.eu/"},"author":{"@type":"Person","name":"Sinaida Krivchenko","url":"https://sinaida.eu/"},"usageInfo":"https://the-nut.sinaida.eu/rights.ru.html"}</script>
 </head>
 <body class="flight"><a class="skip" href="#main">К содержанию</a><noscript><p class="noscript" style="margin:0;text-shadow:none;padding:1rem;background:#f1e6d0;color:#2b1a1a;font:1.1rem/1.5 Georgia,serif">Эта страница рисуется на JavaScript, но он сейчас отключён. Вся история рассказана и <a style="color:#7d1a28" href="text.ru.html">одними словами</a>, с <a style="color:#7d1a28" href="sources.ru.html">источниками</a> и <a style="color:#7d1a28" href="privacy.ru.html">политикой конфиденциальности</a>. <a style="color:#7d1a28" href="index.ru.html#invitation">← Назад к истории</a></p></noscript><canvas id="flight" role="img" aria-label="Макет театра в снегу в разрезе, как кукольный домик. Камера летит сквозь грецкий орех, вокруг ёлки, сквозь ледяной кристалл, вылетает из стеклянного шара на письменном столе и снова оказывается над домом."></canvas>
 <main id="main" tabindex="-1">
-  <section data-from="0" data-to="0.09" style="opacity: 1"><h1>The Nut</h1><p>Арт-проект о <cite>«Щелкунчике»</cite>. Один полёт сквозь весь проект.</p></section>
+  <section data-from="0" data-to="0.09" style="opacity: 1"><h1>The Nut</h1><p>Арт-проект о <cite>«Щелкунчике»</cite>. Один полёт сквозь весь проект.</p><p class="description">Макет театра в снегу в разрезе, как кукольный домик. Камера летит сквозь грецкий орех, вокруг ёлки, сквозь ледяной кристалл, вылетает из стеклянного шара на письменном столе и снова оказывается над домом.</p><p class="still"><a href="?read#main">Читать без анимации</a></p></section>
   <section data-from="0.185" data-to="0.29"><h2>Всё начинается с ореха, который сумел расколоть лишь один&nbsp;юноша</h2></section>
   <section data-from="0.36" data-to="0.50"><h2>Ёлка начинает расти</h2></section>
   <section data-from="0.625" data-to="0.70"><h2>Комната исчезает</h2></section>
@@ -43,6 +27,7 @@ p { margin: 0.8rem 0 0; max-width: 27em; text-wrap: pretty; text-shadow: 0 0 18p
 </main>
 <div id="way"></div>
 <script type="module" src="js/flight-page.js"></script>
+<footer class="foot"><div><p class="brand">The Nut</p><p>Независимый арт-проект о «<cite>Щелкунчике</cite>», основанный на опубликованных источниках и открытый для всех.</p><p>Создала <a href="https://sinaida.eu">Зинаида Кривченко</a></p><p class="say">Комментарии к проекту можно прислать через <a href="https://sinaida.eu">sinaida.eu</a> или <a href="https://github.com/sinaida-space/the-nut/issues">GitHub</a>.</p></div><nav aria-label="Карта сайта"><div><h2>Сказка</h2><ul><li><a href="index.ru.html#story">Орех</a></li><li><a href="index.ru.html#toy">Мари и мыши</a></li><li><a href="index.ru.html#tale">Страна в шкафу</a></li></ul></div><div><h2>Балет</h2><ul><li><a href="index.ru.html#order">Заказ</a></li><li><a href="index.ru.html#memory">Саша и Евгения</a></li><li><a href="index.ru.html#stage">Премьера</a></li><li><a href="index.ru.html#waltz">Снег и цветы</a></li><li><a href="index.ru.html#adagio">Падающая гамма</a></li><li><a href="index.ru.html#papers">Критики</a></li><li><a href="index.ru.html#travel">Спрятанная ёлка</a></li></ul></div><div><h2>Любовь</h2><ul><li><a href="index.ru.html#school">Школа танца</a></li><li><a href="index.ru.html#cities">Нью-Йорк</a></li><li><a href="index.ru.html#change">Цвета и вопросы</a></li><li><a href="index.ru.html#versions">Десять постановок</a></li><li><a href="index.ru.html#atlas">Глобус</a></li><li><a href="index.ru.html#invitation">Финал</a></li></ul></div><div><h2>Комнаты</h2><ul><li><a href="ballet101.ru.html">Балет с нуля</a></li><li><a href="lens.ru.html">Крёстный</a></li><li><a href="evening.ru.html">Один вечер</a></li><li><a href="adagio.ru.html">Адажио</a></li><li><a href="snowfall.ru.html">Как пошёл снег</a></li><li><a href="versions.ru.html">Все дороги</a></li><li><a href="study.ru.html">Кабинет</a></li><li><a href="flight.ru.html" aria-current="page">Один полёт</a></li></ul></div><div><h2>Для справок</h2><ul><li><a href="text.ru.html">Только слова</a></li><li><a href="sources.ru.html">Источники</a></li><li><a href="sources.ru.html#map">Театры по всему миру</a></li><li><a href="sources.ru.html#films">Фильмы</a></li></ul></div><div><h2>О проекте</h2><ul><li><a href="sources.ru.html#made">Как это сделано</a></li><li><a href="rights.ru.html">Права и лицензии</a></li><li><a href="sources.ru.html#contact">Исправления</a></li><li><a href="privacy.ru.html">Приватность</a></li></ul></div></nav><p class="legal"><a class="tongue" lang="en" hreflang="en" href="flight.html">English version</a>© 2026 Зинаида Кривченко. Без рекламы и аналитики. Права на упомянутые постановки принадлежат их театрам и авторам.</p></footer>
 <script type="module" src="js/room.js"></script>
 </body>
 </html>

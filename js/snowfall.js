@@ -1,3 +1,4 @@
+import { linkProgram } from './program.js';
 // The scene itself: an ice crystal grown by a physical model, drawn as cut glass, multiplied into snow, and the Earth under it. WebGL2, no libraries.
 import { story, smooth, mix, EARLY, LATER, NEW_YORK, HOME, when } from './snowfall-path.js';
 const CRYSTAL = { w: 542, h: 324, pad: 6, far: 521, arm: [0.0003, 0.0147, 0.042, 0.0805, 0.13, 0.1898, 0.2602, 0.3419, 0.4356, 0.5425, 0.5987, 0.6331, 0.6612, 0.6849, 0.7054, 0.7233, 0.7393, 0.7537, 0.7668, 0.7789, 0.7902, 0.8008, 0.811, 0.8208, 0.8303, 0.8395, 0.8487, 0.8576, 0.8665, 0.8754, 0.8843, 0.8932, 0.9019, 0.9105, 0.9191, 0.9277, 0.9363, 0.9449, 0.9535, 0.9621, 0.9709] };
@@ -308,9 +309,7 @@ export async function snowfall(canvas, home = 'media/snowfall/', version = 1) {
   const small = Math.min(innerWidth, innerHeight) < 600;
   const [raw, bits, runs, names] = await Promise.all([home + 'crystal.bin', 'data/land.bin', 'data/stagings.bin', 'data/stagings.json'].map((u) => fetch(u).then((r) => { if (!r.ok) throw Error(u); return r.arrayBuffer(); }))).then((b) => b.map((x) => new Uint8Array(x)));
   const program = (v, f) => {
-    const p = gl.createProgram();
-    for (const [kind, text] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]]) { const s = gl.createShader(kind); gl.shaderSource(s, text); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(s)); gl.attachShader(p, s); }
-    gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(p));
+    const p = linkProgram(gl, v, f);
     const at = {}; for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i++) { const u = gl.getActiveUniform(p, i); at[u.name.replace('[0]', '')] = [gl.getUniformLocation(p, u.name), u.type]; }
     const put = { [gl.FLOAT]: (l, v) => (v.length ? gl.uniform1fv(l, v) : gl.uniform1f(l, v)), [gl.INT]: (l, v) => gl.uniform1i(l, v), [gl.FLOAT_VEC2]: (l, v) => gl.uniform2fv(l, v), [gl.FLOAT_VEC3]: (l, v) => gl.uniform3fv(l, v), [gl.FLOAT_VEC4]: (l, v) => gl.uniform4fv(l, v), [gl.FLOAT_MAT3]: (l, v) => gl.uniformMatrix3fv(l, false, v), [gl.FLOAT_MAT4]: (l, v) => gl.uniformMatrix4fv(l, false, v) };
     return (values) => { gl.useProgram(p); let n = 0; for (const name in at) { const [l, type] = at[name], v = values[name]; if (type === gl.SAMPLER_2D) { gl.activeTexture(gl.TEXTURE0 + n); gl.bindTexture(gl.TEXTURE_2D, v ?? null); gl.uniform1i(l, n++); } else if (v !== undefined) put[type](l, v); } };
@@ -407,7 +406,7 @@ export async function snowfall(canvas, home = 'media/snowfall/', version = 1) {
   }
   // where the names stand: at the corners of the crystal, or over the towns
   function pins(s, c, ratio, body, t) {
-    if (version === 2) return towns.map((p, i) => { const [x, y, z] = onScreen(p.at, s, ratio); return { x, y, on: smooth(0.2, 0.5, z) * smooth(p.from, p.from + 0.01, t) * (1 - smooth(p.to - 0.008, p.to, t)) }; });
+    if (version === 2) return towns.map((p) => { const [x, y, z] = onScreen(p.at, s, ratio); return { x, y, on: smooth(0.2, 0.5, z) * smooth(p.from, p.from + 0.01, t) * (1 - smooth(p.to - 0.008, p.to, t)) }; });
     return EARLY.map((_, i) => { const a = -60 * i * RAD, r = s.arms[i] + 0.022, q = [Math.cos(a) * r, Math.sin(a) * r], p = [0, 1, 2].map((k) => body[k] * q[0] + body[3 + k] * q[1]), w = (s.dist - p[2]) * FOV * 2; return { x: 0.5 + p[0] / w / ratio, y: 0.5 - (p[1] - c.eye[1]) / w }; });
   }
   const towns = [{ ...HOME, from: 0.205, to: 0.24 }, ...EARLY.map((p, i) => ({ ...p, from: when(i) + 0.008, to: when(i) + (i === 5 ? 0.036 : 0.042) })), { ...NEW_YORK, from: 0.488, to: 0.575 }, ...LATER.map((p, i) => ({ ...p, from: 0.59 + i * 0.0145, to: 0.59 + i * 0.0145 + 0.042 }))];

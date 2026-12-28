@@ -37,7 +37,23 @@ export function sound({ context, first = 'fairy', stay = false } = {}) {
   }
   const gain = (v, to) => { const g = ctx.createGain(); g.gain.value = v; if (to) g.connect(to); return g; };
   function build() {
-    ctx = context ?? new AudioContext();
+    try {
+      ctx = context ?? new AudioContext();
+      connect();
+    } catch (error) {
+      // The entrance can continue silently even if the device failed partway through setup.
+      const failed = ctx;
+      on = false;
+      ctx = master = bed = out = band = tape = horn = null;
+      breeze = air = dry = wet = dirt = worn = age = wind = high = snow = pad = null;
+      spots = {};
+      if (failed && !context) {
+        try { failed.close().catch(() => {}); } catch { /* The device may already be gone. */ }
+      }
+      throw error;
+    }
+  }
+  function connect() {
     const soft = ctx.createDynamicsCompressor(); soft.threshold.value = -20; master = gain(context ? 1 : gainOf(vol), ctx.destination); soft.connect(master);
     out = gain(context ? 1 : 0, soft); bed = gain(context ? 1 : 0, out); // wind and dust are heard only under the music
     const hiss = noise(6, (d, len, rate) => {
@@ -94,12 +110,11 @@ export function sound({ context, first = 'fairy', stay = false } = {}) {
     for (const v in spots) { const [x, y, z] = s[v][3], p = spots[v]; p.positionX.setTargetAtTime(x * c - z * n + shift[0] * (v === 'lead' ? 2.6 : 1.4), t, 0.2); p.positionY.setTargetAtTime(y + shift[1] * 1.2, t, 0.2); p.positionZ.setTargetAtTime(x * n + z * c, t, 0.2); }
   }
   function strike(freq, at, level, [partials, rise, loud], to) {
-    let left = partials.length;
     for (const [ratio, part, long] of partials) {
       const o = ctx.createOscillator(), g = gain(0, to), last = long * Math.min(1.5, Math.max(0.6, (330 / freq) ** 0.35));
       o.frequency.value = freq * ratio;
       g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(level * loud * part, at + rise); g.gain.exponentialRampToValueAtTime(0.00002, at + rise + last);
-      o.connect(g); o.start(at); o.stop(at + rise + last + 0.05); o.onended = () => { o.disconnect(); g.disconnect(); left--; };
+      o.connect(g); o.start(at); o.stop(at + rise + last + 0.05); o.onended = () => { o.disconnect(); g.disconnect(); };
     }
   }
   function sing(freq, at, long, level, [wave, bright, rise, fall, loud], to) {

@@ -1,4 +1,5 @@
 import { cinema } from './cinema.js';
+import { CRYSTAL, RUN, SNOWFALL, WINDOW, flight } from './storm.js';
 // The film and the map share one moving atmosphere.
 const ON_FILM = `// where a point of the screen falls on the film; an upright screen shows more of its width
 vec2 onFilm(vec2 uv, out float tall) {
@@ -45,76 +46,12 @@ vec3 grain(vec3 col) {
   float l = clamp(dot(col, weights), 0., 1.);
   return col + g * (.022 + .26 * l * (1. - l));
 }`;
-// From one world into the next. The frame stretches while its centre holds still, a snow crystal grows there, and the next world is already inside it.
-const CROSS = `#version 300 es
+// The ways from one world into the next are written in storm.js.
+const HEAD = `#version 300 es
 precision highp float; precision highp int;
-in vec2 uv; out vec4 o;
-uniform sampler2D from, into; uniform vec2 size; uniform float cross, time, plain;
-uniform vec3 air; uniform float fog;
+uniform vec3 air; uniform float fog, time;
 ${AIR}
-const float SIXTH = 1.04719755;
-float segment(vec2 p, vec2 a, vec2 b) { vec2 d = b - a; return length(p - a - d * clamp(dot(p - a, d) / dot(d, d), 0., 1.)); }
-// distance to a six-armed crystal of radius one, which facet is near, and the ridges cut into the ice
-vec3 crystal(vec2 p) {
-  float r = length(p), a = atan(p.y, p.x), arm = floor(a / SIXTH + .5);
-  a -= arm * SIXTH;
-  vec2 q = r * vec2(cos(a), abs(sin(a)));
-  float d = q.x - .19 - .012 * sin(q.y * 60.), id = 0.;
-  float ridge = exp(-abs(fract(q.x * 21.) - .5) * 5.) * step(q.x, .19) * .6 + exp(-q.y * 130.) * .9;
-  float stem = max(q.y - (.024 * (1. - q.x) + .006), q.x - 1.); if (stem < d) { d = stem; id = 1. + arm; }
-  // branches shorten towards the tip and carry needles of their own; the six arms agree with each other
-  for (int i = 0; i < 9; i++) {
-    float n = float(i), v = hash(vec2(n, 5.)), x = .20 + .082 * n + .02 * v, l = (.36 - .033 * n) * (.55 + .6 * v);
-    vec2 dir = vec2(.5, .8660254), w = q - vec2(x, 0.);
-    float along = clamp(dot(w, dir), 0., l), off = length(w - dir * along), thick = .013 * (1. - along / l * .75);
-    float side = off - thick;
-    float into = dot(w, dir), across = abs(dot(w, vec2(-dir.y, dir.x)));
-    float cell = .036, m = floor(into / cell), h = (l - into) * .34;
-    if (into > .03 && into < l) { vec2 f = vec2(into - (m + .3) * cell - across * .577, across); side = min(side, max(abs(f.x) - .0035, across - h * (.4 + .6 * hash(vec2(m, n))))); }
-    if (side < d) { d = side; id = 10. + arm * 11. + n; ridge = exp(-off * 260.); }
-  }
-  return vec3(d, id, ridge);
-}
-vec3 pick(sampler2D t, vec2 c, float lod) { return textureLod(t, clamp(c / vec2(size.x / size.y, 1.) + .5, .002, .998), lod).rgb; }
-void main() {
-  if (plain > .5) { o = vec4(mix(texture(from, uv).rgb, texture(into, uv).rgb, cross), 1.); return; }
-  vec2 c = (uv - .5) * vec2(size.x / size.y, 1.);
-  float t = cross, r = length(c);
-  // dolly zoom: the edges rush outward while the middle keeps its size
-  float pull = smoothstep(0., .7, t), dive = t * t * t;
-  float roll = .05 * sin(3.14159 * t);
-  mat2 lean = mat2(cos(roll), sin(roll), -sin(roll), cos(roll));
-  vec2 a = lean * c * (1. - .62 * pull * r * r / (.16 + r * r)) / (1. + 1.4 * dive);
-  float smear = 3.4 * pull * smoothstep(.12, .9, r);
-  vec3 old = vec3(0.);
-  for (int i = 0; i < 6; i++) old += pick(from, a * (1. - .055 * pull * r * float(i)), smear * .8) / 6.;
-  // the crystal opens faster than the eye approaches
-  float grow = .016 * exp(6.5 * t), spin = (.5 - t) * .55 + .2;
-  vec2 q = mat2(cos(spin), sin(spin), -sin(spin), cos(spin)) * c / grow;
-  vec3 k = crystal(q);
-  // the ice comes out of focus as it passes the lens
-  float edge = k.x * grow, px = 1.2 / size.y + .0016 * grow * grow + .012 * smoothstep(.5, 2.5, grow) * smoothstep(.10, .5, r);
-  float inside = 1. - smoothstep(-px, px, edge);
-  // each facet bends the picture its own way until the eye is through the glass
-  float settle = smoothstep(.55, 1., t), scale = mix(min(1., grow * .95 + .12), 1., settle);
-  vec2 tilt = vec2(hash(vec2(k.y, 3.)), hash(vec2(k.y, 9.))) - .5;
-  float bevel = exp(min(edge, 0.) * 26. / max(.3, grow));
-  vec2 b = c / scale + (tilt * .22 + normalize(c + 1e-4) * bevel * .10) * (1. - settle);
-  b *= 1. + .28 * (1. - smoothstep(.6, 1., t)) * dot(b, b) * .5;
-  float fringe = .012 * (1. - settle);
-  vec3 fresh = vec3(pick(into, b * (1. + fringe), 0.).r, pick(into, b, 0.).g, pick(into, b * (1. - fringe), 0.).b);
-  // milky ice, brighter along its ridges and on the facets that face the lamp
-  float facing = .5 + .5 * cos(k.y * 2.4 + 1.2 + time * .25);
-  float ice = (1. - settle) * smoothstep(3.4, .15, grow);
-  fresh = mix(fresh, vec3(.70, .79, .90) * (.35 + .65 * facing), .34 * ice) + ice * k.z * vec3(.55, .66, .80) * (.25 + .6 * facing);
-  float awake = smoothstep(0., .12, t) * (1. - smoothstep(.72, .95, t));
-  float glow = .30 * exp(-max(edge, 0.) * 22. / max(.25, grow)) * exp(-r * r * 3.);
-  float rimlight = exp(-abs(edge) / (px * 1.6)) * facing * facing * .55;
-  float spark = step(.988, hash(gl_FragCoord.xy * .5 + floor(time * 7.))) * exp(-abs(edge) * 70.);
-  vec3 col = mix(old * (1. + .35 * exp(-r * r * 14.) * awake), fresh, inside);
-  col += awake * ((glow + rimlight) * vec3(.74, .85, 1.) + spark);
-  o = vec4(grain(col), 1.);
-}`;
+`;
 const FRAG = `#version 300 es
 precision highp float; precision highp int;
 in vec2 uv; out vec4 o;
@@ -432,6 +369,10 @@ export const PALETTES = {
 };
 
 export function dream(canvas) {
+  // Drivers can expose WebGL and still reject one of the shaders.
+  try { return projector(canvas); } catch { return null; }
+}
+function projector(canvas) {
   const gl = canvas.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance' });
   if (!gl) return null;
   const build = (type, text) => { const s = gl.createShader(type); gl.shaderSource(s, text); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
@@ -440,10 +381,11 @@ export function dream(canvas) {
     gl.attachShader(prog, build(gl.VERTEX_SHADER, v)); gl.attachShader(prog, build(gl.FRAGMENT_SHADER, f));
     gl.bindAttribLocation(prog, 0, 'p');
     gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
     const u = new Proxy({}, { get: (c, k) => (c[k] ??= gl.getUniformLocation(prog, k)) });
     return { prog, u };
   };
-  const screen = make(VERT, FRAG), flakes = make(SNOW_V, SNOW_F), earth = make(VERT, GLOBE), cloths = make(VERT, STAGE), passage = make(VERT, CROSS);
+  const screen = make(VERT, FRAG), flakes = make(SNOW_V, SNOW_F), earth = make(VERT, GLOBE), cloths = make(VERT, STAGE), passage = make(VERT, HEAD + CRYSTAL), storm = make(VERT, HEAD + SNOWFALL + WINDOW);
   const bare = gl.createVertexArray();
   const clampTo = (small) => { for (const [n, v] of [[gl.TEXTURE_MIN_FILTER, small], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, n, v); };
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
@@ -464,6 +406,8 @@ export function dream(canvas) {
   const rooms = [0, 1].map(() => ({ tex: gl.createTexture(), frame: gl.createFramebuffer(), w: 0, h: 0 }));
   // the room, the forest and their depth arrive when the page asks for them
   const forest = [0, 1, 2].map(() => gl.createTexture());
+  // photographs for the ways between the scenes: Bentley's crystals, frost on a pane, the frozen garden
+  const plates = [0, 1, 2].map(() => gl.createTexture()), glazed = [false, false, false];
   // The snow samples a small copy of whichever scene is on screen.
   const lightMap = gl.createTexture(), lightFrame = gl.createFramebuffer();
   gl.activeTexture(gl.TEXTURE5);
@@ -569,6 +513,13 @@ export function dream(canvas) {
       for (const [n, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, n, v);
       gl.activeTexture(gl.TEXTURE0);
     },
+    glaze(i, picture) {
+      gl.activeTexture(gl.TEXTURE10 + i); gl.bindTexture(gl.TEXTURE_2D, plates[i]);
+      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, picture); gl.generateMipmap(gl.TEXTURE_2D);
+      for (const [n, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_WRAP_S, gl.MIRRORED_REPEAT], [gl.TEXTURE_WRAP_T, gl.MIRRORED_REPEAT]]) gl.texParameteri(gl.TEXTURE_2D, n, v);
+      gl.activeTexture(gl.TEXTURE0); glazed[i] = true;
+    },
     // for a slow machine: fewer pixels and half the snow
     ease() { coarse += 1; look.light = true; fit(); },
     // the drawn map for the globe; k is its width per unit of the projection
@@ -581,12 +532,15 @@ export function dream(canvas) {
       gl.activeTexture(gl.TEXTURE0);
       sheet = { k: [k / map.width, k / map.height], top, texel: k };
     },
-    // next: { picture, look } of the scene that follows; cross: how far the eye has gone into it
+    // next: { picture, look } of the scene that follows; cross: how far the eye has gone into it.
+    // next.way is set on the flight from the grave to the window, next.which chooses a crystal for the others
     draw(picture, seconds, next = null, cross = 0, plain = false) {
       gl.disable(gl.BLEND); gl.bindVertexArray(null);
       if (!next || cross <= 0) scene(picture, look, seconds);
       else {
         [[picture, look], [next.picture, { ...look, ...next.look }]].forEach(([p, l], i) => {
+          // the grave has its own canvas, and the storm hides the room until the window is lit
+          if (next.way !== undefined && (!i || next.way < 0.42)) return;
           const r = rooms[i];
           gl.activeTexture(gl.TEXTURE6 + i); gl.bindTexture(gl.TEXTURE_2D, r.tex);
           if (r.w !== canvas.width || r.h !== canvas.height) {
@@ -599,9 +553,15 @@ export function dream(canvas) {
           gl.activeTexture(gl.TEXTURE0);
         });
         gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-        const w = passage.u;
-        gl.useProgram(passage.prog); gl.uniform1i(w.from, 6); gl.uniform1i(w.into, 7);
-        gl.uniform2f(w.size, canvas.width, canvas.height); gl.uniform1f(w.cross, cross); gl.uniform1f(w.time, seconds); gl.uniform1f(w.plain, plain ? 1 : 0);
+        const kit = next.way === undefined ? passage : storm, w = kit.u;
+        gl.useProgram(kit.prog); gl.uniform1i(w.into, 7); gl.uniform2f(w.size, canvas.width, canvas.height); gl.uniform1f(w.time, seconds);
+        if (kit === storm) {
+          gl.uniform1i(w.ice, 11); gl.uniform1i(w.branches, 12);
+          gl.uniform1f(w.way, next.way); gl.uniform1f(w.run, next.way * RUN); gl.uniform1f(w.force, flight(next.way).force);
+        } else {
+          gl.uniform1i(w.from, 6); gl.uniform1i(w.plate, 10); gl.uniform1f(w.ready, glazed[0] ? 1 : 0); gl.uniform1f(w.which, next.which ?? 0);
+          gl.uniform1f(w.cross, cross); gl.uniform1f(w.plain, plain ? 1 : 0);
+        }
         gl.drawArrays(gl.TRIANGLES, 0, 3);
       }
       snow(seconds);

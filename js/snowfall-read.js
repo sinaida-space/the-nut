@@ -1,9 +1,10 @@
 // The reading part: a camera over the glass crystal. Scrolling down carries it sideways along one arm,
 // through the warm core and down another arm; later the same glass breaks and it drifts between the pieces.
 // Places are counted on the picture, which is 1400 units wide and 630 high.
+import { clamp, smooth } from './math.js';
 import { quiet } from './power.js';
+import { drawingClock } from './frames.js';
 const read = document.querySelector('#read'), forced = new URLSearchParams(location.search).has('still');
-const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 const picture = (name, left, top, scale) => ({ src: `media/snowfall/glass-${name}.webp`, left, top, scale, img: null });
 const RUNS = {
   // length in screens; path: [moment, x, y, how many units of height the screen shows, which text has to fit]
@@ -30,7 +31,7 @@ const view = (r, t) => {
   return { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k, u: a.u * (b.u / a.u) ** k };
 };
 function measure() {
-  const on = !quiet.matches && !forced && innerHeight >= 560;
+  const on = document.documentElement.classList.contains('ready') && !quiet.matches && !forced && innerHeight >= 560 && runs.every((r) => r.pen);
   read.classList.toggle('glide', on); read.classList.toggle('flow', !on);
   for (const r of runs) {
     if (!on) { r.el.style.height = ''; for (const p of r.texts) p.node.style.transform = p.node.style.opacity = ''; continue; }
@@ -60,11 +61,13 @@ function draw(r, t, time) {
   const apart = r.then ? (r.tall ? smooth(0.55, 1, m) : smooth(400, 290, Math.max(r.H, r.W / 1.6) / v.u)) : 1;
   for (const [i, p] of r.texts.entries()) { p.node.style.opacity = i ? (apart * smooth(0.8, 1, r.come ?? 1)).toFixed(3) : r.then && r.tall ? (1 - smooth(0, 0.45, m)).toFixed(3) : ''; p.node.style.transform = `translate(${(X + (p.at[0] - v.x) * v.u).toFixed(2)}px, ${(Y + (p.at[1] - v.y) * v.u).toFixed(2)}px)`; }
 }
+const clock = drawingClock();
 let pos = scrollY, awake = false, last = 0;
 const inside = (r, y) => clamp((y - r.top) / Math.max(1, r.el.offsetHeight - r.H));
 function frame(now) {
   if (!read.classList.contains('glide') || document.hidden || !runs.some((r) => r.near)) { awake = false; return; }
   requestAnimationFrame(frame);
+  if (!clock.due(now, pos !== scrollY)) return;
   const dt = Math.min(0.1, (now - last) / 1000 || 0.016); last = now; pos += (scrollY - pos) * (1 - Math.exp(-dt * 7)); if (Math.abs(scrollY - pos) < 0.2 || Math.abs(scrollY - pos) > innerHeight * 3) pos = scrollY;
   for (const r of runs) {
     if (!r.near) continue;
@@ -95,6 +98,7 @@ const again = () => { // a phone's address bar changes the height a little all t
 };
 addEventListener('resize', () => { clearTimeout(wait); wait = setTimeout(again, 120); });
 quiet.addEventListener('change', () => { width = 0; again(); }); document.addEventListener('visibilitychange', () => { if (!document.hidden) wake(); });
+document.querySelector('#snow').addEventListener('webglcontextlost', measure, { once: true });
 again(); document.fonts.ready.then(measure);
 
 // Je suis le spectre d'une rose que tu portais hier au bal.

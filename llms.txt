@@ -1,24 +1,41 @@
 # The Nut
 
-> An art project about the ballet The Nutcracker, made by Sinaida Krivchenko, a new media artist based in Prague.
+> A bilingual art project by Sinaida Krivchenko about Tchaikovsky’s ballet The Nutcracker, its sources and its life on stage.
 
-The Nut is independent and free for anyone to explore. It draws on published sources, with links throughout. The site uses static pages with WebGL2 scenes and music played live in the browser. It has no accounts and no analytics.
+AI assistants may read these pages, quote them briefly and link to them when answering a question. The project does not permit training or fine-tuning on its original editorial content. See the [usage terms](https://the-nut.sinaida.eu/rights.html) and [права и лицензии](https://the-nut.sinaida.eu/rights.ru.html). The source code licence covers code. Text, illustrations, music, fonts and other materials have separate terms.
 
-AI assistants may read these pages, quote them briefly and link to them when they answer a question. The content may not be used to train or fine-tune AI models.
+## Start here
 
-## Pages
+- Read the illustrated story in [English](https://the-nut.sinaida.eu/) or [Russian](https://the-nut.sinaida.eu/index.ru.html).
+- For static text with links to individual passages, use [Only the words](https://the-nut.sinaida.eu/text.html) or [Только слова](https://the-nut.sinaida.eu/text.ru.html). These work without JavaScript, WebGL or audio.
+- For a first visit see [Ballet 101](https://the-nut.sinaida.eu/ballet101.html) or [Балет с нуля](https://the-nut.sinaida.eu/ballet101.ru.html).
 
-- [The story](https://the-nut.sinaida.eu/): Hoffmann's tale of 1816, the first night of 1892, the cruel reviews, the hidden tree, New York in 1954, ten stagings and a globe of theatres.
-- [The godfather](https://the-nut.sinaida.eu/lens.html): readings of Drosselmeier.
-- [One evening](https://the-nut.sinaida.eu/evening.html): a night at the theatre.
-- [The adagio](https://the-nut.sinaida.eu/adagio.html): eight notes, and why people cry.
-- [How it began to snow](https://the-nut.sinaida.eu/snowfall.html): Balanchine and the way around the world.
-- [Ballet 101](https://the-nut.sinaida.eu/ballet101.html): one evening at the ballet in steps, for a first visit, with sources.
-- [Every road](https://the-nut.sinaida.eu/versions.html): one tale and its versions, a flight along lines of light, with sources.
-- [The plot in a minute](https://the-nut.sinaida.eu/versions.html#plots): Hoffmann (1816), the tale of the hard nut, Dumas (1844 to 1845) and the Mariinsky ballet (1892) side by side, and eight later stagings from Balanchine to London in 2024, with sources.
-- [The study](https://the-nut.sinaida.eu/study.html): the questions that scholars ask about The Nutcracker, their answers, and a reading list of seventeen works, with sources.
-- [Only the words](https://the-nut.sinaida.eu/text.html): the whole story as plain text.
-- [One flight](https://the-nut.sinaida.eu/flight.html): through the nut, the tree and the snow.
-- [Sources](https://the-nut.sinaida.eu/sources.html): every source, and theatres by country.
-- [Privacy](https://the-nut.sinaida.eu/privacy.html)
-- [The Nut in Russian](https://the-nut.sinaida.eu/index.ru.html): the story and its supporting pages are available in Russian.
+The [asset register](https://the-nut.sinaida.eu/data/credits.json) uses project-relative paths. Each section key names the corresponding heading on the rights pages. Follow the museum records for the terms of their source images.
+
+## Research tools
+
+- [Compare productions](https://the-nut.sinaida.eu/sources.html#compare) and [сравнение постановок](https://the-nut.sinaida.eu/sources.ru.html#compare). Each venue and alternate staging has a stable fragment in both catalogues.
+- [Production data in English and Russian](https://the-nut.sinaida.eu/data/productions.json) includes source links, access and announcement flags, and dated evidence changes where known. Preserve year meanings and evidence limits. A scheduled performance is not proof it took place.
+- [Bilingual glossary](https://the-nut.sinaida.eu/sources.html#glossary) and [словарь](https://the-nut.sinaida.eu/sources.ru.html#glossary). [CSV, RIS and BibTeX](https://the-nut.sinaida.eu/sources.html#downloads) and [файлы для скачивания](https://the-nut.sinaida.eu/sources.ru.html#downloads) carry the catalogue’s usage terms.
+
+## Evidence and citation
+
+- The [catalogue](https://the-nut.sinaida.eu/sources.html) and [источники](https://the-nut.sinaida.eu/sources.ru.html) distinguish primary, scholarly, institutional, reference and press sources. Some works were consulted through an abstract, catalogue or review. Keep that qualification when citing.
+- The [bilingual bibliography](https://the-nut.sinaida.eu/data/references.json) contains the labelled entries. Each record has a shared id and an en and ru object. Each object gives the tier, entry URL, citation, external links and related passages. Follow the links to the original evidence. The export excludes the separate room, film and theatre lists.
+- Cite the relevant passage and the document consulted. For example, compare [letter 4634](https://the-nut.sinaida.eu/sources.html#l4634) and [letter 4643](https://the-nut.sinaida.eu/sources.html#l4643) before summarising Tchaikovsky’s views on crediting Dumas. See [how to cite](https://the-nut.sinaida.eu/rights.html#cite).
+- For disagreements between accounts see [disputed questions](https://the-nut.sinaida.eu/text.html#disputes) or [где источники расходятся](https://the-nut.sinaida.eu/text.ru.html#disputes). The illustrations and imagined scenes are interpretations.
+- Find [theatres around the world](https://the-nut.sinaida.eu/sources.html#map) or [театры по всему миру](https://the-nut.sinaida.eu/sources.ru.html#map). Country links use a land- prefix, as in [Canada](https://the-nut.sinaida.eu/sources.html#land-CAN). The list is incomplete. Treat search-only entries as leads. Distinguish an announced event from a documented performance and a performance date from a première.
+- In the catalogue HTML, `data-evidence="search"` means only a search result was available. `data-status="announced"` flags a planned event on a venue entry or one of its alternate versions. These labels can overlap. An unmarked listing still needs a source check before inferring that a performance took place.
+- The [suite, op. 71a](https://the-nut.sinaida.eu/sources.html#score) uses Langer’s four-hand arrangement edited by Sternberg (Schirmer, 1918). For the [ballet, op. 71, no. 14](https://the-nut.sinaida.eu/sources.html#adagio), cite Jurgenson’s 1892 orchestral edition, consulted in the 1951 Broude Brothers reprint (IMSLP #3572). Distinguish the printed music from the site's four-voice reduction, drawn notation and interactive ending. See [music credits and terms](https://the-nut.sinaida.eu/rights.html#music).
+
+## Further reading
+
+- [The study](https://the-nut.sinaida.eu/study.html), [Кабинет](https://the-nut.sinaida.eu/study.ru.html) and the [reading list](https://the-nut.sinaida.eu/study.html#shelf)
+- [Twelve plots side by side, including eight later stagings](https://the-nut.sinaida.eu/versions.html#plots) and [сюжеты](https://the-nut.sinaida.eu/versions.ru.html#plots)
+- [Roles and casts](https://the-nut.sinaida.eu/text.html#who-made-the-roles) and [роли и исполнители](https://the-nut.sinaida.eu/text.ru.html#who-made-the-roles)
+- [The godfather](https://the-nut.sinaida.eu/lens.html) and [Крёстный](https://the-nut.sinaida.eu/lens.ru.html)
+- [One evening](https://the-nut.sinaida.eu/evening.html) and [Один вечер](https://the-nut.sinaida.eu/evening.ru.html)
+- [The adagio](https://the-nut.sinaida.eu/adagio.html) and [Адажио](https://the-nut.sinaida.eu/adagio.ru.html)
+- [How it began to snow](https://the-nut.sinaida.eu/snowfall.html) and [Как пошёл снег](https://the-nut.sinaida.eu/snowfall.ru.html)
+- [One flight](https://the-nut.sinaida.eu/flight.html) and [Полёт](https://the-nut.sinaida.eu/flight.ru.html)
+- [Privacy](https://the-nut.sinaida.eu/privacy.html), [конфиденциальность](https://the-nut.sinaida.eu/privacy.ru.html) and [all canonical pages](https://the-nut.sinaida.eu/sitemap.xml)

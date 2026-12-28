@@ -1,7 +1,6 @@
+import { mix, smooth } from './math.js';
 // One crystal, its branches, the snow, the Earth: where everything stands at every moment of the scroll.
-const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
-export const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
-export const mix = (a, b, k) => a + (b - a) * k;
+export { mix, smooth };
 // a curve through [t, value] pairs that never overshoots
 const track = (...keys) => {
   const n = keys.length, d = keys.slice(1).map((k, i) => (k[1] - keys[i][1]) / (k[0] - keys[i][0]));

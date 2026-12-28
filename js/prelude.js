@@ -1,4 +1,5 @@
 // The night before the story: under a few stars the opening words come up, and snow settles on them.
+import { clamp, ease } from './math.js';
 import { power } from './power.js';
 import { air } from './air.js';
 
@@ -9,7 +10,6 @@ const STEP = 1.7, STAY = 3.2, LEAVE = 3.2;
 const busy = (el) => !!document.querySelector('dialog[open]') || !!el?.closest?.('header');
 const control = (el) => el?.closest?.('a, button');
 const KEYS = new Set([' ', 'Enter', 'ArrowDown', 'PageDown', 'Escape']);
-const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const rng = (s) => () => ((s = (s + 0x6d2b79f5) | 0), (s = Math.imul(s ^ (s >>> 15), 1 | s)), (s = (s + Math.imul(s ^ (s >>> 7), 61 | s)) ^ s), ((s ^ (s >>> 14)) >>> 0) / 4294967296);
 
 function makeCanvas(w, h) { const c = document.createElement('canvas'); c.width = Math.max(1, w | 0); c.height = Math.max(1, h | 0); return c; }
@@ -172,7 +172,6 @@ export function prelude(night, { calm, done, ready }) {
   let lastPush = -1e9, ptrX = 0, ptrY = 0, tPtrX = 0, tPtrY = 0, lastWheel = -1e9, lastTouch = -1e9, touchX = 0, touchY = 0, touching = false;
 
   const spSnow = sprite(32, 207, 220, 242, 0.44, 0.95), spGold = sprite(32, 255, 217, 166, 0.44, 0.95);
-  const spGlow = sprite(48, 255, 196, 120, 0.34, 0.85);
 
   function build(immediate) {
     W = innerWidth; H = innerHeight; dpr = power.light ? 1 : Math.min(devicePixelRatio || 1, 1.5);
@@ -195,8 +194,7 @@ export function prelude(night, { calm, done, ready }) {
       } else { leaveT += dt; }
       const damp = 1 - Math.exp(-3.2 * dt); ptrX += (tPtrX - ptrX) * damp; ptrY += (tPtrY - ptrY) * damp;
     }
-    const lu = leaving ? clamp(leaveT / 3, 0, 1) : 0, le = lu * lu * (3 - 2 * lu);
-    const invT = allWritten && !calm ? elapsed - invStart : 0, invMix = allWritten && !calm ? Math.min(1, invT) : 0;
+    const le = leaving ? ease(leaveT / 3) : 0;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
     // stars and a little snow in depth: the hand turns them, going on flies through them
     haze?.draw(calm ? 3 : performance.now() / 1000, [ptrX * 0.5, ptrY * 0.5], 1, calm ? 0 : deep * 0.12 + le * 0.9);
@@ -211,7 +209,7 @@ export function prelude(night, { calm, done, ready }) {
           if (wTime > (P_START[pi] ?? 0)) { const a = Math.max(0, 1 - leaveT / 0.9); if (a > 0.005) { ctx.globalAlpha = a; ctx.drawImage(canvases[pi], bx, by, bw, bh); } }
         } else {
           // a paragraph comes out of the dark whole, never in strips; the snow only settles on it
-          const a = clamp((wTime - (P_START[pi] ?? 0)) / (P_DUR * 0.8), 0, 1); setP(pi, a * a * (3 - 2 * a));
+          setP(pi, ease((wTime - (P_START[pi] ?? 0)) / (P_DUR * 0.8)));
         }
       }
       for (let i = 0; i < pts.n; i++) {

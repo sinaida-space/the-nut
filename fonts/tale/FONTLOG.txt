@@ -1,0 +1,15 @@
+FONTLOG for Stahlbaum Tale
+
+Stahlbaum Tale is the text typeface of The Nut (https://sinaida.eu), made to be
+read next to the tall and heavy Stahlbaum: Regular, Italic and Bold.
+
+Version 1.000, December 2026, Sinaida Krivchenko
+- Derived from Old Standard, 2011, The Old Standard Project Authors.
+- Hairlines are heavier, stems open a little towards both ends, ink fills the
+  corners and the edge is slightly uneven, as in a printed book.
+- Spacing is tighter.
+- Cyrillic ef is redrawn in the regular and the bold.
+- Latin with accents and Cyrillic for Russian, Ukrainian, Belarusian and
+  Bulgarian. Greek and historical letters are left out.
+- Stahlbaum Tale is a modified version. It is neither made nor endorsed by the
+  authors of Old Standard.

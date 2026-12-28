@@ -1,5 +1,8 @@
 tools
 .claude
+.agents
+.codex
+.aws
 .git
 .github
 .wrangler
@@ -9,6 +12,10 @@ worker.js
 .gitignore
 .DS_Store
 README.md
+REVIEW.md
+node_modules
+test-results
+playwright-report
 _*
 /_headers
 
@@ -16,6 +23,7 @@ _*
 /fonts/**/source/
 /data/far.json
 /data/theatres.json
+/data/catalogue-sources.json
 
 /adagio-specimen.html
 /css/deeper.css
@@ -37,7 +45,6 @@ _*
 /js/forms-worker.js
 /js/forms.js
 /js/gauze.js
-/js/guide.js
 /js/main.js
 /js/petals.js
 /js/props.js
@@ -63,3 +70,12 @@ _*
 /typefaces.html
 /variants.html
 /vendor/three/
+/dist/
+/package.json
+/package-lock.json
+/eslint.config.js
+/jsconfig.json
+/.prettierrc.json
+/.prettierignore
+/reports/
+/citation-report.txt
