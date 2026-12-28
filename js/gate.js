@@ -2,6 +2,7 @@
 import { veil } from './veil.js';
 import { air } from './air.js';
 import { quiet, power } from './power.js';
+import { covered, resumeOnReturn } from './entry-state.js';
 
 // The overture’s own pulse, in eighths of a bar: when each of the six letters leaves the floor.
 const BEAT = [0, 2, 3, 4, 6, 7], BAR = 8, EIGHTH = 0.27;
@@ -38,16 +39,18 @@ export function gate(door) {
   }
   function still() { paint(performance.now() + 9e3); }
   function run(now) {
-    if (!alive) return; waiting = 0;
+    waiting = 0;
+    if (!alive || covered()) { seen = 0; return; }
     // a slow machine gets a coarser canvas, once or twice
     if (seen && now - seen > 40 && ++slow === 24) { cloth.ease(); slow = -60; } seen = now;
     paint(now); if (!quiet.matches) waiting = requestAnimationFrame(run);
   }
   const wake = () => { if (alive && !waiting) waiting = requestAnimationFrame(run); };
+  const stopResume = resumeOnReturn(wake);
   measure(); wake(); document.fonts.ready.then(() => { if (!alive) return; cloth.forget(); measure(); });
   addEventListener('resize', measure); door.addEventListener('pointermove', move, { passive: true }); quiet.addEventListener('change', wake);
   const feel = (m) => { if (m === mood) return; mood = m; since = performance.now(); };
   for (const b of door.querySelectorAll('.choice button')) { for (const e of ['pointerenter', 'focus']) b.addEventListener(e, () => feel(b.value)); for (const e of ['pointerleave', 'blur']) b.addEventListener(e, () => { if (!door.matches('.going')) feel(''); }); }
   canvas.addEventListener('webglcontextlost', () => { alive = false; door.classList.remove('lit'); });
-  return { leave() { alive = false; cancelAnimationFrame(waiting); removeEventListener('resize', measure); quiet.removeEventListener('change', wake); canvas.width = canvas.height = 1; canvas.remove(); sheet.remove(); }, feel };
+  return { leave() { alive = false; cancelAnimationFrame(waiting); stopResume(); removeEventListener('resize', measure); quiet.removeEventListener('change', wake); canvas.width = canvas.height = 1; canvas.remove(); sheet.remove(); }, feel };
 }

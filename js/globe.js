@@ -13,28 +13,15 @@ const onSheet = ([lon, lat]) => { const t = Math.asin(M * Math.sin(lat)), l = ((
 const onEarth = ([x, y]) => { const h = TOP - y / UNIT; let t = h / A[0]; for (let i = 0; i < 6; i++) t -= (rise(t) - h) / slope(t); return [(x - 500) / UNIT * M * slope(t) / Math.cos(t) + MID, Math.asin(Math.sin(t) / M)]; };
 const toward = ([lon, lat]) => [Math.cos(lat) * Math.sin(lon), Math.sin(lat), Math.cos(lat) * Math.cos(lon)];
 
-export async function atlas({ $, $$, make, globe, canvas, surface, paint, chosen, dive }) {
-  const [world, list, places] = await Promise.all(['world', 'countries', 'places'].map((u) => fetch(`data/${u}${ru && u !== 'world' ? '.ru' : ''}.json`).then((r) => r.json())));
+export async function atlas({ $, make, globe, canvasFor, surface, paint, chosen, dive }) {
+  const load = (u) => fetch(`data/${u}${ru && u !== 'world' ? '.ru' : ''}.json`).then((r) => r.json());
+  const [world, list, places] = await Promise.all([surface() ? load('world') : null, load('countries'), load('places')]);
   const by = new Map(list.map((c) => [c.id, c])), card = $('#country'), ball = $('#ball');
   const home = new Map(list.flatMap((c) => (c.stories ?? []).map((s) => [s.head, c])));
   // a town with a story shines where it stands; a country without one shines at its middle
   const lights = places.map((p) => ({ id: p.head, at: [p.lon * RAD, p.lat * RAD], place: p, country: home.get(p.head), shine: 1 }));
   const told = new Set(lights.map((l) => l.country));
-  for (const c of list) if (SHINE[c.level] && !told.has(c) && world.shapes[c.id]) lights.push({ id: c.id, at: onEarth(world.shapes[c.id].at), country: c, shine: SHINE[c.level] });
-
-  // red holds the snow, green the lights
-  const wide = innerWidth < 700 ? 2048 : 3072, k = wide / world.w, sheet = Object.assign(document.createElement('canvas'), { width: wide, height: Math.round(world.h * k) });
-  const ctx = sheet.getContext('2d');
-  ctx.fillStyle = '#000'; ctx.fillRect(0, 0, sheet.width, sheet.height); ctx.setTransform(k, 0, 0, k, 0, 0);
-  ctx.fillStyle = ctx.strokeStyle = '#f00'; ctx.lineWidth = 0.7; ctx.lineJoin = 'round';
-  for (const s of Object.values(world.shapes)) { const path = new Path2D(s.d); ctx.fill(path); ctx.stroke(path); }
-  ctx.globalCompositeOperation = 'lighter';
-  for (const l of lights) {
-    const [x, y] = onSheet(l.at), r = 2.6 + 2.8 * l.shine, glow = ctx.createRadialGradient(x, y, 0, x, y, r);
-    for (const [stop, a] of [[0, 1], [0.16, 0.8], [0.34, 0.26], [0.65, 0.07], [1, 0]]) glow.addColorStop(stop, `rgba(0,255,0,${a * l.shine})`);
-    ctx.fillStyle = glow; ctx.fillRect(x - r, y - r, 2 * r, 2 * r);
-  }
-  const wrap = () => { surface()?.wrap(sheet, UNIT * k, TOP); paint(); };
+  for (const c of list) if (SHINE[c.level] && !told.has(c) && world?.shapes[c.id]) lights.push({ id: c.id, at: onEarth(world.shapes[c.id].at), country: c, shine: SHINE[c.level] });
 
   const proof = (sources) => make('ul', { className: 'proof' }, ...sources.map((s) => make('li', {}, make('b', { textContent: `${say(KIND[s.kind] ?? 'Source')}${s.lang === (ru ? 'ru' : 'en') ? '' : ru ? `, ${tongue.of(s.lang)}` : `, in ${tongue.of(s.lang)}`}. ` }), `${s.cite} `, make('a', { href: s.url, ariaLabel: `${say('Open')}: ${s.cite}`, textContent: say('Open') }))));
   const plain = (t) => (t ?? '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
@@ -62,13 +49,28 @@ export async function atlas({ $, $$, make, globe, canvas, surface, paint, chosen
   }
   // a country chosen from the index opens at once, and the globe turns to it behind the page
   const country = (id) => { if (!by.has(id)) return; const l = lights.find((q) => q.country === by.get(id)) ?? { country: by.get(id), at: globe.turn, shine: 0 }; choose(l); read(l); };
+  if (!world) return { country };
+
+  // Only a working renderer needs coastlines and a texture for the light map.
+  const wide = innerWidth < 700 ? 2048 : 3072, k = wide / world.w, sheet = Object.assign(document.createElement('canvas'), { width: wide, height: Math.round(world.h * k) });
+  const ctx = sheet.getContext('2d');
+  ctx.fillStyle = '#000'; ctx.fillRect(0, 0, sheet.width, sheet.height); ctx.setTransform(k, 0, 0, k, 0, 0);
+  ctx.fillStyle = ctx.strokeStyle = '#f00'; ctx.lineWidth = 0.7; ctx.lineJoin = 'round';
+  for (const s of Object.values(world.shapes)) { const path = new Path2D(s.d); ctx.fill(path); ctx.stroke(path); }
+  ctx.globalCompositeOperation = 'lighter';
+  for (const l of lights) {
+    const [x, y] = onSheet(l.at), r = 2.6 + 2.8 * l.shine, glow = ctx.createRadialGradient(x, y, 0, x, y, r);
+    for (const [stop, a] of [[0, 1], [0.16, 0.8], [0.34, 0.26], [0.65, 0.07], [1, 0]]) glow.addColorStop(stop, `rgba(0,255,0,${a * l.shine})`);
+    ctx.fillStyle = glow; ctx.fillRect(x - r, y - r, 2 * r, 2 * r);
+  }
+  const wrap = () => { surface()?.wrap(sheet, UNIT * k, TOP); paint(); };
 
   // turned by hand, it stirs its own glitter; a touch without a drag goes to the nearest light
   let hold = null;
   ball.addEventListener('pointerdown', (e) => { hold = { x: e.clientX, y: e.clientY, turn: [...globe.turn], far: 0 }; ball.setPointerCapture(e.pointerId); });
   ball.addEventListener('pointermove', (e) => {
     if (!hold) return;
-    const r = (surface()?.look.ball?.[2] ?? 0.4) * canvas.clientHeight, dx = (e.clientX - hold.x) / r, dy = (e.clientY - hold.y) / r;
+    const r = (surface()?.look.ball?.[2] ?? 0.4) * canvasFor().clientHeight, dx = (e.clientX - hold.x) / r, dy = (e.clientY - hold.y) / r;
     hold.far = Math.max(hold.far, Math.hypot(dx, dy) * r);
     if (hold.far < 5) return;
     globe.want = null; globe.spin = 0;
@@ -81,14 +83,13 @@ export async function atlas({ $, $$, make, globe, canvas, surface, paint, chosen
     const still = hold && hold.far < 5, shape = surface()?.look.ball;
     hold = null;
     if (!still || !shape) return;
-    const w = canvas.clientWidth, h = canvas.clientHeight, edge = canvas.getBoundingClientRect(), x = ((e.clientX - edge.left - w / 2) / h - shape[0]) / shape[2], y = (0.5 - (e.clientY - edge.top) / h - shape[1]) / shape[2], [lon, lat] = globe.turn;
+    const canvas = canvasFor(), w = canvas.clientWidth, h = canvas.clientHeight, edge = canvas.getBoundingClientRect(), x = ((e.clientX - edge.left - w / 2) / h - shape[0]) / shape[2], y = (0.5 - (e.clientY - edge.top) / h - shape[1]) / shape[2], [lon, lat] = globe.turn;
     const near = lights.map((l) => {
       const v = toward([l.at[0] - lon, l.at[1]]), up = v[1] * Math.cos(lat) - v[2] * Math.sin(lat), front = v[2] * Math.cos(lat) + v[1] * Math.sin(lat);
       return [front > 0.05 ? Math.hypot(v[0] - x, up - y) * shape[2] * h : 1e9, l];
     }).sort((a, b) => a[0] - b[0])[0];
     if (near[0] < 44) choose(near[1]);
   });
-  for (const b of $$('[data-land]')) b.addEventListener('click', () => { const d = b.closest('dialog'); d.addEventListener('close', () => country(b.dataset.land), { once: true }); d.close(); });
   wrap();
-  return wrap;
+  return { country, wrap };
 }

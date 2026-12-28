@@ -1,10 +1,12 @@
+import { linkProgram } from './program.js';
+import { smooth, cross } from './math.js';
 // A model theatre with baked light, and one camera that never cuts. The path lives in flight-path.js.
-import { ROOM, BALL, STILLS, SMALL, GLASS, ICE, path, stand, shell } from './flight-path.js';
+import { ROOM, BALL, SMALL, GLASS, ICE, path, stand, shell } from './flight-path.js';
 
-const rad = Math.PI / 180, canvas = document.querySelector('#flight');
-const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+const rad = Math.PI / 180;
+
 const sub = (a, b) => a.map((v, i) => v - b[i]), dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+
 const norm = (a) => { const l = Math.hypot(...a) || 1; return a.map((v) => v / l); };
 const times = (a, b) => { const o = new Float64Array(16); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) for (let k = 0; k < 4; k++) o[c * 4 + r] += a[k * 4 + r] * b[c * 4 + k]; return o; };
 
@@ -352,9 +354,7 @@ export async function flight(canvas, home = 'media/flight/') {
   const light = Object.fromEntries(pictures.map((t, i) => [names[i], t]));
 
   const program = (v, f) => {
-    const p = gl.createProgram();
-    for (const [kind, text] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]]) { const s = gl.createShader(kind); gl.shaderSource(s, text); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(s) + text.split('\n').slice(0, 3)); gl.attachShader(p, s); }
-    gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(p));
+    const p = linkProgram(gl, v, f);
     const at = {}; for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i++) { const u = gl.getActiveUniform(p, i); at[u.name.replace('[0]', '')] = [gl.getUniformLocation(p, u.name), u.type]; }
     // one setter for every kind of value; names a shader does not use are skipped
     return (values) => { gl.useProgram(p); let unit = 0; for (const n in at) { const v = values[n], [l, type] = at[n]; if (type === gl.SAMPLER_2D || type === gl.SAMPLER_CUBE) { gl.activeTexture(gl.TEXTURE0 + unit); if (v !== undefined) gl.bindTexture(type === gl.SAMPLER_2D ? gl.TEXTURE_2D : gl.TEXTURE_CUBE_MAP, v); gl.uniform1i(l, unit++); continue; } if (v === undefined) continue; type === gl.FLOAT ? gl.uniform1f(l, v) : type === gl.FLOAT_VEC2 ? gl.uniform2fv(l, v) : type === gl.FLOAT_VEC3 ? gl.uniform3fv(l, v) : type === gl.FLOAT_VEC4 ? gl.uniform4fv(l, v) : gl.uniformMatrix4fv(l, false, v); } };
@@ -406,7 +406,7 @@ export async function flight(canvas, home = 'media/flight/') {
   });
   const texture = (w, h, format, levels = 1) => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texStorage2D(gl.TEXTURE_2D, levels, format, w, h); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, levels > 1 ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); return t; };
   const target = (w, h, samples, levels = 1) => {
-    const t = texture(w, h, gl.RGBA16F, levels), f = gl.createFramebuffer(), kept = [t]; gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
+    const t = texture(w, h, gl.RGBA16F, levels), f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
     const out = { t, f, w, h, draw: f, levels, buffers: [] };
     if (samples !== undefined) {
       if (samples) { out.draw = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, out.draw); const c = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, c); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, samples, gl.RGBA16F, w, h); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, c); out.buffers.push(c); }
@@ -418,7 +418,7 @@ export async function flight(canvas, home = 'media/flight/') {
   };
 
   // ---------- the camera as the shaders see it
-  const eyeOf = (k, ratio, time = 0) => {
+  const eyeOf = (k, ratio) => {
     const c = stand(k, ratio), gaze = c.out.map((v) => -v); let side = norm(cross(gaze, Math.abs(gaze[2]) > 0.9999 ? [-Math.cos(k.turn * rad), -Math.sin(k.turn * rad), 0] : [0, 0, 1])), up = cross(side, gaze);
     const a = k.roll * rad, s = side.map((v, i) => v * Math.cos(a) + up[i] * Math.sin(a)), u = up.map((v, i) => v * Math.cos(a) - side[i] * Math.sin(a));
     return lensOf(c.eye, gaze, s, u, Math.tan(k.lens * rad / 2), ratio, c.far, k);
@@ -442,7 +442,7 @@ export async function flight(canvas, home = 'media/flight/') {
   let width = 0, height = 0, film, other, soft, bloom, pool, blank = null, scale = 1, round = null, past = null, melt = 0;
 
   // everything that stands in the room, for one camera
-  function world(cam, out, time, { t = 0, clip = 0, light: lamps = true, mirror = 0, bare = false, portal = null, ball = null, pooled = null, box = null } = {}) {
+  function world(cam, out, time, { t = 0, clip = 0, light: lamps = true, bare = false, portal = null, ball = null, pooled = null, box = null } = {}) {
     gl.bindFramebuffer(gl.FRAMEBUFFER, out.draw); gl.viewport(0, 0, out.w, out.h);
     if (box) { gl.enable(gl.SCISSOR_TEST); gl.scissor(...box); }
     gl.depthMask(true); gl.enable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.clearColor(0, 0, 0, 100); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
@@ -513,7 +513,7 @@ export async function flight(canvas, home = 'media/flight/') {
     if (!round) lookRound();
     // the hand is steady while the eye goes through the ice
     const calm = t < through ? 1 - smooth(0.50, 0.555, t) : smooth(through, through + 0.05, t), ratio = width / height, sway = (k) => { const s = Math.min(1, 1 / Math.sqrt(k.tall * 0.4 + 0.4)) * calm; return { ...k, turn: k.turn + hand[0] * 4 * calm + 0.7 * s * Math.sin(time * 0.23), lift: Math.min(89.5, k.lift + hand[1] * -2.5 * calm + 0.5 * s * Math.sin(time * 0.31)), roll: k.roll + 0.3 * calm * Math.sin(time * 0.19) }; };
-    const first = t < through, cam = eyeOf(sway(first ? room(t) : glassy(t)), ratio); let shown = cam, out = film;
+    const first = t < through, cam = eyeOf(sway(first ? room(t) : glassy(t)), ratio); let shown = cam;
     if (first) {
       const seen = t > 0.53;
       const next = seen && shrink(eyeOf(glassy(Math.max(0.56, t)), ratio)); if (seen) world(next, other, time, { box: around(cam, ICE.at, ICE.r * 0.75) });

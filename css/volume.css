@@ -29,7 +29,7 @@
   border-radius: 4px;
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
   color: #f4efe9;
-  font: 400 0.95rem/1.3 'Old Standard', Georgia, serif;
+  font: 400 0.95rem/1.3 Tale, 'Old Standard', Georgia, serif;
   font-size-adjust: 0.5;
   font-variant: normal;
   letter-spacing: 0;
@@ -40,7 +40,7 @@
 .volume-panel[hidden] { display: none; }
 .volume-panel label {
   display: block; margin: 0 0 0.1rem;
-  font: 400 0.9rem/1.2 'Old Standard', Georgia, serif;
+  font: 400 0.9rem/1.2 Tale, 'Old Standard', Georgia, serif;
   font-size-adjust: 0.5;
   font-variant: normal;
   color: #f4efe9; opacity: 0.86;

@@ -1,0 +1,161 @@
+{
+  "identity": {
+    "section": "permissions",
+    "credit": "The Nut · Sinaida Krivchenko",
+    "terms": "No general reuse licence for project artwork.",
+    "sha256": "7a322ce8e3c61a0e4202fb9ae35b7936c53be39dd64d463f9045d73b0d743d6e"
+  },
+  "fonts/oldstandard": {
+    "section": "fonts",
+    "credit": "The Old Standard Project Authors",
+    "terms": "fonts/oldstandard/OFL.txt",
+    "sources": [
+      "fonts/oldstandard/OFL.txt"
+    ],
+    "sha256": "7eeb1b155e6a4a36d576e7abe96743ce486b452e343e2f912fd32d4be992642a"
+  },
+  "fonts/stahlbaum": {
+    "section": "fonts",
+    "credit": "Sinaida Krivchenko, after Astigmatic and The Imbue Project Authors",
+    "terms": "fonts/stahlbaum/OFL.txt",
+    "sources": [
+      "fonts/stahlbaum/OFL.txt"
+    ],
+    "sha256": "86db23de86985c448573ec6df41aee57e8db7ea2b85758f058423f7e72d5f20d"
+  },
+  "fonts/tale": {
+    "section": "fonts",
+    "credit": "Sinaida Krivchenko, after The Old Standard Project Authors",
+    "terms": "fonts/tale/OFL.txt",
+    "sources": [
+      "fonts/tale/OFL.txt"
+    ],
+    "sha256": "12b1b45d078de987c02966b41c11a752f0655f7ad33e5ed4f3f37a2fe342a708"
+  },
+  "media/bauble": {
+    "section": "permissions",
+    "credit": "The Nut · Sinaida Krivchenko",
+    "terms": "No general reuse licence for project artwork.",
+    "sha256": "ee85d8ed7fa201bc75ec1f1992f689c4e258cbbfa603459bfd51eab89cdb5b0a"
+  },
+  "media/bow": {
+    "section": "permissions",
+    "credit": "The Nut · Sinaida Krivchenko",
+    "terms": "No general reuse licence for project artwork.",
+    "sha256": "bb3c6fb356ac5adc158a30d8a5968847ed211179dd82d27b775e0dae6066e043"
+  },
+  "media/breath": {
+    "section": "permissions",
+    "credit": "The Nut · Sinaida Krivchenko",
+    "terms": "No general reuse licence for project artwork.",
+    "sha256": "d06ef6dd76f601380849014035f26a80f2529d09a54e7278eed833a349bda583"
+  },
+  "media/candles": {
+    "section": "permissions",
+    "credit": "The Nut · Sinaida Krivchenko",
+    "terms": "No general reuse licence for project artwork.",
+    "sha256": "940783e663966c077901a0bfe23d1bd4d11e25ebd46d1ac278a27c27a148d0aa"
+  },
+  "media/chest": {
+    "section": "images",
+    "credit": "The Nut · Sinaida Krivchenko",
+    "terms": "See the museum record for the original. Project artwork has separate terms.",
+    "sources": [
+      "https://www.clevelandart.org/art/1999.211"
+    ],
+    "sha256": "7ac71f3ddbb1ffe00cfa555ead1465ffac601b0a97066f17637b8473d8ded540"
+  },
+  "media/evening": {
+    "section": "permissions",
+    "credit": "The Nut · Sinaida Krivchenko",
+    "terms": "No general reuse licence for project artwork.",
+    "sha256": "7b6fec4213b1eff959e78aa06cf3e23a85c9a83f9fdcbed0bf81d1b05c035ead"
+  },
+  "media/flight": {
+    "section": "permissions",
+    "credit": "The Nut · Sinaida Krivchenko",
+    "terms": "No general reuse licence for project artwork.",
+    "sha256": "70722fe08d05db6e59009d412b9edec998a06e0525a6649dbedccc81f3cbc63e"
+  },
+  "media/frost": {
+    "section": "permissions",
+    "credit": "The Nut · Sinaida Krivchenko",
+    "terms": "No general reuse licence for project artwork.",
+    "sha256": "137325c3f0ba1da0b0c556080903f6b96447d9751436fb618fd7513743b62fbd"
+  },
+  "media/house": {
+    "section": "permissions",
+    "credit": "The Nut · Sinaida Krivchenko",
+    "terms": "No general reuse licence for project artwork.",
+    "sha256": "5d368780e99f41706389eb131d645ff4b10cc29cbc77d8d90a914fba8a5a4e8a"
+  },
+  "media/lens": {
+    "section": "permissions",
+    "credit": "The Nut · Sinaida Krivchenko",
+    "terms": "No general reuse licence for project artwork.",
+    "sha256": "f2555cd9c44b0bf5ea91f64db072cfdfe7f981427a4cdb7555d8042dacf4c12d"
+  },
+  "media/nut": {
+    "section": "permissions",
+    "credit": "The Nut · Sinaida Krivchenko",
+    "terms": "No general reuse licence for project artwork.",
+    "sha256": "4a0cbf04946e2dfbb27393d5e999c1a535521ee56efc5d49e59f08e98f6f7f55"
+  },
+  "media/orbit": {
+    "section": "permissions",
+    "credit": "The Nut · Sinaida Krivchenko",
+    "terms": "No general reuse licence for project artwork.",
+    "sha256": "4b693246c4989cdc65377a5b2b28c803797c7e95693a54f46ae1307dae314409"
+  },
+  "media/papers": {
+    "section": "permissions",
+    "credit": "The Nut · Sinaida Krivchenko",
+    "terms": "No general reuse licence for project artwork.",
+    "sha256": "ec8d89ea95af4afc2889802d2ab2d51c93bc1db026528512d538f6936a2e7861"
+  },
+  "media/snowfall": {
+    "section": "permissions",
+    "credit": "The Nut · Sinaida Krivchenko",
+    "terms": "No general reuse licence for project artwork.",
+    "sha256": "2fae6acde8a14972729e439f7a9f244ef15ceb8354319f01b8eaa222bb2fd623"
+  },
+  "media/sound": {
+    "section": "music",
+    "credit": "The Nut · Sinaida Krivchenko",
+    "terms": "No general reuse licence for the pencil recording.",
+    "sha256": "f1808690305fb2b21169ae6eea12944ce574c79950dcb8379df2b4398bcb75bd"
+  },
+  "media/stage": {
+    "section": "permissions",
+    "credit": "The Nut · Sinaida Krivchenko",
+    "terms": "No general reuse licence for project artwork.",
+    "sha256": "91c76c33679a671da3dd465dfc3a59be2421f8aa8299d086e74cdd515dfdc494"
+  },
+  "media/study": {
+    "section": "permissions",
+    "credit": "The Nut · Sinaida Krivchenko",
+    "terms": "No general reuse licence for project artwork.",
+    "sha256": "35c37e2feb0e3fc649f00492fc22daa35e30cc957595314dfb8352e7c944d9ee"
+  },
+  "media/toy": {
+    "section": "images",
+    "credit": "The Nut · Sinaida Krivchenko",
+    "terms": "See the museum record for the original. Project artwork has separate terms.",
+    "sources": [
+      "https://www.nga.gov/artworks/28745-nutcracker"
+    ],
+    "sha256": "c3f752f711266b8e3e7e6899ef746cbd25f720ce4c3df1b46f28277715d25a25"
+  },
+  "media/tulle": {
+    "section": "permissions",
+    "credit": "The Nut · Sinaida Krivchenko",
+    "terms": "No general reuse licence for project artwork.",
+    "sha256": "960c1c7bde2247c29947571d899cc5c0d663e66bd1f48f6eebaf0905db788699"
+  },
+  "media/waltz": {
+    "section": "permissions",
+    "credit": "The Nut · Sinaida Krivchenko",
+    "terms": "No general reuse licence for project artwork.",
+    "sha256": "909f80bfe7899867b6b0aed0985b418af867ddd91a6c4d07e17030dd7a97d756"
+  }
+}

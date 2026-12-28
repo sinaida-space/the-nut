@@ -1,0 +1,24 @@
+{
+  "compilerOptions": {
+    "target": "ES2023",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "allowJs": true,
+    "checkJs": true,
+    "strict": true,
+    "noEmit": true,
+    "types": []
+  },
+  "include": [
+    "js/bookmark.js",
+    "js/frames.js",
+    "js/math.js",
+    "js/power.js",
+    "js/program.js",
+    "js/sections.js",
+    "js/story-dom.js",
+    "js/story-frames.js",
+    "js/story-position.js"
+  ]
+}

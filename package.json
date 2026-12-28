@@ -1,0 +1,30 @@
+{
+  "name": "the-nut",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "generate": "python3 tools/check-site.py --write",
+    "lint": "eslint js tools worker.js && tsc -p jsconfig.json && prettier --check .",
+    "test": "python3 tools/check-site.py && node --test tools/*.test.mjs && python3 -m unittest discover -s tools",
+    "test:reader": "node tools/check-reader.mjs",
+    "test:story": "TEST_ENGINE=chromium TEST_WEBGL=1 node tools/check-story.mjs",
+    "test:visual": "node tools/check-visual.mjs",
+    "profile:mobile": "node tools/profile-mobile.mjs",
+    "release": "python3 tools/release.py",
+    "check:links": "python3 tools/check-links.py",
+    "test:engines": "TEST_ENGINE=webkit node tools/check-engines.mjs && TEST_ENGINE=firefox node tools/check-engines.mjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "axe-core": "4.14.1",
+    "eslint": "10.17.0",
+    "globals": "17.15.1",
+    "playwright": "1.57.0",
+    "pngjs": "7.0.0",
+    "prettier": "3.7.4",
+    "typescript": "5.9.3"
+  }
+}

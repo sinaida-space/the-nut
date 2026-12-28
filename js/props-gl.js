@@ -1,10 +1,11 @@
+import { cross, mix, smooth } from './math.js';
 // The room shared by the papers and the petals: one lamp with a soft shadow, a floor of dark boards,
 // haze in the beam, a shallow lens and film grain.
 import { ru } from './words.js';
 import { cinema } from './cinema.js';
 export const PRINT = '"Nut Print", Didot, "Bodoni 72", serif';
-// the fat face of the nineteenth century, Abril Fatface under the Open Font License; Old Standard Bold carries the Russian letters
-export const printed = async () => { const f = new FontFace('Nut Print', `url(${new URL(ru ? '../fonts/oldstandard/OldStandard-Bold-v1.woff2' : '../fonts/papers/fatface-v1.woff2', import.meta.url)})`); try { document.fonts.add(await f.load()); } catch { /* the next serif in the list prints the page */ } };
+// the fat face of the nineteenth century, drawn from Imbue; Old Standard Bold carries the Russian letters
+export const printed = async () => { const f = new FontFace('Nut Print', `url(${new URL(ru ? '../fonts/oldstandard/OldStandard-Bold-v1.woff2' : '../fonts/stahlbaum/StahlbaumGazette-1.000.woff2', import.meta.url)})`); try { document.fonts.add(await f.load()); } catch { /* the next serif in the list prints the page */ } };
 
 export const LIGHT = `
 uniform mat4 lampView;
@@ -104,9 +105,8 @@ void main() {
   o = vec4(c, 1.);
 }`;
 
-export const mix = (a, b, t) => a + (b - a) * t;
-export const smooth = (a, b, x) => { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
-const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+export { mix, smooth };
+
 export const norm = (a) => { const l = Math.hypot(...a) || 1; return a.map((v) => v / l); };
 export function times(a, b) { const m = new Float32Array(16); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) for (let k = 0; k < 4; k++) m[c * 4 + r] += a[k * 4 + r] * b[c * 4 + k]; return m; }
 export function look(eye, at, up, half, aspect, shift = [0, 0], near = 0.15, far = 14) {

@@ -1,0 +1,29 @@
+:root { color-scheme: dark; }
+* { box-sizing: border-box; }
+html { background: #0b1526; -webkit-text-size-adjust: 100%; }
+body { margin: 0; color: #f4efe9; font: 400 18px/1.7 Tale, 'Old Standard', Georgia, serif; overflow-x: clip; }
+#flight { position: fixed; inset: 0; width: 100%; height: 100vh; height: 100lvh; opacity: 0; transition: opacity 1.8s; }
+.ready #flight { opacity: 1; }
+#way { height: 2200vh; }
+main { position: fixed; inset: 0; pointer-events: none; }
+main section { position: absolute; inset: auto clamp(20px, 4vw, 64px) clamp(28px, 7vh, 72px); opacity: 0; max-width: 34rem; }
+main section::before { content: ''; position: absolute; z-index: -1; inset: -6rem -10rem -8rem -8rem; background: radial-gradient(closest-side, rgba(6, 10, 26, 0.72), rgba(6, 10, 26, 0.4) 50%, transparent); }
+html:not(.projecting) main section::before { content: none; }
+h1, h2 { margin: 0; font-weight: 700; letter-spacing: -0.04em; line-height: 0.98; text-wrap: balance; text-shadow: 0 0 40px rgba(4, 8, 20, 0.6); }
+h1 { font-size: clamp(3rem, 7vw, 6.4rem); }
+h2 { font-size: clamp(1.9rem, 3.6vw, 3.4rem); }
+p { margin: 0.8rem 0 0; max-width: 27em; text-wrap: pretty; text-shadow: 0 0 18px rgba(4, 8, 20, 0.9), 0 0 3px rgba(4, 8, 20, 0.6); }
+html:not(.projecting) #flight, html:not(.projecting) #way { display: none; }
+html:not(.projecting) main { position: static; pointer-events: auto; padding: 6rem clamp(20px, 4vw, 64px); }
+html:not(.projecting) main section { position: static; opacity: 1; visibility: visible; margin: 0 0 4rem; }
+
+main { overflow-wrap: anywhere; }
+main a { color: inherit; text-underline-offset: 0.2em; display: inline-block; padding-block: 0.5rem; pointer-events: auto; }
+.projecting .description, html:not(.projecting) .still { display: none; }
+html:not(.projecting) main section { margin-inline: auto; }
+html:not(.projecting) main section:nth-child(2)::after,
+html:not(.projecting) main section:nth-child(4)::after {
+  content: ''; display: block; margin-top: 1.5rem; aspect-ratio: 16 / 9;
+  background: url('../media/nut/024.webp') center / cover;
+}
+html:not(.projecting) main section:nth-child(4)::after { background-image: url('../media/breath/snow.webp'); }

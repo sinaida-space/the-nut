@@ -1,9 +1,10 @@
 // Every sound of the snow, made in the browser from noise and sine waves and placed around the listener. No recording is used.
 // The next scene is heard a moment before it is seen, so the ear leads the eye across the join.
+import { clamp } from './math.js';
 import { CUT, when, smooth, EARLY, LATER } from './snowfall-path.js';
 import { PIECES } from './score.js';
 import { pieces } from './snowfall.js';
-const hz = (n) => 440 * 2 ** ((n - 69) / 12), clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const hz = (n) => 440 * 2 ** ((n - 69) / 12);
 // the six early stagings climb a chord that stays open; New York closes it
 const STEPS = [62, 66, 69, 73, 74, 78], ICE = [74, 78, 81, 85, 86, 90, 93, 97, 98, 102];
 

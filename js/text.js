@@ -1,22 +1,51 @@
-// The text version: how the topics of a chapter stand on the grid.
-import { start } from './walk.js';
-const chapters = [...document.querySelectorAll('.chapter')].map((room) => ({ track: room.querySelector('.track'), topics: [...room.querySelectorAll('.topic')] }));
-start((on = true) => {
-  if (!on) for (const c of chapters) { c.track.append(...c.topics); for (const p of c.track.querySelectorAll('.pair')) p.remove(); for (const t of c.topics) { t.style.width = ''; t.querySelector('.body').style = ''; } }
-  else {
-    for (const c of chapters) {
-      const s = getComputedStyle(c.topics[0].querySelector('.body')), gap = parseFloat(s.columnGap), col = parseFloat(s.columnWidth) + gap, half = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--m')) * 3 + parseFloat(getComputedStyle(document.documentElement).fontSize) * 3.5;
-      // two short topics share one column, each in its own half of the page
-      const box = Object.assign(document.createElement('div'), { className: 'pair' }); c.track.append(box);
-      const short = c.topics.map((t) => { const from = t.nextSibling; box.append(t); const h = t.offsetHeight ? t.lastElementChild.getBoundingClientRect().bottom - t.getBoundingClientRect().top : 1e9; c.track.insertBefore(t, from); return h < half; }); box.remove();
-      for (let i = 0; i < c.topics.length; i++) if (short[i] && short[i + 1]) { const p = box.cloneNode(); c.topics[i].before(p); p.append(c.topics[i], c.topics[++i]); }
-      for (const t of c.topics) if (!t.closest('.pair')) {
-        const body = t.querySelector('.body'), head = t.querySelector('h3'); t.style.width = `${col}px`; head?.classList.remove('loud');
-        let columns = Math.max(1, Math.round((body.scrollWidth + gap) / col)); const fits = (n) => { body.style.columns = `${n} auto`; body.style.width = `${n * col - gap}px`; return body.scrollWidth <= body.clientWidth + 2; };
-        while (columns > 1 && fits(columns - 1)) columns--; while (!fits(columns) && columns < 60) columns++;
-        const wide = Math.max(columns, head && head.textContent.length > 3 ? 2 : 1); t.style.width = `${wide * col}px`;
-        if (head && (head.textContent.length < 5 || head.textContent.length * 0.36 * Math.min(innerWidth * 0.07, half / 3 * 1.35) < wide * col * 0.92)) head.classList.add('loud');
-      }
-    }
-  }
-});
+// Keep the native scroll position, fragment navigation, find-in-page and history restoration.
+import { bookmark } from './bookmark.js';
+import { contents } from './contents.js';
+import { trackSections } from './sections.js';
+
+const chapters = [...document.querySelectorAll('.chapter')];
+const doors = chapters.map((chapter) => document.querySelector(`#map a[href="#${chapter.id}"]`));
+const main = document.querySelector('main');
+const { progress } = contents(main, doors);
+
+bookmark();
+const meter = document.createElement('div');
+meter.setAttribute('role', 'progressbar');
+meter.ariaLabel = document.documentElement.lang === 'ru' ? 'Прочитано' : 'Reading progress';
+meter.className = 'reading-progress';
+document.body.append(meter);
+
+let frame;
+const fraction = (distance, length) => Math.max(0, Math.min(1, distance / Math.max(1, length)));
+function show() {
+  frame = 0;
+  const y = scrollY,
+    h = innerHeight;
+  const { bottom } = position(main);
+  const i = chapters.findLastIndex((chapter) => position(chapter).top <= y + h * 0.3);
+  meter.toggleAttribute('hidden', i < 0);
+  if (i < 0) return progress(null, false, bottom - y);
+  const start = position(chapters[0]).top;
+  const end = position(chapters.at(-1)).bottom;
+  const value = fraction(y - start, end - start - h);
+  meter.style.transform = `scaleX(${value})`;
+  const percent = String(Math.round(value * 100));
+  if (meter.getAttribute('aria-valuenow') !== percent) meter.setAttribute('aria-valuenow', percent);
+  const { top, height } = position(chapters[i]);
+  progress({ i, t: fraction(y - top, height - h * 0.7) }, false, bottom - y);
+}
+const once = () => {
+  frame ||= requestAnimationFrame(show);
+};
+addEventListener('scroll', once, { passive: true });
+const { position } = trackSections(main, once);
+
+// A heading is also its permanent link, useful for citing an individual passage.
+for (const heading of document.querySelectorAll('h3[id], h4[id]')) {
+  if (heading.querySelector('a')) continue;
+  const link = document.createElement('a');
+  link.href = '#' + heading.id;
+  link.append(...heading.childNodes);
+  heading.append(link);
+}
+show();

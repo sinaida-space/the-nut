@@ -1,0 +1,230 @@
+/* Stahlbaum Tale, cut by script: a page loads only the letters it uses */
+@font-face {
+  font-family: Tale;
+  src: url('../fonts/tale/StahlbaumTale-Regular-1.000-latin.woff2') format('woff2');
+  font-display: swap;
+  unicode-range: U+20-FF, U+152-153, U+2009-203F, U+20AC, U+2122;
+}
+@font-face {
+  font-family: Tale;
+  src: url('../fonts/tale/StahlbaumTale-Regular-1.000-ext.woff2') format('woff2');
+  font-display: swap;
+  unicode-range: U+100-151, U+154-3FF, U+2190-2212;
+}
+@font-face {
+  font-family: Tale;
+  src: url('../fonts/tale/StahlbaumTale-Regular-1.000-cyrillic.woff2') format('woff2');
+  font-display: swap;
+  unicode-range: U+400-45F, U+490-491, U+2116;
+}
+@font-face {
+  font-family: Tale;
+  src: url('../fonts/tale/StahlbaumTale-Italic-1.000-latin.woff2') format('woff2');
+  font-style: italic;
+  font-display: swap;
+  unicode-range: U+20-FF, U+152-153, U+2009-203F, U+20AC, U+2122;
+}
+@font-face {
+  font-family: Tale;
+  src: url('../fonts/tale/StahlbaumTale-Italic-1.000-ext.woff2') format('woff2');
+  font-style: italic;
+  font-display: swap;
+  unicode-range: U+100-151, U+154-3FF, U+2190-2212;
+}
+@font-face {
+  font-family: Tale;
+  src: url('../fonts/tale/StahlbaumTale-Italic-1.000-cyrillic.woff2') format('woff2');
+  font-style: italic;
+  font-display: swap;
+  unicode-range: U+400-45F, U+490-491, U+2116;
+}
+@font-face {
+  font-family: Tale;
+  src: url('../fonts/tale/StahlbaumTale-Bold-1.000-latin.woff2') format('woff2');
+  font-weight: 600 900;
+  font-display: swap;
+  unicode-range: U+20-FF, U+152-153, U+2009-203F, U+20AC, U+2122;
+}
+@font-face {
+  font-family: Tale;
+  src: url('../fonts/tale/StahlbaumTale-Bold-1.000-ext.woff2') format('woff2');
+  font-weight: 600 900;
+  font-display: swap;
+  unicode-range: U+100-151, U+154-3FF, U+2190-2212;
+}
+@font-face {
+  font-family: Tale;
+  src: url('../fonts/tale/StahlbaumTale-Bold-1.000-cyrillic.woff2') format('woff2');
+  font-weight: 600 900;
+  font-display: swap;
+  unicode-range: U+400-45F, U+490-491, U+2116;
+}
+@font-face {
+  font-family: 'Old Standard';
+  src: url('../fonts/oldstandard/OldStandard-Regular-v1.woff2') format('woff2');
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Old Standard';
+  src: url('../fonts/oldstandard/OldStandard-Italic-v1.woff2') format('woff2');
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Old Standard';
+  src: url('../fonts/oldstandard/OldStandard-Bold-v1.woff2') format('woff2');
+  font-weight: 600 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: Initials;
+  src: url('../fonts/stahlbaum/StahlbaumInitials-1.000.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: Stahlbaum;
+  src: url('../fonts/stahlbaum/Stahlbaum-1.001.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+:root body {
+  letter-spacing: 0.012em;
+}
+/* Stahlbaum Tale sets running text and nothing else: headings, navigation and the things one presses are Stahlbaum */
+:root body :is(h1, h2, h3, h4, caption, summary),
+:root body :is(.bar, .jumps, .contents, .foot nav, #side, .toc) :is(a, button, strong, p) {
+  font-family: Stahlbaum, Georgia, serif;
+  font-size-adjust: none;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+}
+:root body :is(.bar, .jumps) a {
+  font-size: 1.6rem;
+  line-height: 1.2;
+}
+:root body .bar .home {
+  font-size: 2rem;
+}
+:root body :is(.contents, .foot nav, #side, .toc) a {
+  font-size: 1.45rem;
+  line-height: 1.35;
+}
+:root body :is(h4, caption, summary) {
+  font-size: 1.6rem;
+  line-height: 1.15;
+}
+:root body .plots-btn {
+  font-family: Stahlbaum, Georgia, serif;
+  font-size: 1.5rem;
+  font-size-adjust: none;
+}
+/* no rules between blocks: the grid and the empty fields divide them */
+:root
+  body
+  :is(
+    .chapter header,
+    .topic,
+    .foot,
+    #map li,
+    #side,
+    .plain main section,
+    .plot-more,
+    .plot-src,
+    .plots-head,
+    .rights .contents,
+    #find,
+    #comparison caption,
+    .toc,
+    .sources details,
+    .care,
+    #d-contents details,
+    .lid section + section,
+    .role,
+    .lands > div,
+    #motion
+  ) {
+  border-block: 0;
+}
+:root body :is(main, .rights, #map, .sources) :is(hr, .rule) {
+  display: none;
+}
+/* a label sits in the optical middle of its button */
+:root body .plots-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3.25rem;
+  padding: 0 1.5rem;
+  line-height: 1;
+  text-box: trim-both cap alphabetic;
+}
+/* the map of the site: a column is named louder than what stands in it, and in another colour */
+:root body footer.foot {
+  --name: #ffc98f;
+  grid-template: auto auto auto / minmax(0, 1fr);
+  gap: clamp(4rem, 9vh, 7rem) 0;
+  min-height: 0;
+  padding: clamp(6rem, 16vh, 11rem) clamp(24px, 5vw, 80px) 3.5rem;
+  font-size: 1.15rem;
+  line-height: 1.7;
+}
+:root body footer.foot p {
+  max-width: 32em;
+  margin: 0 0 1.1rem;
+}
+:root body footer.foot .brand {
+  margin: 0 0 2.2rem;
+}
+:root body footer.foot nav {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(3.5rem, 8vh, 5.5rem) clamp(2.5rem, 5vw, 6rem);
+  align-content: start;
+}
+:root body footer.foot nav h2 {
+  margin: 0 0 1.5rem !important;
+  font:
+    500 2.5rem/1.1 Stahlbaum,
+    Georgia,
+    serif !important;
+  font-size-adjust: none !important;
+  letter-spacing: 0.025em;
+  color: var(--name);
+}
+:root body footer.foot nav li a {
+  padding: 0.5rem 0;
+  font-size: 1.6rem;
+  line-height: 1.3;
+  letter-spacing: 0.035em;
+}
+:root body footer.foot .legal {
+  max-width: 46em;
+  margin: 0;
+  border: 0;
+  font-size: 1.05rem;
+}
+:root body footer.foot .legal .tongue {
+  display: block;
+  width: fit-content;
+  margin-bottom: 1.4rem;
+}
+@media (min-width: 1680px) {
+  :root body footer.foot nav {
+    grid-template-columns: repeat(6, auto);
+    justify-content: space-between;
+    column-gap: 3rem;
+  }
+}
+@media (max-width: 760px) {
+  :root body footer.foot nav {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 3.5rem 1.5rem;
+  }
+  :root body footer.foot nav h2 {
+    margin-bottom: 1rem !important;
+    font-size: 2.15rem !important;
+  }
+  :root body footer.foot nav li a {
+    font-size: 1.45rem;
+  }
+}

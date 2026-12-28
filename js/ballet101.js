@@ -1,12 +1,20 @@
+import { withLocations } from './program.js';
+import { drawingClock } from './frames.js';
+import { clamp, cross, ease, mix } from './math.js';
 // Ballet 101: a theatre made of glitter. It gathers out of the dark, the chandelier and the footlights fall on every grain, and at the end the whole house stands in an open nut.
 import { cinema } from './cinema.js';
+import { markStep } from './thread.js';
 import { power, quiet, rest } from './power.js';
+import { plain, replaceAddress } from './return.js';
+import { page } from './words.js';
+
+// The static link leads to the readable explanation if scripts are unavailable.
+document.querySelector('#feast a[href$="#tunes"]').href = page('index.html#d-tunes');
 
 const canvas = document.querySelector('#house'), root = document.documentElement, way = document.querySelector('#way');
 const steps = [...document.querySelectorAll('main section')], marks = [...document.querySelectorAll('#steps a')], TAU = Math.PI * 2;
-const mix = (a, b, t) => a + (b - a) * t, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), ease = (t) => { t = clamp(t); return t * t * (3 - 2 * t); };
 const sub = (a, b) => a.map((v, i) => v - b[i]), dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], unit = (a) => { const l = Math.hypot(...a) || 1; return a.map((v) => v / l); };
-const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+
 let seed = 11; const chance = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
 
 // ---------- the grains: place, normal (zero for things that have no side), part, seed, owner, weight
@@ -46,7 +54,7 @@ function build() {
   // the ceiling
   const dome = (r, a) => [Math.sin(a) * r * R * 0.92, 5.55 + 1.15 * Math.cos(r * Math.PI / 2), Math.cos(a) * r * R];
   cloth(4200, (u, v) => dome(Math.sqrt(u), v * TAU), HALL, 0, 0.55, 1);
-  for (const r of [0.24, 0.27, 0.55, 0.92, 0.97]) beads(r * 420, (t) => dome(r, t * TAU), HALL, 0, 1.3, (t) => [0, -1, 0]);
+  for (const r of [0.24, 0.27, 0.55, 0.92, 0.97]) beads(r * 420, (t) => dome(r, t * TAU), HALL, 0, 1.3, () => [0, -1, 0]);
   for (let k = 0; k < 24; k++) beads(34, (t) => dome(mix(0.27, 0.92, t), k / 24 * TAU + 0.05 * Math.sin(t * 9)), HALL, 0, 0.9, [0, -1, 0]);
   for (let k = 0; k < 12; k++) beads(44, (t) => { const q = t * TAU; return dome(0.73 + 0.10 * Math.cos(q), (k + 0.5) / 12 * TAU + 0.16 * Math.sin(q)); }, HALL, 0, 1, [0, -1, 0]);
   // the chandelier
@@ -208,37 +216,52 @@ float h(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33
 float n(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
 void main() { vec2 p = gl_FragCoord.xy / size.y; float f = n(p * 2.1 + time * .02) * .6 + n(p * 4.7 - time * .03) * .4, a = length(p - spot), b = length((p - spot2) * vec2(.8, 1.)); o = vec4(vec3(.012, .009, .016) + vec3(.20, .092, .062) * warm * exp(-a * 3.1) * (.5 + f) + vec3(.045, .075, .125) * cool * exp(-b * b * 5.) * (.45 + f) + hot * (vec3(.52, .33, .20) * exp(-a * 9.) + vec3(.20, .105, .055) * exp(-a * 3.6) * (.55 + f)), 1.); }`;
 
-const gl = canvas.getContext('webgl2', { alpha: false, depth: true, antialias: false, powerPreference: 'high-performance' });
-const program = (vs, fs) => { const p = gl.createProgram(); for (const [k, s] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) { const q = gl.createShader(k); gl.shaderSource(q, s); gl.compileShader(q); if (!gl.getShaderParameter(q, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(q)); gl.attachShader(p, q); } gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p)); const at = {}; for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i++) { const n = gl.getActiveUniform(p, i).name; at[n.replace('[0]', '')] = gl.getUniformLocation(p, n); } return { p, at }; };
+const gl = !quiet.matches && canvas.getContext('webgl2', { alpha: false, depth: true, antialias: false, powerPreference: 'high-performance' });
+const program = (vs, fs) => withLocations(gl, vs, fs);
 
 function begin() {
+  const clock = drawingClock();
   build();
   const dust = program(VERT, FRAG), body = program(BODYV, BODYF), air = program(AIRV, AIRF), film = cinema(gl, 'velvet'), vao = gl.createVertexArray(), empty = gl.createVertexArray(), count = sand.length / 10;
   gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(sand), gl.STATIC_DRAW); sand.length = 0;
   const tube = []; for (const g of LEGS) { const n = 90, m = 28, at = (i, j) => g.skin(mix(-60, g.floor, i / n), j / m * TAU); for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) tube.push(...at(i, j), ...at(i + 1, j), ...at(i, j + 1), ...at(i, j + 1), ...at(i + 1, j), ...at(i + 1, j + 1)); }
   [[3, 0], [3, 12], [4, 24]].forEach(([n, from], i) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.FLOAT, false, 40, from); }); const legs = gl.createVertexArray(); gl.bindVertexArray(legs); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(tube), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0); gl.bindVertexArray(null);
-  let sharp = power.light ? 0.8 : 1, at = null, last = 0, pace = 16, hand = [0, 0], lean = [0, 0], dirty = true, starts = [0], whole = 1;
+  let sharp = power.light ? 0.8 : 1, at = null, last = 0, pace = 16, hand = [0, 0], lean = [0, 0], starts = [0], whole = 1;
   const come = new Float32Array(PARTS), lit = new Float32Array(PARTS), turn = new Float32Array(PARTS), rows = steps.map((s) => [...s.querySelectorAll('.notes li')]);
   // a step opens with its title; then its notes come in spreads of three, two or one, as many as there are fields
-  const size = () => { const d = Math.min(power.phone ? 1.6 : 2, devicePixelRatio || 1) * sharp; canvas.width = Math.round(innerWidth * d); canvas.height = Math.round(canvas.clientHeight * d); dirty = true; root.classList.toggle('alive', !quiet.matches); if (quiet.matches) steps.forEach((x) => [x, ...x.children, ...x.querySelectorAll('li')].forEach((el) => ['opacity', 'visibility', 'translate'].forEach((k) => el.style.removeProperty(k))));
+  root.classList.replace('plain', 'alive');
+  const size = () => {
+    if (!root.classList.contains('alive')) return;
+    const d = Math.min(power.phone ? 1.6 : 2, devicePixelRatio || 1) * sharp;
+    canvas.width = Math.round(innerWidth * d);
+    canvas.height = Math.round(canvas.clientHeight * d);
     const low = innerHeight <= 560 && innerWidth >= 600, fields = low || innerWidth > 1100 ? 3 : innerWidth >= 760 ? 2 : 1;
     starts = [0]; steps.forEach((s, i) => { const row = rows[i], n = row.length === 4 && fields === 3 ? 2 : fields; s.spreads = Math.ceil(row.length / n); row.forEach((li, k) => { li.spread = Math.floor(k / n); li.style.gridColumn = k % n + 1; li.order = k % n; }); s.long = i === 0 || i === LAST ? (i === 0 ? 0.9 : 1.25) : 0.95 + s.spreads * (fields === 1 ? 0.62 : 0.85); starts.push(starts[i] + s.long); });
-    whole = starts[steps.length]; way.dataset.starts = starts.map((x) => x.toFixed(3)).join(); way.style.height = quiet.matches ? '' : `${(whole + 1.25) * 100}vh`; };
+    whole = starts[steps.length]; way.dataset.starts = starts.map((x) => x.toFixed(3)).join(); way.style.height = `${(whole + 1.25) * 100}vh`; };
   const reach = () => { const h = innerHeight, y = clamp(scrollY / h, 0, whole - 0.001); let i = 0; while (i < LAST && starts[i + 1] <= y) i++; return i + (y - starts[i]) / (starts[i + 1] - starts[i]); };
-  addEventListener('resize', size); quiet.addEventListener('change', size); document.fonts?.ready.then(size); addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') hand = [e.clientX / innerWidth * 2 - 1, e.clientY / innerHeight * 2 - 1]; }); size();
-  const go = (id, how) => { const i = steps.findIndex((s) => s.id === id); if (i < 0 || quiet.matches) return false; scrollTo({ top: (starts[i] + 0.16 * steps[i].long) * innerHeight, behavior: how }); return true; };
-  for (const a of marks) a.addEventListener('click', (e) => { if (go(a.hash.slice(1), 'smooth')) { e.preventDefault(); history.replaceState(history.state, '', a.hash); } }); if (location.hash) setTimeout(() => go(location.hash.slice(1), 'instant'), 60);
+  addEventListener('resize', size); document.fonts?.ready.then(size); addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') hand = [e.clientX / innerWidth * 2 - 1, e.clientY / innerHeight * 2 - 1]; }); size();
+  const go = (id, how) => { const i = steps.findIndex((s) => s.id === id); if (i < 0 || !root.classList.contains('alive')) return false; scrollTo({ top: (starts[i] + 0.16 * steps[i].long) * innerHeight, behavior: how }); return true; };
+  for (const a of marks) a.addEventListener('click', (e) => {
+    if (!plain(e) || !go(a.hash.slice(1), 'smooth')) return;
+    e.preventDefault();
+    replaceAddress(a.hash);
+  });
+  if (location.hash) setTimeout(() => go(location.hash.slice(1), 'instant'), 60);
   // between two keys: rise, stay, fall
   const span = (t, a, b, c, d) => ease((t - a) / (b - a)) * (1 - ease((t - c) / (d - c)));
-  const camera = (t) => { const i = Math.min(LAST, Math.floor(t)), u = t - i, pose = (k, w) => EYES[k][0].map((v, j) => v.map((x, m) => mix(x, EYES[k][1][j][m], w))); const A = pose(i, ease(clamp(u / 0.86))); if (i === LAST || u < 0.80) return A; const w = ease((u - 0.80) / 0.20), B = pose(i + 1, 0); return A.map((v, j) => v.map((x, m) => mix(x, B[j][m], w))); };
+  const camera = (t) => { const i = Math.min(LAST, Math.floor(t)), u = t - i, pose = (k, w) => EYES[k][0].map((v, j) => v.map((x, m) => mix(x, EYES[k][1][j][m], w))); const A = pose(i, ease(u / 0.86)); if (i === LAST || u < 0.80) return A; const w = ease((u - 0.80) / 0.20), B = pose(i + 1, 0); return A.map((v, j) => v.map((x, m) => mix(x, B[j][m], w))); };
   const frame = (now) => {
-    requestAnimationFrame(frame); if (document.hidden) return; const calm = quiet.matches, dt = Math.min(0.1, (now - last) / 1000 || 0.016); last = now; if (calm && !dirty) return; dirty = false;
-    const want = calm ? 1.55 : reach(); at = at === null || calm ? want : at + (want - at) * (1 - Math.exp(-dt * 4.4)); lean = lean.map((v, i) => v + ((calm ? 0 : hand[i]) - v) * (1 - Math.exp(-dt * 2.2)));
-    const t = at, time = calm ? 3 : (now / 1000) % 4000, W = canvas.width, H = canvas.height, [e, look] = camera(t), ahead = unit(sub(look, e)), right = unit(cross(ahead, [0, 1, 0])), up = cross(right, ahead), far = t > LAST - 0.15;
+    if (!root.classList.contains('alive')) return;
+    if (quiet.matches) return read();
+    requestAnimationFrame(frame);
+    if (document.hidden || !clock.due(now)) return;
+    const dt = Math.min(0.1, (now - last) / 1000 || 0.016); last = now;
+    const want = reach(); at = at === null ? want : at + (want - at) * (1 - Math.exp(-dt * 4.4)); lean = lean.map((v, i) => v + (hand[i] - v) * (1 - Math.exp(-dt * 2.2)));
+    const t = at, time = (now / 1000) % 4000, W = canvas.width, H = canvas.height, [e, look] = camera(t), ahead = unit(sub(look, e)), right = unit(cross(ahead, [0, 1, 0])), up = cross(right, ahead), far = t > LAST - 0.15;
     const eye = e.map((v, i) => v + right[i] * lean[0] * (far ? 1.2 : 0.22) - up[i] * lean[1] * (far ? 0.8 : 0.14)), k0 = Math.min(LAST, Math.floor(t)), lens = mix(LENS[k0], LENS[Math.min(LAST, k0 + 1)], ease((t - k0 - 0.8) / 0.2)), zoom = lens * (small() ? (far ? 0.60 : 0.74) : innerWidth < innerHeight ? 0.82 : 1), focus = Math.max(1.6, dot(sub(look, eye), ahead));
     // the light of the evening
     const down = span(t, 3.12, 3.62, 10.85, 11.25), lamp = mix(1, 0.17, down) * mix(0.45, 1, ease(t)), foot = Math.max(0.35, 1.2 * span(t, 3.5, 4.1, 11.3, 12)), tips = span(t, 6.92, 7.12, 7.88, 8.06), moon = 0.1 + 1.25 * span(t, 4.2, 4.7, 10.9, 11.3) * (1 - 0.9 * tips);
-    const house = mix(1, 0.4, span(t, 3.4, 4.2, 10.8, 11.2)); come.fill(1); come[HALL] = come[SEAT] = come[FRAME] = come[LAMP] = come[PIT] = come[VEIL] = calm ? 1 : mix(0.34, 1, ease((t - 0.05) / 0.95));
+    const house = mix(1, 0.4, span(t, 3.4, 4.2, 10.8, 11.2)); come.fill(1); come[HALL] = come[SEAT] = come[FRAME] = come[LAMP] = come[PIT] = come[VEIL] = mix(0.34, 1, ease((t - 0.05) / 0.95));
     lit[HALL] = 1.0 * house; lit[SEAT] = 2.2 * house; lit[LAMP] = mix(0.5, 1, clamp(t < 1 ? 1 - t : (t - 10) / 1)); lit[FRAME] = 0.95 * mix(1, 0.7, down); lit[PIT] = 0.8; lit[SNOW] = Math.max(0.35 * (1 - ease(t)), span(t, 4.5, 5, 6.8, 7.2) * 0.8, ease((t - LAST + 0.2) / 0.3)); lit[VEIL] = 0.85 * (1 - ease((t - 4.75) / 0.1));
     const open = ease((t - 4.05) / 0.55), stage = ease((t - 3.9) / 0.4); lit[STAGE] = 0.75 * stage * (1 - 0.86 * tips) * mix(1, 0.6, span(t, 6.9, 7.2, 10.8, 11.1));
     const act = (k, part, light) => { lit[part] = light * span(t, k - 0.10, k + 0.10, k + 0.90, k + 1.06); come[part] = ease((t - k + 0.10) / 0.30) * (1 - 0.8 * ease((t - k - 0.86) / 0.2)); };
@@ -253,13 +276,27 @@ function begin() {
     gl.blendFunc(gl.ONE, gl.ONE); gl.useProgram(dust.p); const u = dust.at; gl.uniform3fv(u.eye, eye); gl.uniform3fv(u.right, right); gl.uniform3fv(u.up, up); gl.uniform3fv(u.ahead, ahead); gl.uniform2f(u.size, W, H); gl.uniform2fv(u.slip, shift); gl.uniform3fv(u.back, LAMPS); gl.uniform2fv(u.foot2, LEGS.flatMap((g) => { const [x, , z] = g.skin(g.floor - 14, 0, 0), c = Math.cos(turn[SHOE]), n = Math.sin(turn[SHOE]); return [c * x - n * z, n * x + c * z - 7]; }));
     for (const [k, v] of Object.entries({ time, zoom, focus, lamp, foot, moon, grow: mix(0.22, 1.12, ease((t - 5) / 0.7)), open, dance: clamp((t - 6) / 0.95), beat: t > 11.9 && t < LAST - 0.02 ? clamp((t - 12) / 0.8, 0.09, 1) : 0, dpr: H / 900, near_: 0.35 })) gl.uniform1f(u[k], v);
     gl.uniform1fv(u.come, come); gl.uniform1fv(u.lit, lit); gl.uniform1fv(u.turn, turn); gl.bindVertexArray(vao); gl.drawArrays(gl.POINTS, 0, count); gl.depthMask(true); gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); film.load(t > 3.6 && t < 11 ? 'velvet' : 'home'); film.develop();
-    if (!calm) steps.forEach((s, i) => { const u = t - i, v = i === 0 ? 1 - ease((u - 0.45) / 0.35) : i === LAST ? ease((u - 0.10) / 0.2) : ease((u - 0.03) / 0.10) * (1 - ease((u - 0.86) / 0.10)); s.style.opacity = v.toFixed(3); s.style.visibility = v < 0.01 ? 'hidden' : 'visible'; s.style.setProperty('--come', v.toFixed(3)); 
+    steps.forEach((s, i) => { const u = t - i, v = i === 0 ? 1 - ease((u - 0.45) / 0.35) : i === LAST ? ease((u - 0.10) / 0.2) : ease((u - 0.03) / 0.10) * (1 - ease((u - 0.86) / 0.10)); s.style.opacity = v.toFixed(3); s.style.visibility = v < 0.01 ? 'hidden' : 'visible'; s.style.setProperty('--come', v.toFixed(3));
       if (!rows[i].length || v < 0.01) return; const first = 0.95 / s.long, each = (0.93 - first) / s.spreads, head = 1 - ease((u - first + 0.09 / s.long) / (0.09 / s.long)); for (const el of s.children) if (!el.matches('.belt')) { el.style.opacity = head.toFixed(3); el.style.visibility = head < 0.01 ? 'hidden' : 'inherit'; }
       for (const li of rows[i]) { const a = first + li.spread * each, d = 0.10 / s.long, on = ease((u - a - li.order * d * 0.8) / d) * (li.spread === s.spreads - 1 ? 1 : 1 - ease((u - a - each + d) / d)); li.style.opacity = on.toFixed(3); li.style.visibility = on < 0.01 ? 'hidden' : 'inherit'; li.style.setProperty('--come', on.toFixed(3)); li.style.translate = `0 ${((1 - on) * 22).toFixed(1)}px`; } });
-    const here = Math.min(LAST, Math.floor(t + 0.04)); marks.forEach((a) => a.toggleAttribute('aria-current', !calm && a.hash === `#${steps[here].id}`)); root.classList.toggle('inside-hall', here > 0 && here < LAST);
+    const here = Math.min(LAST, Math.floor(t + 0.04)); markStep(steps[here]); root.classList.toggle('inside-hall', here > 0 && here < LAST);
     if (!root.classList.contains('ready')) root.classList.add('ready');
-    pace += (dt * 1000 - pace) * 0.03; if (now > 6000 && pace > 30) { if (sharp > 0.6) { sharp *= 0.8; pace = 16; size(); } else if (pace > 60) rest(); }
+    pace += (clock.interval - pace) * 0.03; if (now > 6000 && pace > 30) { if (sharp > 0.6) { sharp *= 0.8; pace = 16; size(); } else if (pace > 60) rest(); }
   };
   requestAnimationFrame(frame);
 }
-try { if (!gl) throw new Error('no WebGL 2'); begin(); } catch (e) { console.warn(e.message); root.classList.remove('alive'); root.classList.add('plain'); }
+// The text and its links must remain usable even if the drawing stops mid-story.
+function read() {
+  if (!root.classList.contains('alive')) return;
+  const section = steps.find((s) => s.style.visibility === 'visible');
+  root.classList.remove('alive', 'ready', 'inside-hall');
+  root.classList.add('plain');
+  way.style.height = '';
+  for (const s of steps) for (const el of [s, ...s.children, ...s.querySelectorAll('.notes li')]) {
+    for (const k of ['opacity', 'visibility', 'translate', 'grid-column', '--come']) el.style.removeProperty(k);
+  }
+  section?.scrollIntoView();
+}
+canvas.addEventListener('webglcontextlost', read);
+quiet.addEventListener('change', () => { if (quiet.matches) read(); });
+if (gl) try { begin(); } catch (e) { console.warn(e.message); read(); }

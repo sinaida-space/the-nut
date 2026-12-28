@@ -3,6 +3,10 @@ FONTLOG for Stahlbaum
 Stahlbaum is the display typeface of The Nut (https://sinaida.eu), in two files:
 Stahlbaum for titles and Stahlbaum Initials for the first letter.
 
+Stahlbaum Gazette 1.000, December 2026, Sinaida Krivchenko
+- A newspaper cut: Imbue at its largest optical size and a heavy weight,
+  stretched sideways. Cyrillic is put together by cyrillic.py. One static style.
+
 Version 1.001, December 2026, Sinaida Krivchenko
 - Small Cyrillic be is redrawn: a round bowl and a flag that leaves to the right,
   so that it no longer reads as the figure six.

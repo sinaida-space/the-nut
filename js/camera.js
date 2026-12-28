@@ -1,5 +1,5 @@
+import { clamp, smooth } from './math.js';
 // One camera for the words and the picture: it waits on every scene and travels between two of them.
-const clamp = (x) => Math.min(1, Math.max(0, x)), smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 const REST = 0.19;
 // How each sheet of a title stands: the angle it is turned by and the edge it turns around.
 const PLANES = {

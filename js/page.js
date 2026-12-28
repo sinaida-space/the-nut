@@ -5,8 +5,10 @@ import { cinema } from './cinema.js';
 const TAU = Math.PI * 2;
 const BOOK = { x: -7, y: -52, w: 60, h: 70 }, BACK = { x: -6, y: -24, w: 62, h: 42 };
 
-// The signs follow the printed score: https://archive.org/details/31761034106393, pages 537, 538, 566 and 567.
-// In bar 4 the cellos change to the tenor clef just before the bar line; bar 8 is in the middle of a system and has no clef.
+// Independently drawn study of Jurgenson's 1892 engraving, op. 71, no. 14.
+// See adagio-score.js for the scan. On p. 419 both cello entries (bars 4
+// and 8) switch to tenor clef. Only bar 4 slurs the final two sixteenths.
+// Pages 436–437 give the trumpets in A. We show their line at sounding pitch.
 // steps: where each head stands, counted from the first staff line
 export const LINES = [
   { y: 0, clef: 'tenor', steps: [10, 9, 8, 7, 6, 6, 5, 4, 3], last: 'tied', mark: 'ff' },
@@ -51,7 +53,11 @@ function engrave(tall, back, titles) {
     const end = split ? 22.4 : END;
     for (let i = 0; i < 5; i++) rule(0, y + i, end, y + i, 0.12);
     if (split) { tenor(0.7, y); rule(4.4, y, 4.4, y + 4, 0.18); for (let i = 0; i < 5; i++) rule(0, i - 11, end, i - 11, 0.12); rule(15, -11, 15, -7, 0.18); tenor(0.7, -11); sharp(4.6, -10); }
-    else { rule(WALL, y, WALL, y + 4, 0.18); if (l === 0) tenor(4.7, y); if (l < 2) rule(GATE, y, GATE, y + 4, 0.18); else { treble(0.7, y); sharp(4.6, y + 4); } }
+    else {
+      rule(WALL, y, WALL, y + 4, 0.18);
+      if (clef === 'tenor') { tenor(4.7, y); rule(GATE, y, GATE, y + 4, 0.18); }
+      else { treble(0.7, y); sharp(4.6, y + 4); }
+    }
     const p = steps.map((_, i) => (back ? lastAt(i, tall) : noteAt(l, i)));
     p.forEach(([a, b], i) => { head(a, b, i === 8 && last === 'whole'); for (let s = 10; s <= steps[i]; s += 2) rule(a - 1.05, y + s / 2, a + 1.05, y + s / 2, 0.16); });
     const side = (up) => (up ? 0.58 : -0.58);
@@ -74,7 +80,8 @@ function engrave(tall, back, titles) {
     }
     if (split) { bow(p[4][0] + 0.5, p[4][1] + 0.72, end, p[4][1] + 1.1, 0.7); bow(5.6, p[5][1] + 1.1, p[5][0] - 0.5, p[5][1] + 0.72, 0.5); }
     else { bow(p[4][0] + 0.5, p[4][1] + 0.72, p[5][0] - 0.5, p[5][1] + 0.72, 1); if (l < 2) bow(p[3][0] + 0.4, p[3][1] + 0.85, p[5][0] - 0.1, p[5][1] + 1.05, 2.1); }
-    // accents, short lines and the fading sign, as the printer set them
+    if (l === 0) bow(p[6][0] - 0.1, p[6][1] + 0.82, p[7][0] + 0.1, p[7][1] + 0.82, 1);
+    // accents, tenuto marks and diminuendo
     const above = (i) => Math.max(p[i][1] + 1.2, (split && i > 4 ? -11 : y) + 4.75), accent = (i) => { const [a] = p[i], b = above(i) + 0.1; rule(a - 0.75, b + 0.42, a + 0.75, b, 0.14); rule(a - 0.75, b - 0.42, a + 0.75, b, 0.14); };
     if (l < 2) { accent(0); for (const i of [1, 2]) rule(p[i][0] - 0.55, above(i), p[i][0] + 0.55, above(i), 0.2); } else for (const i of [0, 1, 2, 3, 4, 6, 7, 8]) accent(i);
     if (l < 2 && !split) { const a = p[3][0] - 0.6, c = p[7][0] + 0.4, b = y - 2; rule(a, b + 0.62, c, b, 0.12); rule(a, b - 0.62, c, b, 0.12); }

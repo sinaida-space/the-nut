@@ -78,7 +78,7 @@ export function print(item, seed) {
       g.globalAlpha *= 0.62; g.fillRect(x - 0.5, y - 0.9, 5 * small, 0.9); if (q < 0.45) g.fillRect(x, y - 6.2 * small, 4.6 * small, 0.9); else if (q < 0.62) g.fillRect(x, y - 3.4 * small, 4 * small, 0.9);
       x += 5.5 * small; } x += 3.6 * small; } g.globalAlpha = 1;
   }
-  const lead = 11.6, title = (x, y, l) => { const n = 0.45 + rnd() * 0.4; for (let i = 0, p = x + l * (1 - n) / 2; p < x + l * (1 + n) / 2; i++, p += 7.4) { if (rnd() < 0.14) continue; g.fillRect(p, y - 17, 3.4, 17); if (rnd() < 0.7) g.fillRect(p + 4.6, y - 17, 1.5, 17); g.fillRect(p, rnd() < 0.5 ? y - 17 : y - 1.6, 6, 1.6); } };
+  const lead = 11.6, title = (x, y, l) => { const n = 0.45 + rnd() * 0.4; for (let p = x + l * (1 - n) / 2; p < x + l * (1 + n) / 2; p += 7.4) { if (rnd() < 0.14) continue; g.fillRect(p, y - 17, 3.4, 17); if (rnd() < 0.7) g.fillRect(p + 4.6, y - 17, 1.5, 17); g.fillRect(p, rnd() < 0.5 ? y - 17 : y - 1.6, 6, 1.6); } };
   function column(x, y, l, end) {
     const text = (n) => { for (let i = 0; i < n && y < end; i++, y += lead) line(x + (i ? 0 : 11), y, i === n - 1 ? l * (0.25 + rnd() * 0.6) : l - (i ? 0 : 11)); };
     while (y < end - 8) { const what = rnd();
@@ -110,7 +110,7 @@ export function print(item, seed) {
 
 export function create(canvas, { still = false, shift = null, density } = {}) {
   const stage = room(canvas, { density }); if (!stage) return null;
-  const { gl, program, hold, shoot, HEAD } = stage, body = program(HEAD + VERT, HEAD + FRAG), cast = program(HEAD + VERT.replace('in vec3 slope;', '').replace('up = slope;', 'up = spot;'), HEAD + DARK);
+  const { gl, program, hold, HEAD } = stage, body = program(HEAD + VERT, HEAD + FRAG), cast = program(HEAD + VERT.replace('in vec3 slope;', '').replace('up = slope;', 'up = spot;'), HEAD + DARK);
   const pages = HEADLINES, heavy = weight(), soft = gl.getExtension('EXT_texture_filter_anisotropic');
   const plates = [...pages, null].map(() => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, 1, 1, 0, gl.RED, gl.UNSIGNED_BYTE, new Uint8Array(1)); return t; });
   const ink = (item, i) => {
@@ -120,7 +120,12 @@ export function create(canvas, { still = false, shift = null, density } = {}) {
 
   let flights = null, sheets = [], tick = null, gust = null;
   const base = new URL('../media/papers/', import.meta.url);
-  const ready = Promise.all([fetch(new URL('flights.json', base)).then((r) => r.json()), fetch(new URL('flights.bin', base)).then((r) => r.arrayBuffer()), printed()]).then(async ([index, bin]) => {
+  async function load(name) {
+    const response = await fetch(new URL(name, base));
+    if (!response.ok) throw new Error(`${name}: HTTP ${response.status}`);
+    return response;
+  }
+  const ready = Promise.all([load('flights.json').then((r) => r.json()), load('flights.bin').then((r) => r.arrayBuffer()), printed()]).then(async ([index, bin]) => {
     flights = { ...index, data: new Int16Array(bin) }; const made = [];
     // one page at a time, so the flower keeps moving while the papers are printed
     for (const [i, item] of [...pages, null].entries()) { await pause(); ink(item, i); if (item) made.push(mesh(item, i)); }
@@ -134,7 +139,7 @@ export function create(canvas, { still = false, shift = null, density } = {}) {
     const make = (n) => { const m = (n - 1) * FINE + 1, out = []; for (let i = 0; i < m; i++) { const k = Math.min(n - 2, Math.floor(i / FINE)), t = i / FINE - k, a = t * t, b = a * t; out.push([[Math.max(0, k - 1), (-b + 2 * a - t) / 2], [k, (3 * b - 5 * a + 2) / 2], [k + 1, (-3 * b + 4 * a + t) / 2], [Math.min(n - 1, k + 2), (b - a) / 2]]); } return out; };
     return { x: make(flights.nx), y: make(flights.ny) };
   }
-  function mesh(_, i) {
+  function mesh() {
     cubic ??= weave(); const mx = cubic.x.length, my = cubic.y.length, uv = new Float32Array(mx * my * 2), idx = [];
     for (let y = 0; y < my; y++) for (let x = 0; x < mx; x++) uv.set([x / (mx - 1), y / (my - 1)], (y * mx + x) * 2);
     for (let y = 0; y < my - 1; y++) for (let x = 0; x < mx - 1; x++) { const a = y * mx + x; idx.push(a, a + mx, a + 1, a + 1, a + mx, a + mx + 1); }

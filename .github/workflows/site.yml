@@ -1,0 +1,53 @@
+name: Site checks
+on:
+  pull_request:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    if: github.repository != 'sinaida-space/studio'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm ci --ignore-scripts
+      - run: npm run lint
+      - run: npm test
+      - run: npm run release
+      - run: npx playwright install --with-deps chromium webkit firefox
+      - run: npm run test:reader
+        env:
+          TEST_DIST: '1'
+      - run: npm run test:story
+        env:
+          TEST_DIST: '1'
+      - run: npm run test:visual
+        env:
+          TEST_DIST: '1'
+      - run: npm run test:engines
+        env:
+          TEST_DIST: '1'
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: local-comparison-images
+          path: test-results/
+          if-no-files-found: ignore
+          retention-days: 7

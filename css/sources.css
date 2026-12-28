@@ -1,0 +1,484 @@
+.catalogue .sources {
+  padding-top: clamp(6.5rem, 11vh, 10rem);
+}
+.sources h1 {
+  margin-bottom: 1.25rem;
+}
+.sources .fine {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 1rem;
+  color: var(--soft);
+  font-size: 1rem;
+}
+.sources .fine a {
+  white-space: nowrap;
+}
+.sources .browse {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 1rem;
+  font-size: 1rem;
+  margin: 0.6rem 0 0;
+}
+.sources .entry-context {
+  display: block;
+  color: var(--ink);
+}
+.sources .about[hidden] {
+  display: none;
+}
+.sources :is(summary, #find, #far, #more, h3, .tool, dt, .about, li[tabindex]) {
+  scroll-margin-block-start: 6rem;
+}
+/* An entry reached by a link clears the fixed bar, which takes a third row on the narrowest screens. */
+.sources :is(li[id], #find) {
+  scroll-margin-block-start: 6.5rem;
+}
+@media (max-width: 340px) {
+  .sources :is(li[id], #find) {
+    scroll-margin-block-start: 10rem;
+  }
+}
+.sources .sample {
+  color: #ffdfbe;
+  margin: 1.75rem 0 0;
+  font-size: 1.17em;
+  text-wrap: balance;
+}
+.sources :is(summary:target, h2:target, a:hover, a:focus-visible) {
+  color: #ffb3b7;
+}
+.sources :is(li, .about):target {
+  background: #29161e;
+  box-shadow: 0 0 0 0.6rem #29161e;
+}
+.sources :is(.source-link, .permalink) {
+  display: inline-block;
+  text-align: center;
+  min-width: 1.8rem;
+  min-height: 1.8rem;
+  color: var(--soft);
+  text-decoration: none;
+}
+.sources :is(.source-link, .permalink):is(:hover, :focus-visible) {
+  color: #ffb3b7;
+  text-decoration: underline;
+}
+.sources .history {
+  display: block;
+  color: var(--soft);
+  font-size: 0.9em;
+  margin-top: 0.25em;
+}
+.sources .history time {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.sources .about[id] {
+  margin-top: 0.5rem;
+}
+.sources [data-status='announced'] {
+  border-inline-start: 2px solid #ffce91;
+  color: #ffdfbe;
+  padding-inline-start: 0.7rem;
+}
+.sources [data-evidence='search'] {
+  border-inline-start: 3px dotted #ffb3b7;
+  padding-inline-start: 0.7rem;
+}
+.sources [data-evidence='search'] .history {
+  color: #ffb3b7;
+}
+.sources .uncertain {
+  display: inline-block;
+  font-size: 0.9em;
+  margin-left: 0.25em;
+  color: #ffb3b7;
+}
+.sources .for {
+  line-height: 1.65;
+}
+.sources .for a {
+  text-decoration-color: #827682;
+}
+.sources .for a:hover {
+  text-decoration-color: currentColor;
+}
+.sources .kind {
+  display: inline-block;
+  max-width: 100%;
+  margin: 0.15rem 0.3rem;
+  white-space: normal;
+  border-radius: 0.6em;
+}
+.sources .tiers div {
+  grid-template-columns: minmax(10rem, max-content) 1fr;
+}
+.sources .toc a {
+  line-height: 1.35;
+}
+
+#find {
+  margin-top: 1.75rem;
+  padding: 1.25rem 0;
+  border-block: 1px solid #55434f;
+}
+#find .fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 13rem;
+  gap: 1rem;
+}
+.sources :is(#find, #pair) label {
+  display: block;
+  min-width: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #ffb3b7;
+}
+.sources :is(input, select) {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  height: 3rem;
+  margin-top: 0.25rem;
+  padding: 0.25rem 0.7rem;
+  font:
+    400 1.1rem/1.3 Tale,
+    'Old Standard',
+    Georgia,
+    serif;
+  color: var(--ink);
+  background: #19141e;
+  border: 1px solid #92828e;
+  border-radius: 0.2rem;
+}
+#find input::placeholder {
+  opacity: 1;
+  color: var(--soft);
+}
+#find .feedback {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0 1rem;
+  font-size: 1rem;
+}
+.sources button {
+  cursor: pointer;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #ffb3b7;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.sources button:disabled {
+  cursor: auto;
+  color: var(--soft);
+  text-decoration: none;
+}
+#find button {
+  margin: 0.35rem 0 -0.65rem;
+  white-space: nowrap;
+}
+#find button:disabled {
+  display: none;
+}
+.sources.filtering > .tool,
+.sources.filtering :is(.reading-key, .sample, .toc, #map-scale, #far + p, #more, #health, #health ~ *) {
+  display: none;
+}
+.sources.filtering li:focus-visible {
+  outline: 2px solid #ffb3b7;
+  outline-offset: 0.3rem;
+}
+@media (max-width: 600px) {
+  #find [role='status']:not(:empty) {
+    flex-basis: 100%;
+    padding-top: 0.5rem;
+  }
+}
+.sources.filtering > h2 {
+  margin-top: 2rem;
+}
+
+.sources .tool {
+  font-size: 1.05rem;
+  color: var(--ink);
+}
+.sources .tool summary {
+  min-height: 44px;
+  padding-block: 0.8rem;
+}
+.sources .tool[open] {
+  padding-bottom: 0.7rem;
+}
+.sources .tool[open] summary,
+.sources .tool:target summary {
+  color: #ffdfbe;
+}
+#glossary dl {
+  margin: 0;
+}
+#glossary dt {
+  font-weight: 700;
+  color: #ffb3b7;
+  margin-top: 1.3rem;
+}
+#glossary dt:target {
+  text-decoration: underline;
+}
+#glossary dt span {
+  display: inline-block;
+  margin-inline-start: 0.55rem;
+  font-weight: 400;
+  color: var(--soft);
+}
+#glossary dd {
+  margin: 0.25rem 0 0.7rem;
+}
+#pickers {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+  margin-block: 1.1rem;
+}
+#pickers fieldset {
+  min-width: 0;
+  margin: 0;
+  border: none;
+  padding: 0;
+}
+#pickers legend {
+  padding: 0;
+  color: #ffdfbe;
+  font-size: 1.22rem;
+}
+#pickers label {
+  margin-top: 0.6rem;
+}
+#pickers [role='status'] {
+  display: block;
+  margin-top: 0.4rem;
+  color: var(--soft);
+}
+/* Keep the following links below the fold while the shared pair loads. */
+#compare[open][aria-busy] {
+  min-height: 100svh;
+}
+#compare :is(.pair-state, .copy-result):empty {
+  margin: 0 !important;
+}
+#comparison table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+#comparison caption {
+  padding: 0.9rem 0;
+  font-weight: 700;
+  font-size: 1.25rem;
+  border-block: 1px solid #725866;
+}
+#comparison :is(td, th) {
+  vertical-align: top;
+  text-align: left;
+  padding: 0.6rem 0;
+}
+#comparison :is(td, th):not(:last-child) {
+  padding-inline-end: 0.75rem;
+}
+#comparison :is(td, th):nth-child(2) {
+  padding-inline-start: 0.75rem;
+}
+#comparison th[scope='rowgroup'] {
+  color: #ffb3b7;
+  padding-bottom: 0;
+  border-top: 1px solid #55434f;
+}
+#comparison small {
+  display: block;
+  color: var(--soft);
+  font-weight: 400;
+  font-size: 0.92em;
+}
+.sources .actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 1rem;
+  color: var(--soft);
+  font-size: 1rem;
+}
+.sources .actions a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+}
+.sources .copy-result {
+  min-width: 0;
+}
+.sources .copy-result:has(input) {
+  flex: 1 1 100%;
+  margin-bottom: 0.75rem;
+}
+
+@media (min-width: 1240px) {
+  .sources .toc {
+    top: 5.7rem;
+    bottom: 1rem;
+    width: min(20rem, 24vw);
+    overflow-y: auto;
+    padding: 0.5rem;
+    margin-left: -0.5rem;
+    scrollbar-width: thin;
+  }
+}
+@media (max-width: 760px) {
+  .sources .tiers div {
+    grid-template-columns: 1fr;
+  }
+  .sources .toc a {
+    padding-block: 0.5rem;
+  }
+  .sources .kind {
+    margin: 0.25rem 0.2rem;
+  }
+  .sources .for {
+    line-height: 1.8;
+  }
+}
+@media (max-width: 600px) {
+  #find .fields,
+  #pickers {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+  }
+  #comparison table {
+    font-size: 1rem;
+  }
+  #glossary dt span {
+    display: block;
+    margin-inline: 0;
+  }
+  .sources .fine a {
+    white-space: normal;
+  }
+  .catalogue .bar nav {
+    gap: 0.2rem 0.75rem;
+  }
+}
+@media (max-height: 420px) {
+  .catalogue .sources {
+    padding-top: 1.25rem;
+  }
+  .sources .toc {
+    top: 1rem;
+  }
+}
+@media print {
+  html,
+  body.catalogue {
+    color-scheme: light;
+    color: black;
+    background: white;
+    font-size: 11pt;
+  }
+  .catalogue
+    :is(
+      .bar,
+      .foot,
+      .browse,
+      #find,
+      .toc,
+      .source-link,
+      .permalink,
+      .skip,
+      .actions,
+      #pickers,
+      #pair-help,
+      .pair-state,
+      .tool:not([open])
+    ) {
+    display: none;
+  }
+  .catalogue .sources {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+  }
+  .sources
+    :is(.fine, .sample, .for, .tier, .kind, .many, .history, .uncertain, [data-status], .tool, .tool *) {
+    color: inherit !important;
+  }
+  #comparison :is(tbody, thead) {
+    break-inside: avoid;
+  }
+  .sources li {
+    break-inside: avoid;
+  }
+  .sources h2,
+  .sources h3 {
+    break-after: avoid;
+  }
+  .sources :is(li, .about):target {
+    background: none;
+    outline: none;
+    box-shadow: none;
+  }
+  .sources > ol li a[target] {
+    font-size: 0;
+  }
+  .sources > ol li a[target]::after {
+    content: attr(href);
+    font-size: 9pt;
+  }
+}
+.jump-pair {
+  display: none;
+}
+#comparison {
+  scroll-margin-block: 6rem 1rem;
+}
+@media screen and (max-width: 760px) {
+  .jump-pair:not(:disabled) {
+    display: block;
+    padding: 0.5rem 0;
+    min-height: 44px;
+    background: transparent;
+    border: 0;
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    color: #ffdfbf;
+  }
+}
+/* WebKit includes the widest option in the label's scrollable area.
+   Keep the focus outline inside the containing box. */
+#pickers label {
+  overflow: hidden;
+  padding: 0.35rem;
+  margin: 0.25rem -0.35rem -0.35rem;
+}
+#pickers select {
+  max-inline-size: 100%;
+  text-overflow: ellipsis;
+}
+.sources h2 {
+  margin-top: 5.5rem;
+  margin-bottom: 2rem;
+}
+.sources h3 {
+  margin-top: 3.5rem;
+  margin-bottom: 1.4rem;
+}
+.sources p {
+  margin-bottom: 1.6rem;
+  line-height: 1.75;
+}
+.sources li {
+  margin-bottom: 1.6rem;
+}

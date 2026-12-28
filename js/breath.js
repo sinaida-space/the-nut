@@ -1,14 +1,16 @@
 // A frozen window at night. Somebody breathes a small round hole on the glass: behind it stand frozen flowers, the last red there is. The hole freezes over.
 // Out of the frost one snow crystal grows. Its side rays close into a beam, its lower ray grows into a post, and it stands where the stone cross of the night graveyard stands.
-// The flowers lose their red, the night closes, the cross is a crystal again, and the snow thickens into a newspaper.
+// Snow settles on the stone. Then the eye backs away: the cross keeps its size while the garden closes in around it, and a storm takes them both. storm.js tells the rest.
 // The graveyard is the author's own picture in two layers, cross and branches, so that they move apart in depth. The frost and the crystals are Wilson Bentley's plates of 1907 and 1902.
-// breath(canvas) resolves to draw(progress, time, aspect). draw.hold({ ... }) paints any state given by hand, see REST. draw.soften() draws with fewer pixels from now on.
+// breath(canvas) resolves to draw(progress, time, aspect, way). way is the flight from the grave, see storm.js. draw.hold({ ... }) paints any state given by hand, see REST. draw.soften() draws with fewer pixels from now on.
+import { mix, smooth as ease } from './math.js';
 import { cinema } from './cinema.js';
+import { RUN, SNOWFALL, flight } from './storm.js';
 const VERT = '#version 300 es\nvoid main() { vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2); gl_Position = vec4(p * 2. - 1., 0., 1.); }';
 const FRAG = `#version 300 es
 precision highp float;
 uniform sampler2D cross1, branches, ice, snow, print, dust; uniform vec2 size, look, hole; // look: the point of the picture in the middle of the frame; hole: where the glass is clear
-uniform float zoom, open, mist, gone, time, page, drop, seen, night; uniform vec4 at0[6], as0[6]; // each crystal: place, size, turn; how much of a cross it is, light, blur, which picture
+uniform float zoom, open, mist, gone, time, page, drop, seen, night, laid, back, force, run; uniform vec4 at0[6], as0[6]; // each crystal: place, size, turn; how much of a cross it is, light, blur, which picture
 // how near the picture is; radius of the clear glass; breath on it; how much of the red is gone; the snow turns into the sheet; the sheet falls away
 out vec4 o;
 const float WIDE = 2.; const vec2 FOOT = vec2(.5, .87); // shape of the picture; the point that stays in place when the layers move apart
@@ -17,10 +19,13 @@ float value(vec2 p) { vec2 i = floor(p), f = p - i; f = f * f * (3. - 2. * f); r
 float cloud(vec2 p) { float s = 0., a = .5; for (int i = 0; i < 4; i++) { s += a * value(p); p = mat2(1.6, 1.2, -1.2, 1.6) * p + 3.7; a *= .5; } return s * 1.03; }
 float lin(float c) { return pow(c, 2.2); }
 // the branches stand nearer than the cross
-vec2 nearer(vec2 uv) { return FOOT + (uv - FOOT) / (1. + max(0., zoom - 1.) * .35) + vec2(sin(time * .21) * .006 * (FOOT.y - uv.y), 0.); }
+// backing away with a lengthening lens, the cross holds its size and nearer things shrink towards it: d / (d + z), with the branches at z = -.35
+vec2 nearer(vec2 uv) { float d = 1. + 2.4 * back; return FOOT + (uv - FOOT) / (1. + max(0., zoom - 1.) * .35) / (.65 * d / (d - .35)) + vec2(sin(time * .21) * .006 * (FOOT.y - uv.y), 0.); }
+// past the edges of the photograph the garden is only a guess, so it goes dark
+float known(float x) { return mix(1., smoothstep(-.16, .02, x) * smoothstep(1.16, .98, x), step(.001, back)); }
 float view(vec2 uv, float blur) {
-  float l = max(0., log2(3072. / (size.x / size.y > WIDE ? size.x : size.y * WIDE) / zoom)) + blur, end = zoom < 1. ? smoothstep(.0, .2, uv.y) : 1.; vec2 b = nearer(uv); // a tall screen sees above the picture, there is only night
-  return lin(textureLod(cross1, uv, l).r) * step(0., uv.y) * seen * smoothstep(0., .45, night) + end * lin(textureLod(branches, b, l + max(0., zoom - 1.) * 1.5 * seen).r) * mix(1., smoothstep(.15, 1., night), seen);
+  float l = max(0., log2(3072. / (size.x / size.y > WIDE ? size.x : size.y * WIDE) / zoom)) + blur, end = mix(1., smoothstep(.0, .2, uv.y), smoothstep(1., .96, zoom)); vec2 b = nearer(uv); // a tall screen sees above the picture, there is only night
+  return lin(textureLod(cross1, uv, l).r) * step(0., uv.y) * seen * smoothstep(0., .45, night) + end * known(b.x) * lin(textureLod(branches, b, l + max(0., zoom - 1.) * 1.5 * seen).r) * mix(1., smoothstep(.15, 1., night), seen);
 }
 // where the flower heads are
 float bloom(vec2 uv) { vec2 b = nearer(uv), p = (b - vec2(.667, .335)) / vec2(.052, .085); return zoom < 1. ? 0. : exp(-pow(dot(p, p), 2.)); }
@@ -52,6 +57,9 @@ vec3 sheet(vec3 c, vec2 place, vec2 screen, float bow) {
   s *= vec3(1., .74, .66) * light * (1. + dent * 1.4) * mix(.45, 1., page) * (1. + bow * .25 - 1.2 * drop * place.y) * 2.6; return mix(c, s, cover);
 }
 float needle(vec2 g) { return textureLod(ice, g, 0.).r; }
+${SNOWFALL}
+// snow on every ledge of the stone, deeper as it falls
+float ledges(vec2 uv) { float deep = laid * (.5 + .9 * cloud(uv * 60.)), here = smoothstep(.10, .30, textureLod(cross1, uv, 2.).r), s = 0.; for (int i = 1; i < 5; i++) s = max(s, smoothstep(.12, .34, textureLod(cross1, uv + vec2(0., .0052 * float(i) * deep), 2.).r)); vec2 name = abs(uv - vec2(.5, .278)) - vec2(.092, .036); return clamp(s - here, 0., 1.) * smoothstep(-.004, .004, max(name.x, name.y)) * step(0., uv.y) * smoothstep(.0, .1, laid) * step(uv.y, .92); }
 void main() {
   vec2 screen = vec2(gl_FragCoord.x, size.y - gl_FragCoord.y) / size, place = screen - .5; float bow = 0., ratio = size.x / size.y;
   // the falling sheet: it leans away from its top edge, bends and slides down; the point of the sheet under this pixel is found in a few steps
@@ -69,6 +77,11 @@ void main() {
   clear = (clear * (.42 + .75 * clear) + halo * .13) * light1; dim *= light1;
   float c1 = mix(clear, dim * .8 + .012, haze * .94), moon = mix(.085, .030, seen) * mix(.12, 1., max(night, seen)), frost = dim * (.10 + .5 * n * n) + moon * (.03 + 1.5 * n * n + .10 * thick);
   c1 = mix(c1, frost, cold * (.80 + .20 * smoothstep(.0, .5, n + thick))); c1 += (.03 * mix(.12, 1., night) + dim * .25) * rim * n; keep *= (1. - mix(.72, 1., seen) * cold) * mix(1., smoothstep(.15, .7, night), seen * (1. - gone)); vec3 c = vec3(c1);
+  // fresh snow, first on the stone and then over the ground
+  if (laid > 0.) {
+    float cap = ledges(at), drift = .955 - .10 * laid + .05 * (cloud(vec2(at.x * 5., 1.)) - .5) - .035 * laid * exp(-pow((at.x - .5) / .10, 2.)), ground = smoothstep(drift - .004, drift + .012, at.y) * smoothstep(.1, .7, laid), soft2 = cloud(at * vec2(16., 30.));
+    vec3 white = vec3(.20 + .20 * soft2) * light1; c = mix(c, white * 1.25, cap * .95); c = mix(c, white * (.30 + .85 * exp(-max(at.y - drift, 0.) * 16.)) * smoothstep(1.15, .0, abs(at.x - .5) * 1.5), ground * .94);
+  }
   // a crystal turns to the light now and then
   vec2 cell = floor(pane * vec2(1200., 750.)); c += step(.9988, hash(cell)) * step(.45, n) * cold * (.5 + .5 * sin(time * (.4 + hash(cell + 3.)) + hash(cell + 8.) * 40.)) * moon * 3.;
   // snow in front of the glass
@@ -87,10 +100,11 @@ void main() {
   // the words stand on the left, or below on a tall screen: the glass is darker there
   c *= 1. - .62 * gone * (ratio > 1. ? smoothstep(.50, .10, screen.x) : smoothstep(.50, .80, screen.y));
   if (page > 0.) { c = sheet(c, place, screen, bow); keep *= 1. - smoothstep(0., .5, page); }
-  o = vec4(finish(c, keep), 1.);
+  vec3 end = finish(c, keep);
+  if (back > 0.) { vec2 s = storm(vec2(g.x, -g.y), force, run, time); end = mix(end, vec3(.055, .075, .125), clamp(s.y * .92, 0., 1.)); end += vec3(.36, .46, .66) * s.x * mix(.35, .62, force) * min(1., back * 12.); }
+  o = vec4(end, 1.);
 }`;
-const REST = { zoom: 1, open: 0, mist: 0, gone: 0, time: 0, page: 0, drop: 0, seen: 0, night: 1, flakes: [] };
-const mix = (a, b, t) => a + (b - a) * t, ease = (a, b, x) => { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
+const REST = { zoom: 1, open: 0, mist: 0, gone: 0, time: 0, page: 0, drop: 0, seen: 0, night: 1, laid: 0, back: 0, force: 0, run: 0, flakes: [] };
 // The stone cross that the crystal becomes: middle of its beam, length of its post below the beam, in parts of the picture.
 const CROSS = [0.4993, 0.2826, 0.342];
 // The others only give depth: where each hangs in halves of the frame, its size and blur.
@@ -110,15 +124,17 @@ function snow(p, t, look, zoom, tall) {
 }
 let canvasRatio = 1.6;
 // The story in one line of progress.
-function scene(p, time, tall, still) {
+function scene(p, time, tall, still, way = 0) {
   const t = still ? 0 : time, later = p > 0.46, small = tall ? 0.20 : 0.235, wide = tall ? 0.70 : 0.74, back = ease(0.625, 0.770, p), dark = ease(0.455, 0.500, p);
-  const zoom = later ? mix(tall ? 0.95 : 1.5, tall ? 0.80 : 1.03, back) : 1.5 * (1 + 0.10 * ease(0, 0.4, p));
+  const go = flight(way), leave = mix(1, 0.56, go.back * go.back);
+  const zoom = later ? leave * mix(tall ? 0.95 : 1.5, tall ? 0.80 : 1.03, back) : 1.5 * (1 + 0.10 * ease(0, 0.4, p));
   const look = later ? [0.4993, mix(tall ? 0.40 : 0.33, tall ? 0.375 : 0.5, back)] : [tall ? 0.687 : 0.661, 0.174];
   return {
     open: later ? wide * ease(0.468, 0.600, p) : small * ease(0.045, 0.130, p) * (1 + 0.35 * ease(0.13, 0.26, p)) * (1 - 1.25 * ease(0.315, 0.455, p)),
     mist: later ? 0 : ease(0.035, 0.065, p) * (1 - ease(0.095, 0.155, p)) + 0.7 * ease(0.30, 0.40, p),
     night: later ? (0.015 + 0.985 * ease(0.610, 0.740, p)) * (1 - 0.97 * ease(0.785, 0.850, p)) : 1 - 0.90 * ease(0.40, 0.46, p), seen: dark, flakes: later ? snow(p, t, look, zoom, tall) : [],
     gone: ease(0.755, 0.850, p), zoom, look, hole: later ? [0, 0.02] : [tall ? 0.02 : 0.10, 0.10], page: ease(0.906, 0.972, p), drop: ease(0.976, 1.02, p) * 1.25, time: t,
+    laid: 0.62 * ease(0.665, 0.785, p) + 0.38 * go.back, back: go.back, force: go.force, run: way * RUN,
   };
 }
 
@@ -134,5 +150,5 @@ export async function breath(canvas, { density = 1.25, still = false, page = nul
   ['cross1', 'branches', 'ice', 'snow', 'print', 'dust'].forEach((n, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, tex[i]); gl.uniform1i(names[n], i); }); gl.bindVertexArray(gl.createVertexArray());
   const film = cinema(gl, 'fog');
   const hold = (state) => { const { look = [0.5, 0.5], hole = [0, 0], flakes = [], ...rest } = { ...REST, ...state }, k = Math.min(devicePixelRatio || 1, density), w = Math.round(canvas.clientWidth * k), h = Math.round(canvas.clientHeight * k); if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; } gl.viewport(0, 0, w, h); gl.uniform2f(names.size, w, h); gl.uniform2f(names.look, ...look); gl.uniform2f(names.hole, ...hole); if (rest.seen > 0) { const a = new Float32Array(24), b = new Float32Array(24); flakes.forEach((f, i) => { a.set(f.slice(0, 4), i * 4); b.set(f.slice(4), i * 4); }); gl.uniform4fv(names['at0[0]'], a); gl.uniform4fv(names['as0[0]'], b); } for (const [n, v] of Object.entries(rest)) gl.uniform1f(names[n], v); gl.drawArrays(gl.TRIANGLES, 0, 3); film.develop(); };
-  return Object.assign((progress, time = 0, aspect = canvas.clientWidth / canvas.clientHeight) => { canvasRatio = aspect; hold(scene(Math.max(0, Math.min(1.02, progress)), time, aspect < 0.92, still)); }, { hold, soften: () => { density = Math.max(0.75, Math.min(devicePixelRatio || 1, density) * 0.8); } });
+  return Object.assign((progress, time = 0, aspect = canvas.clientWidth / canvas.clientHeight, way = 0) => { canvasRatio = aspect; hold(scene(Math.max(0, Math.min(1.02, progress)), time, aspect < 0.92, still, way)); }, { hold, soften: () => { density = Math.max(0.75, Math.min(devicePixelRatio || 1, density) * 0.8); } });
 }

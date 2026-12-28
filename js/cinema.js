@@ -1,5 +1,6 @@
 // The film stock of the whole site. Every canvas is developed here last: one set of colours, one lens, one grain.
 // It copies the finished picture from the canvas, so any WebGL 2 page can use it without knowing how it works.
+import { clamp, mix, smooth as ramp } from './math.js';
 import { quiet } from './power.js';
 const VERT = `#version 300 es
 out vec2 uv; void main() { vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2); uv = p; gl_Position = vec4(p * 2. - 1., 0., 1.); }`;
@@ -40,7 +41,6 @@ void main() {
   o = vec4(col, 1.);
 }`;
 
-const mix = (a, b, t) => a + (b - a) * t, clamp = (x) => Math.min(1, Math.max(0, x)), ramp = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 // black: what the dark turns into. dark, middle, light: tints added there. sat: colour. curve: contrast.
 // jade: how far a blue leans to green. dense: how much a strong colour darkens, as dye does and light does not. open: how wide the iris is.
 export const STOCKS = {
@@ -105,8 +105,9 @@ export function cinema(gl, first = 'home') {
     load(name) { if (name === to || !STOCKS[name]) return; from = cross > 0.5 ? to : from; to = name; cross = 0; },
     // call once a frame, after the last thing drawn on the canvas
     develop() {
-      if (canvas.width < 2 || canvas.height < 2) return;
+      if (canvas.width < 2 || canvas.height < 2 || gl.isContextLost()) return;
       const was = { p: gl.getParameter(gl.CURRENT_PROGRAM), v: gl.getParameter(gl.VERTEX_ARRAY_BINDING), a: gl.getParameter(gl.ACTIVE_TEXTURE), box: gl.getParameter(gl.VIEWPORT), on: [gl.BLEND, gl.DEPTH_TEST, gl.CULL_FACE, gl.SCISSOR_TEST].filter((k) => gl.isEnabled(k)) };
+      if (!was.box) return; // the context can be lost before its event is delivered
       for (const k of was.on) gl.disable(k);
       const t = performance.now(), dt = Math.min(0.1, (t - last) / 1000 || 0.016); last = t;
       const want = Math.max(-2.4, Math.min(2.4, (scrollY - lastY) / innerHeight / dt)); lastY = scrollY; rush = quiet.matches ? 0 : rush + (want - rush) * (1 - Math.exp(-dt * 9));

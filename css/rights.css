@@ -1,0 +1,53 @@
+/* A compact reading page, with the edition and museum references easy to print. */
+.credits .bar .home { white-space: nowrap; }
+.credits .bar nav { flex-wrap: wrap; justify-content: end; gap: 0.3rem clamp(0.9rem, 3vw, 2rem); }
+.credits .bar nav a { min-height: 1.65rem; }
+.credits .rights { max-width: 46rem; padding-top: max(7rem, 14vh); overflow-wrap: anywhere; }
+.rights h1 { font-size: clamp(2.9rem, 10.5vw, 6.2rem); margin-bottom: 1.5rem; }
+.rights .intro { font-size: clamp(1.15rem, 1rem + 0.5vw, 1.4rem); }
+.rights .contents { display: flex; flex-wrap: wrap; column-gap: 1.15rem; border-block: 1px solid #49424d; padding: 0.55rem 0; margin: 1.6rem 0 0; }
+.rights .contents a { display: inline-flex; align-items: center; min-height: 2.7rem; font-size: 1rem; text-decoration: none; color: #ffb3b7; }
+.rights .contents a:hover { text-decoration: underline; }
+.rights h2 { font-size: clamp(1.6rem, 1rem + 1.3vw, 2.1rem); scroll-margin-top: 6rem; }
+.rights h2:target { color: #ffb3b7; }
+.rights .citation { padding-left: 1rem; border-left: 2px solid var(--lit); }
+.rights .citation a { font-size: 0.92em; }
+.rights ul { padding-left: 1.1em; }
+.rights li { margin-bottom: 0.9rem; text-wrap: pretty; }
+.rights li::marker { color: var(--lit); }
+.credits :focus-visible { scroll-margin-block: 6rem 1rem; }
+@media (max-width: 30rem), (max-height: 26rem) {
+  .credits .bar { position: static; padding-bottom: 0; }
+  .credits .rights { padding-top: 2.6rem; }
+  .rights h2 { scroll-margin-top: 1rem; }
+  .credits .foot { overflow-wrap: anywhere; }
+}
+@media (max-width: 22rem) {
+  .credits .bar { gap: 0.5rem; }
+  .credits .bar nav { column-gap: 0.6rem; font-size: 0.87rem; }
+}
+@media print {
+  html, body.credits { color-scheme: light; background: white; color: black; font-size: 11pt; line-height: 1.35; font-size-adjust: none; }
+  .credits .bar, .credits .foot, .rights .contents, .rights .intro { display: none; }
+  .credits .rights { max-width: none; padding: 0; }
+  .rights h1 { font-size: 32pt; }
+  .rights h2, .rights h2:target { color: black; font-size: 16pt; margin-top: 1.2em; break-after: avoid; }
+  .rights p, .rights li { break-inside: avoid; }
+}
+.rights h1 { margin-bottom: 2.5rem; }
+.rights .contents { margin-top: 3rem; padding-block: 1.1rem; row-gap: 0.4rem; }
+.rights h2 { margin: 5rem 0 1.8rem; }
+.rights p { margin: 0 0 1.6rem; line-height: 1.7; }
+.rights li { margin-bottom: 1.5rem; line-height: 1.65; }
+/* headings keep the narrow field, the text the wide one */
+@media screen and (min-width: 1000px) {
+  .credits .rights { max-width: none; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: clamp(20px, 2.4vw, 36px); align-content: start; padding-inline: var(--gutter, clamp(20px, 4vw, 64px)); }
+  .rights > * { grid-column: 5 / 11; }
+  .rights > h1 { grid-column: 1 / -1; margin-bottom: 4rem; }
+  .rights > .intro { grid-column: 5 / 12; }
+  .rights > h2 { grid-column: 1 / 5; margin: 4.5rem 0 0; align-self: start; font-size: clamp(2.6rem, 3.6vw, 4rem); line-height: 0.95; }
+  .rights > h2 + * { margin-top: 4.5rem; }
+}
+@media screen and (max-width: 999px) {
+  .credits .rights { padding-inline: 24px; }
+}

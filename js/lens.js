@@ -1,3 +1,5 @@
+import { clamp, mix, smooth } from './math.js';
+import { drawingClock } from './frames.js';
 // One lens hangs in the scene. Under its glass there are threads of light; the eye goes through it into five rooms that a pencil of light draws in the dark.
 const $ = (s, from = document) => from.querySelector(s), $$ = (s, from = document) => [...from.querySelectorAll(s)];
 import './return.js';
@@ -6,13 +8,12 @@ import { volumeControl } from './volume.js';
 import { cinema } from './cinema.js';
 import { quiet } from './power.js';
 
-const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mix = (a, b, t) => a + (b - a) * t;
-const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+
 
 // the model is 36 units wide and 9.6 high; the middle of each room, and the clock in the third one
 // screens of scroll in which a room is drawn
 const PAGES = 0.95;
-const WIDE = 36, TALL = 9.6, ROOM = [0, 1, 2, 3, 4].map((i) => 18 + (i - 2) * 7.0993), MID = 4.8, CLOCK = [19.768, 3.191];
+const ROOM = [0, 1, 2, 3, 4].map((i) => 18 + (i - 2) * 7.0993), MID = 4.8, CLOCK = [19.768, 3.191];
 // the flames of every room and their strength
 const FLAMES = [[[4.88, 3.73, 1], [6.23, 4.59, 0.6]], [[8.67, 3.36, 0.22], [9.45, 2.91, 0.22], [10.23, 2.46, 0.22], [11.57, 2.46, 0.22], [12.35, 2.91, 0.22], [13.13, 3.36, 0.22]], [[18.14, 3.93, 1], [16.11, 4.86, 0.6]], [[25.2, 6.27, 1], [26.58, 3.25, 0.6]], [[33.47, 4.9, 1], [31.05, 4.4, 0.6]]];
 // what the eye passes when it comes close, from the middle of the room: [across, down]
@@ -159,14 +160,16 @@ precision highp float; in vec2 uv, at; out vec4 o; uniform sampler2D from; unifo
 void main() { vec2 q = vec2(uv.x, 1. - uv.y); vec3 c = vec3(0.); if (up == 0.) { for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) c += texture(from, q + vec2(i, j) * px).rgb * float((2 - abs(i)) * (2 - abs(j))) / 16.; if (cut > 0.) { float l = max(c.r, max(c.g, c.b)); c *= smoothstep(cut * .2, cut * 2., l) * .9 + .1; c = min(c, vec3(6.)); } }
   else { for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) c += texture(from, q + vec2(i, j) * px).rgb * float((2 - abs(i)) * (2 - abs(j))) / 16.; c *= up; } o = vec4(c, 1.); }`;
 
-const canvas = $('#view'), gl = canvas.getContext('webgl2', { alpha: false, antialias: false }), root = document.documentElement;
-const film = gl && cinema(gl, 'velvet');
-const story = $('#story'), page = $('.page', story), shut = $('.shut', story), deep = $('.deep'), mark = $('.glass'), words = $('.words');
+const canvas = $('#view'), root = document.documentElement;
+const story = $('#story'), page = $('#lens-reading'), shut = $('.shut', story), deep = $('.deep'), mark = $('.glass'), words = $('.words');
+const linked = page.contains(document.getElementById(location.hash.slice(1)));
+const gl = !quiet.matches && !linked && story.showModal ? canvas.getContext('webgl2', { alpha: false, antialias: false }) : null;
+let film;
 const RINGS = 17, rings = [], state = { open: 0, to: 0, raw: 0, hand: [0.5, 0.5], look: [0, 0], swing: 0, speed: 0, hold: false, done: [0.5, 0, 0, 0, 0] };
 let pages = [];
 let scene, ring, thread, spread, near, model, blank, last = 0, asleep = true, sharp = 1, pace = 0.016, eased = 0, cues = [];
 
-const scratch = pencilSound(), voice = volumeControl(scratch); $('.top').append(voice.el);
+const scratch = pencilSound(), voice = volumeControl(scratch);
 
 function program(fs, vs = VERT) {
   const p = gl.createProgram();
@@ -202,7 +205,7 @@ function surfaces(w, h) {
 const deepLight = gl?.getExtension('EXT_color_buffer_float') ?? gl?.getExtension('EXT_color_buffer_half_float');
 const bitmap = async (url, alpha) => createImageBitmap(await (await fetch(url)).blob(), { premultiplyAlpha: alpha ? 'premultiply' : 'none', colorSpaceConversion: 'none' });
 const phone = () => innerWidth < 760;
-const wake = () => { if (asleep) { asleep = false; last = performance.now(); requestAnimationFrame(tick); } };
+const wake = () => { if (scene && model && asleep) { asleep = false; last = performance.now(); requestAnimationFrame(tick); } };
 
 // ---------- the way through the rooms: every part of the page names a view, the scroll goes from one to the next
 const view = (x, y, tall, at, more) => ({ x, y, tall, ax: at[0], ay: at[1], dim: 0, soft: 0, night: 0, star: 0, yaw: 0, pitch: 0, far: 0, still: 1, lamps: [0, 0, 0, 0, 0], ...more });
@@ -311,10 +314,15 @@ function draw(now) {
   film.develop();
 }
 
+const clock = drawingClock();
 function tick(now) {
+  if (!scene) return;
+  if (quiet.matches) return plain();
+  if (document.hidden) { asleep = true; return; }
+  if (!clock.due(now, state.open !== state.to || state.hold)) return requestAnimationFrame(tick);
   const dt = Math.min(0.1, (now - last) / 1000); last = now;
   // a slow machine gets a softer picture and keeps the movement
-  pace = mix(pace, dt, 0.06); if (now > eased && pace > 0.030 && sharp > 0.5) { sharp -= 0.125; pace = 0.016; eased = now + 700; }
+  pace = mix(pace, clock.interval / 1000, 0.06); if (now > eased && pace > 0.030 && sharp > 0.5) { sharp -= 0.125; pace = 0.016; eased = now + 700; }
   if (state.open !== state.to) {
     state.raw = quiet.matches || !scene ? state.to : clamp(state.raw + (state.to ? dt / 3.2 : -dt / 2.2)); state.open = state.raw ** 3 * (state.raw * (state.raw * 6 - 15) + 10);
     story.style.setProperty('--there', smooth(0.88, 1, state.open).toFixed(3)); if (!state.to && state.open < 0.12) root.classList.remove('inside');
@@ -327,7 +335,6 @@ function tick(now) {
   if (state.open > 0) pose();
   if (scene && model) sketch(dt);
   draw(now);
-  if (document.hidden || (quiet.matches && state.open === state.to)) { asleep = true; return; }
   requestAnimationFrame(tick);
 }
 
@@ -342,10 +349,11 @@ function leave() {
 }
 // a browser may close the dialog on its own, so the way back hangs on the closing itself
 story.addEventListener('close', () => {
+  if (!scene) return;
   voice.close(); $('.top').append(voice.el); if (!state.to) return; state.to = 0; if (!scene) { state.open = state.raw = 0; root.classList.remove('inside'); }
   if (history.state?.lens) history.back(); deep.focus({ preventScroll: true }); if (quiet.matches && scene) { root.classList.remove('inside'); canvas.animate([{ opacity: 0 }, { opacity: 1 }], 260); } wake();
 });
-const back = $('a[data-return]', story), away = () => back.click();
+const back = $('a[data-return]', page), away = () => back.click();
 shut.textContent = back.textContent;
 deep.addEventListener('click', enter); shut.addEventListener('click', away); story.addEventListener('cancel', (e) => { e.preventDefault(); if (voice.open) { voice.close(true); return; } away(); }); addEventListener('popstate', leave);
 story.querySelector('.skip').addEventListener('click', (e) => { e.preventDefault(); page.focus(); });
@@ -362,25 +370,39 @@ async function warm() {
   }
   warming = false;
 }
-quiet.addEventListener('change', () => {
-  if (quiet.matches && opening) { clearTimeout(opening); opening = 0; enter(); }
-  if (state.to) measure();
-  warm(); wake();
-});
-const plain = () => { scene = null; root.classList.add('plain'); state.open = state.raw = state.to; story.style.setProperty('--there', 1); }; canvas.addEventListener('webglcontextlost', plain);
+// If the reader switches off motion or loses the picture, keep their place in the same article.
+const plain = () => {
+  clearTimeout(opening);
+  scene = model = null;
+  const reading = story.open && [...page.children].find((s) => s.getBoundingClientRect().bottom > innerHeight / 3);
+  if (story.open) story.close();
+  voice.close(); voice.el.remove();
+  if (page.parentElement === story) $('#main').append(page);
+  root.classList.remove('inside'); root.classList.add('plain');
+  if (reading) { page.focus({ preventScroll: true }); reading.scrollIntoView(); }
+};
+canvas.addEventListener('webglcontextlost', plain);
+quiet.addEventListener('change', () => { if (quiet.matches) plain(); });
 
 if (history.state?.lens) {
   const here = { ...history.state }; delete here.lens; history.replaceState(here, '');
 }
-if (!gl) plain(); else try {
+if (gl) try {
+  film = cinema(gl, 'velvet');
   scene = program(SCENE); ring = program(RING); thread = program(THREADF, THREAD); spread = program(SPREAD); blank = texture(null);
   const [a, b, air, lines] = await Promise.all([bitmap('media/nut/018.webp').then((x) => texture(x)), bitmap('media/lens/008.webp', true).then((x) => texture(x, true)), bitmap('media/house/air.webp').then((x) => texture(x)), fetch('media/house/threads.bin').then((r) => r.arrayBuffer()).then(threads)]);
-  near = a; rings[8] = b; model = { air, lines };
-  // a still for a closer look: ?open=0.5 on the way in, ?at=1200 for a place in the story
-  const still = new URLSearchParams(location.search);
-  if (still.has('open') || still.has('at')) { await document.fonts.ready; if (still.has('at') || +still.get('open') === 1) { root.classList.add('inside'); story.showModal(); story.focus({ preventScroll: true }); story.append(voice.el); measure(); page.scrollTop = +(still.get('at') ?? 0); measure(); state.open = 1; sketch(99); state.open = state.raw = state.to = 1; pose(); } else { state.open = state.raw = state.to = +still.get('open'); root.classList.toggle('inside', state.open > 0); sketch(99); } draw(3000); }
-  else { wake(); opening = setTimeout(() => { opening = 0; enter(); }, quiet.matches ? 0 : 1700); } // the glass comes to the eye by itself
-  warm();
-} catch (e) { console.error(e); plain(); }
+  // Never take the text away from someone who started reading while the artwork loaded.
+  if (!scene || quiet.matches || scrollY > 0 || page.contains(document.activeElement)) {
+    plain();
+  } else {
+    root.classList.remove('plain'); story.append(page); $('.top').append(voice.el);
+    near = a; rings[8] = b; model = { air, lines };
+    // a still for a closer look: ?open=0.5 on the way in, ?at=1200 for a place in the story
+    const still = new URLSearchParams(location.search);
+    if (still.has('open') || still.has('at')) { await document.fonts.ready; if (still.has('at') || +still.get('open') === 1) { root.classList.add('inside'); story.showModal(); story.focus({ preventScroll: true }); story.append(voice.el); measure(); page.scrollTop = +(still.get('at') ?? 0); measure(); state.open = 1; sketch(99); state.open = state.raw = state.to = 1; pose(); } else { state.open = state.raw = state.to = +still.get('open'); root.classList.toggle('inside', state.open > 0); sketch(99); } draw(3000); }
+    else { wake(); opening = setTimeout(() => { opening = 0; enter(); }, quiet.matches ? 0 : 1700); } // the glass comes to the eye by itself
+    warm();
+  }
+} catch (e) { console.warn(e.message); plain(); }
 
 // Je suis le spectre d'une rose que tu portais hier au bal.

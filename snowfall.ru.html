@@ -1,76 +1,29 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="utf-8"><script src="js/words.ru.js"></script><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Как пошёл снег, The Nut</title>
+<meta charset="utf-8"><script defer src="js/words.ru.js"></script><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Баланчин и «Щелкунчик» — Как пошёл снег | The Nut</title>
 <link rel="icon" href="favicon.ico" sizes="32x32"><link rel="icon" href="assets/icons/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png"><link rel="manifest" href="site.webmanifest"><meta name="theme-color" content="#0a0610">
-<meta name="description" content="Баланчин и путь «Щелкунчика» по миру. Автор: sinaida.eu"><meta name="author" content="sinaida.eu"><link rel="author" href="humans.txt" type="text/plain"><link rel="canonical" href="https://the-nut.sinaida.eu/snowfall.ru.html">
-<meta property="og:locale" content="ru_RU"><meta property="og:type" content="website"><meta property="og:site_name" content="The Nut, проект sinaida.eu"><meta property="og:title" content="Как пошёл снег"><meta property="og:description" content="Баланчин и путь «Щелкунчика» по миру. Автор: sinaida.eu"><meta property="og:url" content="https://the-nut.sinaida.eu/snowfall.ru.html"><meta property="og:image" content="https://the-nut.sinaida.eu/assets/og.jpg"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="The Nut, арт-проект sinaida.eu о «Щелкунчике»"><meta name="twitter:card" content="summary_large_image">
-<style>
-:root { color-scheme: dark; --ice: #cfe0f7; }
-* { box-sizing: border-box; }
-html { background: #060b1a; -webkit-text-size-adjust: 100%; }
-body { margin: 0; color: #f1f3f9; font: 400 18px/1.55 'Old Standard', Georgia, serif; overflow-x: clip; }
-a { color: inherit; text-decoration-color: rgba(207, 224, 247, 0.45); text-underline-offset: 0.18em; }
-a:hover { text-decoration-color: currentColor; }
-:focus-visible { outline: 2px solid var(--ice); outline-offset: 4px; border-radius: 2px; }
-#snow { position: fixed; inset: 0; width: 100%; height: 100vh; height: 100lvh; opacity: 0; transition: opacity 1.6s; }
-.ready #snow { opacity: 1; }
-#way { height: 2090vh; }
-#words { position: fixed; inset: 0; pointer-events: none; }
-#words section { position: absolute; inset: auto clamp(20px, 4vw, 64px) clamp(28px, 7vh, 72px); max-width: 33rem; opacity: 0; visibility: hidden; }
-#words section::before { content: ''; position: absolute; z-index: -1; inset: -6rem -9rem -8rem -8rem; background: radial-gradient(closest-side, rgba(5, 9, 24, 0.8), rgba(5, 9, 24, 0.5) 50%, transparent); }
-#words section:first-child { opacity: 1; visibility: visible; }
-#words a { pointer-events: auto; }
-h1, h2 { margin: 0; font-weight: 700; letter-spacing: -0.04em; line-height: 1; text-wrap: balance; }
-h1 { font-size: clamp(2.6rem, 6vw, 5.4rem); }
-h2 { font-size: clamp(1.9rem, 3.5vw, 3.2rem); }
-p { margin: 0.8rem 0 0; max-width: 34em; text-wrap: pretty; }
-#pins { position: fixed; inset: 0; pointer-events: none; overflow: clip; }
-#pins span { position: absolute; left: 0; top: 0; font-size: 14px; line-height: 1.25; white-space: nowrap; opacity: 0; will-change: transform; text-shadow: 0 0 12px #050918, 0 0 3px #050918; }
-#pins b { display: block; font-size: 17px; font-weight: 650; }
-#tools { position: fixed; z-index: 7; align-items: center; top: clamp(14px, 2.4vh, 26px); right: clamp(16px, 4vw, 64px); display: flex; gap: 0.4rem 1.4rem; flex-wrap: wrap; justify-content: flex-end; font-size: 15px; }
-#tools a { color: inherit; background: none; border: 0; padding: 0.55rem 0; font: inherit; cursor: pointer; text-decoration: none; opacity: 0.85; min-height: 44px; }
-#tools a:hover, #tools [aria-current] { opacity: 1; text-decoration: underline; text-underline-offset: 0.35em; }
-#tools::before { content: ''; position: absolute; z-index: -1; inset: -4rem -8rem -3.5rem -6rem; background: radial-gradient(closest-side, rgba(5, 9, 24, 0.72), transparent); pointer-events: none; }
-cite { font-style: italic; }
-#sources li:target { color: #fff; text-decoration: underline; text-decoration-color: #e0607a; text-underline-offset: 0.25em; }
-/* the year arrives with the glitter */
-#words .year { inset: 0; max-width: none; display: grid; align-content: center; justify-items: center; text-align: center; padding: 0 20px 6vh; }
-#words .year::before { content: none; }
-.year .when { display: block; font-size: clamp(8rem, 25vw, 25rem); line-height: 0.8; letter-spacing: -0.075em; font-weight: 800; text-shadow: 0 0 60px rgba(5, 9, 24, 0.75); }
-.year .where { display: block; margin-top: 0.35em; font-size: clamp(2.4rem, 6vw, 5.6rem); letter-spacing: -0.05em; text-shadow: 0 0 30px #050918, 0 0 8px rgba(5, 9, 24, 0.8); }
-.year p { text-shadow: 0 0 16px #050918, 0 0 5px #050918; }
-/* what the colours of the globe mean */
-.key { list-style: none; margin: 1rem 0 0; padding: 0; font-size: 15px; line-height: 1.35; }
-.key li { padding: 0.22rem 0 0.22rem 1.6rem; position: relative; } .key b { font-weight: 700; }
-.key li::before { content: ''; position: absolute; left: 0; top: 0.5rem; width: 0.85rem; height: 0.85rem; border-radius: 50%; background: var(--c); box-shadow: 0 0 10px var(--c); }
-.key li:last-child::before { box-shadow: none; }
-.key + p { font-size: 15px; margin-top: 0.7rem; }
-/* the globe can be turned by hand */
-#globe { position: fixed; left: 0; top: 0; border-radius: 50%; cursor: grab; touch-action: pan-y; visibility: hidden; user-select: none; -webkit-user-select: none; }
-#globe:active { cursor: grabbing; } #globe:focus-visible { border-radius: 50%; }
-#here { position: fixed; left: 0; top: 0; margin: 0; max-width: calc(100vw - 32px); text-align: center; font-size: 17px; line-height: 1.25; visibility: hidden; pointer-events: none; text-shadow: 0 0 12px #050918, 0 0 4px #050918; }
-#here b { display: block; font-size: 20px; font-weight: 700; }
-#here b::before { content: ''; display: inline-block; width: 0.6em; height: 0.6em; margin-right: 0.4em; border-radius: 50%; background: var(--c, #f1f5ff); } #here .local { --c: #3fc4bf; } #here .tour { --c: #f2708c; } #here .open { --c: #7b7f94; }
-#veil { position: fixed; inset: 0; z-index: 1; background: #050918; opacity: 0; pointer-events: none; }
-sup a { text-decoration: none; padding: 0.5em 0.25em; margin: 0 -0.1em; font-size: 0.72rem; color: var(--ice); } sup { line-height: 0; }
-[data-story='1'] .two, [data-story='2'] .one { display: none; }
-.plain #snow, .plain #way, .plain #pins, .plain #sound, .plain .voice, .plain #globe, .plain #here, .plain #veil { display: none; }
-.plain #words { position: static; padding: 7rem clamp(20px, 4vw, 64px) 0; } .plain #words section { position: static; opacity: 1; visibility: visible; margin-bottom: 4rem; } .plain #words section::before { content: none; }
-@media (max-width: 700px) { body { font-size: 17px; } #words section { bottom: 26px; } #pins span { font-size: 13px; } #pins b { font-size: 15px; } #tools { gap: 0 1rem; } .key, .key + p { font-size: 14px; } .key { margin-top: 0.6rem; } .key li { padding-block: 0.1rem; } .key li::before { top: 0.3rem; } #words .last h2 { font-size: 1.6rem; } #words .last p { margin-top: 0.5rem; } #here { font-size: 14px; } #here b { font-size: 16px; } }
-</style>
+<meta name="description" content="Баланчин и путь «Щелкунчика» по миру. Автор: sinaida.eu"><meta name="author" content="Sinaida Krivchenko"><link rel="author" href="humans.txt" type="text/plain"><link rel="canonical" href="https://the-nut.sinaida.eu/snowfall.ru.html">
+<meta property="og:locale" content="ru_RU"><meta property="og:type" content="website"><meta property="og:site_name" content="The Nut, проект sinaida.eu"><meta property="og:title" content="Баланчин и «Щелкунчик» — Как пошёл снег | The Nut"><meta property="og:description" content="Баланчин и путь «Щелкунчика» по миру. Автор: sinaida.eu"><meta property="og:url" content="https://the-nut.sinaida.eu/snowfall.ru.html"><meta property="og:image" content="https://the-nut.sinaida.eu/assets/og.jpg"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Сквозь снег виден грецкий орех под надписью The Nut. Арт-проект sinaida.eu о «Щелкунчике»."><meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/snowfall.css">
 <link rel="stylesheet" href="css/snowfall-read.css">
 <script src="js/early.js"></script>
+<link rel="stylesheet" href="css/volume.css">
+<link rel="stylesheet" href="css/garland.css">
 <link rel="stylesheet" href="css/room.css">
 <link rel="alternate" hreflang="en" href="https://the-nut.sinaida.eu/snowfall.html"><link rel="alternate" hreflang="ru" href="https://the-nut.sinaida.eu/snowfall.ru.html"><link rel="alternate" hreflang="x-default" href="https://the-nut.sinaida.eu/snowfall.html">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","url":"https://the-nut.sinaida.eu/snowfall.ru.html","name":"Баланчин и «Щелкунчик» — Как пошёл снег | The Nut","description":"Баланчин и путь «Щелкунчика» по миру. Автор: sinaida.eu","inLanguage":"ru","isPartOf":{"@type":"WebSite","name":"The Nut","url":"https://the-nut.sinaida.eu/"},"author":{"@type":"Person","name":"Sinaida Krivchenko","url":"https://sinaida.eu/"},"usageInfo":"https://the-nut.sinaida.eu/rights.ru.html"}</script>
 </head>
-<body data-story="1"><a class="skip" href="#words">К содержанию</a><noscript><p class="noscript" style="margin:0;padding:1rem;background:#f1e6d0;color:#2b1a1a;font:1.1rem/1.5 Georgia,serif">Эта страница рисуется на JavaScript, но он сейчас отключён. Вся история рассказана и <a style="color:#7d1a28" href="text.ru.html">одними словами</a>, с <a style="color:#7d1a28" href="sources.ru.html">источниками</a> и <a style="color:#7d1a28" href="privacy.ru.html">политикой конфиденциальности</a>. <a style="color:#7d1a28" href="index.ru.html#cities">← Назад к истории</a></p></noscript><canvas id="snow" role="img" aria-label="Ледяной кристалл раскалывается. Его сердцевина остаётся целой, выпускает шесть коротких лучей, а затем разрастается ветвями. Снег, что идёт следом, падает на вращающуюся Землю, на страны, где, как известно, танцевали «Щелкунчика»."></canvas>
+<body data-story="1"><a class="skip" href="#words">К содержанию</a><noscript><p class="noscript" style="margin:0;padding:1rem;background:#f1e6d0;color:#2b1a1a;font:1.1rem/1.5 Georgia,serif">Эта страница рисуется на JavaScript, но он сейчас отключён. Вся история рассказана и <a style="color:#7d1a28" href="text.ru.html">одними словами</a>, с <a style="color:#7d1a28" href="sources.ru.html">источниками</a> и <a style="color:#7d1a28" href="privacy.ru.html">политикой конфиденциальности</a>. <a style="color:#7d1a28" href="index.ru.html#cities">← Назад к истории</a></p></noscript>
+<main>
+<canvas id="snow" role="img" aria-label="Ледяной кристалл раскалывается. Его сердцевина остаётся целой, выпускает шесть коротких лучей, а затем разрастается ветвями. Снег, что идёт следом, падает на вращающуюся Землю, на страны, где, как известно, танцевали «Щелкунчика»."></canvas>
 <div id="pins" aria-hidden="true"></div>
 <div id="globe" role="slider" tabindex="0" aria-label="Повернуть глобус" aria-valuemin="-180" aria-valuemax="180" aria-valuenow="0"></div><p id="here" aria-hidden="true"></p>
 <nav id="tools" aria-label="Сцена"><div class="voice"><button type="button" id="sound" aria-expanded="false" aria-controls="sound-panel" aria-label="Звук, выключен"><svg class="speaker" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 9.5H7.2L11.8 5.5V18.5L7.2 14.5H3.5Z"/><path class="w1" d="M15.2 9.2a4 4 0 0 1 0 5.6"/><path class="w2" d="M18 6.6a7.6 7.6 0 0 1 0 10.8"/><path class="mute" d="M3.5 4.5L17.5 18.5"/></svg></button></div></nav>
-<main id="words" tabindex="-1">
-  <section data-from="0" data-to="0.055"><h1>Как пошёл снег</h1><p>Санкт-Петербург, декабрь 1892 года. Один театр, один новый балет: <cite>«Щелкунчик»</cite>.</p></section>
+<div id="words" tabindex="-1">
+  <section data-from="0" data-to="0.055"><h1>Как пошёл снег</h1><p>Санкт-Петербург, декабрь 1892 года. Один театр, один новый балет: <cite>«Щелкунчик»</cite>.</p><p class="jump"><a class="still" href="?read#words">Читать без анимации</a><a href="#read">Баланчин с нуля</a><a href="#sources">Источники</a></p></section>
   <section data-from="0.075" data-to="0.185"><h2>Первый вечер даёт трещину</h2><p>Критики недовольны. Среди их упрёков: на сцене слишком много детей.<sup><a href="#s-fortune" aria-label="Источник 1">1</a></sup></p></section>
   <section data-from="0.21" data-to="0.462"><h2><span class="one">Сердцевина остаётся целой</span><span class="two">Держится лёгкий мороз</span></h2><p>Одна постановка здесь, другая там. Шестьдесят лет <span class="one">кристалл растёт медленно, и каждый луч идёт своей дорогой.</span><span class="two">образуются маленькие кристаллы, вдали друг от друга, каждый в своё время.</span><sup><a href="#s-atlas" aria-label="Источник 2">2</a></sup></p></section>
   <section data-from="0.466" data-to="0.503"><p>Джордж Баланчин танцевал в этом балете мальчиком. Теперь он ставит его сам.<sup><a href="#s-nycb" aria-label="Источник 3">3</a></sup></p></section>
@@ -84,12 +37,12 @@ sup a { text-decoration: none; padding: 0.5em 0.25em; margin: 0 -0.1em; font-siz
     <li style="--c: #3fc4bf">Событие меньшего масштаба</li>
     <li style="--c: #f2708c">На гастролях</li>
     <li style="--c: #4a4d5e">Пока неизвестно</li></ul><p><a href="sources.ru.html#map">Каждая страна с источниками</a></p></section>
-</main>
+</div>
 <div id="way"></div>
 <div id="veil"></div>
-<article id="read">
-  <section id="walk"><div class="stage"><canvas aria-hidden="true"></canvas>
-    <div data-at="226 282" data-small="345 316" style="--w: 62rem"><h2 class="title">Баланчин с нуля</h2></div>
+<article id="read" tabindex="-1" aria-labelledby="t-read">
+  <section id="walk"><div class="stage"><canvas aria-hidden="true"></canvas><img class="glass" src="media/snowfall/glass-whole.webp" width="2000" height="900" loading="lazy" decoding="async" alt="">
+    <div data-at="226 282" data-small="345 316" style="--w: 62rem"><h2 class="title" id="t-read">Баланчин с нуля</h2></div>
     <p data-at="318 392" data-small="366 394" style="--w: 24rem">Георгий Баланчивадзе родился в Санкт-Петербурге в <span class="big">1904</span> году.</p>
     <p data-at="420 256" style="--w: 25rem">В 1924-м он уехал, работал у Дягилева и открыл школу в Нью-Йорке в <span class="big">1934</span> году.</p>
     <p data-at="484 386" style="--w: 24rem">Затем, в <span class="big">1948</span> году, появился Нью-Йорк Сити балет.</p>
@@ -110,14 +63,14 @@ sup a { text-decoration: none; padding: 0.5em 0.25em; margin: 0 -0.1em; font-siz
     <li>Маленьких ангелов, встречающих Фею Драже, танцуют самые младшие ученики его школы.<sup><a href="#s-seventy" aria-label="Источник 12">12</a></sup></li>
   </ul></section>
 
-  <section id="break"><div class="stage"><canvas aria-hidden="true"></canvas>
+  <section id="break"><div class="stage"><canvas aria-hidden="true"></canvas><img class="glass" src="media/snowfall/glass-broken.webp" width="3200" height="1440" loading="lazy" decoding="async" alt="">
     <div data-at="62 190" data-small="585 380" style="--w: 38rem"><h2 class="ask">Откуда же такой успех?</h2><p>Единственной доказанной причины нет. Источники называют несколько, и действовали они вместе:</p></div>
     <ul>
       <li data-at="336 424" style="--w: 29rem">Дети на сцене приводят в зал свои семьи.<sup><a href="#s-fortune" aria-label="Источник 1">1</a> <a href="#s-npr" aria-label="Источник 4">4</a></sup></li>
-      <li data-at="622 104" style="--w: 29rem">Балетная школа даёт значительную часть состава, приносит плату за обучение и приводит за собой зрителей.<sup><a href="#s-fortune" aria-label="Источник 1">1</a></sup></li>
+      <li data-at="622 104" style="--w: 29rem">В спектакле танцуют ученики балетной школы. Их семьи платят за уроки и приходят в театр.<sup><a href="#s-fortune" aria-label="Источник 1">1</a></sup></li>
       <li data-at="622 388" style="--w: 29rem">Телевидение показало балет всей стране.<sup><a href="#s-natgeo" aria-label="Источник 5">5</a></sup></li>
       <li data-at="1022 322" style="--w: 29rem">Танцовщики открывали собственные студии и брали балет с собой.<sup><a href="#s-fortune" aria-label="Источник 1">1</a></sup></li>
-      <li data-at="1150 186" style="--w: 30rem">Он окупает остальной год. В опросе Dance/USA <cite>«Щелкунчик»</cite> и праздничные спектакли составляли в среднем <span class="big">48 %</span> сезонной выручки трупп.<sup><a href="#s-danceusa" aria-label="Источник 13">13</a></sup></li>
+      <li data-at="1150 186" style="--w: 30rem">Он помогает оплачивать весь сезон. По данным опроса Dance/USA за 2017 год, <cite>«Щелкунчик»</cite> и праздничные спектакли составляли в среднем <span class="big">48 %</span> сезонной выручки трупп.<sup><a href="#s-danceusa" aria-label="Источник 13">13</a></sup></li>
     </ul></div></section>
 
   <section id="yours"><img src="media/snowfall/glass-whole.webp" width="2000" height="900" loading="lazy" alt=""><h2>Знаете другого «Щелкунчика»?</h2><div><p>На этой странице показан лишь один взгляд, и наверняка здесь не хватает хороших историй. Если вы знаете такую или заметили ошибку, пожалуйста, напишите.</p><p><a class="tell" href="https://sinaida.eu">Прислать свою историю</a></p><p class="aside">Хотите поделиться со всеми? <a href="https://github.com/sinaida-space/the-nut/issues">Оставьте открытую заметку на странице проекта</a>. Страница на GitHub, понадобится бесплатный аккаунт.</p></div></section>
@@ -138,8 +91,9 @@ sup a { text-decoration: none; padding: 0.5em 0.25em; margin: 0 -0.1em; font-siz
     <li id="s-danceusa">Dance/USA, 3 декабря 2018 года, опрос о <cite>«Щелкунчике»</cite> среди 16–24 трупп-участниц. <a href="https://www.danceusa.org/ejournal/2018/12/03/nutcracker-again" aria-label="Открыть: Dance/USA, 3 декабря 2018 года, опрос о «Щелкунчике» среди 16–24 трупп-участниц">Открыть</a></li>
   </ol><p>Кристалл выращен по модели настоящего снега Гравнера и Гриффита. Его ветви передают распространение балета и не ведут счёт постановкам. Береговые линии и страны: Natural Earth.</p></section>
 </article>
+</main>
 <script type="module" src="js/snowfall-page.js"></script>
-<script type="module" src="js/snowfall-read.js"></script>
+<footer class="foot"><div><p class="brand">The Nut</p><p>Независимый арт-проект о «<cite>Щелкунчике</cite>», основанный на опубликованных источниках и открытый для всех.</p><p>Создала <a href="https://sinaida.eu">Зинаида Кривченко</a></p><p class="say">Комментарии к проекту можно прислать через <a href="https://sinaida.eu">sinaida.eu</a> или <a href="https://github.com/sinaida-space/the-nut/issues">GitHub</a>.</p></div><nav aria-label="Карта сайта"><div><h2>Сказка</h2><ul><li><a href="index.ru.html#story">Орех</a></li><li><a href="index.ru.html#toy">Мари и мыши</a></li><li><a href="index.ru.html#tale">Страна в шкафу</a></li></ul></div><div><h2>Балет</h2><ul><li><a href="index.ru.html#order">Заказ</a></li><li><a href="index.ru.html#memory">Саша и Евгения</a></li><li><a href="index.ru.html#stage">Премьера</a></li><li><a href="index.ru.html#waltz">Снег и цветы</a></li><li><a href="index.ru.html#adagio">Падающая гамма</a></li><li><a href="index.ru.html#papers">Критики</a></li><li><a href="index.ru.html#travel">Спрятанная ёлка</a></li></ul></div><div><h2>Любовь</h2><ul><li><a href="index.ru.html#school">Школа танца</a></li><li><a href="index.ru.html#cities">Нью-Йорк</a></li><li><a href="index.ru.html#change">Цвета и вопросы</a></li><li><a href="index.ru.html#versions">Десять постановок</a></li><li><a href="index.ru.html#atlas">Глобус</a></li><li><a href="index.ru.html#invitation">Финал</a></li></ul></div><div><h2>Комнаты</h2><ul><li><a href="ballet101.ru.html">Балет с нуля</a></li><li><a href="lens.ru.html">Крёстный</a></li><li><a href="evening.ru.html">Один вечер</a></li><li><a href="adagio.ru.html">Адажио</a></li><li><a href="snowfall.ru.html" aria-current="page">Как пошёл снег</a></li><li><a href="versions.ru.html">Все дороги</a></li><li><a href="study.ru.html">Кабинет</a></li><li><a href="flight.ru.html">Один полёт</a></li></ul></div><div><h2>Для справок</h2><ul><li><a href="text.ru.html">Только слова</a></li><li><a href="sources.ru.html">Источники</a></li><li><a href="sources.ru.html#map">Театры по всему миру</a></li><li><a href="sources.ru.html#films">Фильмы</a></li></ul></div><div><h2>О проекте</h2><ul><li><a href="sources.ru.html#made">Как это сделано</a></li><li><a href="rights.ru.html">Права и лицензии</a></li><li><a href="sources.ru.html#contact">Исправления</a></li><li><a href="privacy.ru.html">Приватность</a></li></ul></div></nav><p class="legal"><a class="tongue" lang="en" hreflang="en" href="snowfall.html">English version</a>© 2026 Зинаида Кривченко. Без рекламы и аналитики. Права на упомянутые постановки принадлежат их театрам и авторам.</p></footer>
 <script type="module" src="js/room.js"></script>
 </body>
 </html>
