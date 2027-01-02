@@ -119,13 +119,14 @@ function candles(w) {
 }
 
 // One still per chapter for the calm version and for browsers without the film.
+export const stageRoom = 'media/stage/room.webp?v=881defb6';
 const framePath = (film, n) => `media/${film}/${String(n).padStart(3, '0')}.webp`;
 export function plates(acts) {
   const images = [];
   for (const act of acts) {
     const { film, base, count } = act.dataset, hold = act.querySelector('.hold');
     const src = +count ? framePath(film, +base + Math.floor(+count / 2))
-      : film === 'stage' ? `media/stage/${act.id === 'invitation' ? 'forest' : 'room'}.webp`
+      : film === 'stage' ? (act.id === 'invitation' ? 'media/stage/forest.webp' : stageRoom)
       : film === 'change' ? framePath('bow', 19) : null;
     if (!src || !hold) continue;
     const plate = new Image(); plate.className = 'plate'; plate.alt = ''; plate.decoding = 'async'; plate.loading = 'lazy';
@@ -228,6 +229,7 @@ function stage(root, acts, chapter) {
 
   // Pictures are loaded a little before their chapter and given back after it.
   let W = 1, H = 1, S = 1, U = 1, y = scrollY, turn = 0, last = 0, ready = false, calm = false;
+  let focused = null;
   const mode = (still, target) => {
     calm = still; root.classList.toggle('staged', !still); box.hidden = flakes.hidden = still;
     for (const r of roads) for (const [k, v] of r.rules) {
@@ -236,13 +238,14 @@ function stage(root, acts, chapter) {
     }
     if (still) {
       cancelAnimationFrame(turn); turn = 0;
+      focused = null;
       for (const r of roads) {
         drop(r);
         r.on = true;
         for (const p of r.pages) {
           p.el.classList.remove('away'); p.gone = false;
           for (const el of new Set([p.h, p.year, p.phrase, p.say])) if (el) {
-            el.style.opacity = el.style.visibility = el.style.transform = '';
+            el.style.opacity = el.style.transform = '';
             delete el.lit; delete el.was;
           }
         }
@@ -261,7 +264,7 @@ function stage(root, acts, chapter) {
   };
   function load(r, x) {
     if (r.set || !r.film) return; const F = r.film, el = make('div', `film${F.hall ? ' hall' : ''}${F.bare ? ' bare' : ''}`), rock = make('div', 'rock'); el.append(rock); films.append(el); r.set = { el, rock, more: [] };
-    if (F.hall) { r.set.room = picture('media/stage/room.webp', rock); r.set.forest = picture('media/stage/forest.webp', rock); return; }
+    if (F.hall) { r.set.room = picture(stageRoom, rock); r.set.forest = picture('media/stage/forest.webp', rock); return; }
     const w = F.wide * W, h = w * (F.tall ?? 0.625); el.style.cssText = `width:${w}px;height:${h}px;margin:${-h / 2}px 0 0 ${-w / 2}px`;
     r.set.frames = [];
     if (x < -1) show(r, 0, true);
@@ -320,15 +323,33 @@ function stage(root, acts, chapter) {
       const got = left.map((p) => { const css = getComputedStyle(p.el); p.need = parseFloat(css.paddingTop) + parseFloat(css.paddingBottom) + [p.h, p.say].filter(Boolean).reduce((v, e) => v + e.offsetHeight, 0) + (p.h && p.say ? parseFloat(css.rowGap) || 0 : 0); return (p.el.closest('.plain') || p.need <= S + 1) && (!p.h || Math.max(p.phrase.scrollWidth, p.year?.offsetWidth ?? 0) <= p.h.clientWidth + 1); });
       left = left.filter((_, i) => !got[i]); if (!left.length) break;
     }
-    for (const r of roads) for (const p of r.pages) { p.extra = r.across ? Math.max(0, p.need - S) : 0; p.cover = p.need / S; }
-    for (const r of roads) for (const p of r.pages) p.el.classList.toggle('long', p.extra > 0);
+    for (const r of roads) for (const p of r.pages) { p.extra = Math.max(0, p.need - S); p.cover = p.need / S; p.lift = 0; }
+    for (const r of roads) for (const p of r.pages) p.el.classList.toggle('long', r.across && p.extra > 0);
     for (const r of roads) { let v = 0; for (let e = r.el; e; e = e.offsetParent) v += e.offsetTop; r.top = v; if (!r.across) r.rest = r.pages.map((p) => v + p.el.offsetTop + (r.id ? p.el.offsetHeight - S : (p.el.offsetHeight - S) / 2)); }
     // Restore the chapter before drawing, so the previous layout's scroll
     // offset never starts a download for an unrelated part of the story.
     if (target) { target.scrollIntoView(); y = scrollY; }
-    ready = true; draw();
+    ready = true;
+    // Fonts and the globe fallback can change the height above a focused link.
+    if (!target && focused && focused === document.activeElement) reveal(focused);
+    else draw();
   }
-  const move = (el, t, o) => { if (o !== undefined) { const v = o.toFixed(3); if (el.lit !== v) { el.lit = v; el.style.opacity = v; el.style.visibility = o < 0.004 ? 'hidden' : ''; } if (o < 0.004) return; } if (t !== undefined && el.was !== t) { el.was = t; el.style.transform = t; } };
+  // Fade the words without removing them from the accessibility tree or Tab
+  // order. Inactive pages ignore taps and release their 3D transforms.
+  const move = (el, t, o, text = false) => {
+    if (o !== undefined) {
+      const faded = o < 0.004, v = faded ? '0' : o.toFixed(3);
+      if (el.lit !== v) {
+        el.lit = v; el.style.opacity = v;
+        if (!text) el.style.visibility = faded ? 'hidden' : '';
+      }
+      if (faded) {
+        if (!text) return;
+        t = '';
+      }
+    }
+    if (t !== undefined && el.was !== t) { el.was = t; el.style.transform = t; }
+  };
   // a page slows down while it is read and never stops dead
   const ease = (x) => x - 0.85 * Math.sin(2 * Math.PI * x) / (2 * Math.PI);
   // which page of the chapter is being read, as an even number
@@ -341,16 +362,28 @@ function stage(root, acts, chapter) {
     if (!ready || calm) return;
     let lamp = 0, dark = 0, red = 0, flakes = 0, pass, kind = 0;
     for (const r of roads) {
-      const x = place(r), on = x > -1.02 - S / U && x < r.end + 1.02;
+      // The first upright page may already be in view several screens
+      // before its resting position when the reader enlarges the text.
+      const x = place(r), on = (x > -1.02 - S / U || (!r.across && y + S > r.top)) && x < r.end + 1.02;
       if (x > -2.6 && x < r.end + 2) load(r, x); else if (x < -5 || x > r.end + 4) drop(r);
       if (on && (r.film?.near || (r.crystal && x > r.end - 2))) prepareSnow();
       if (!on && !r.on) continue; r.on = on;
       const at = clamp(x, -1, r.end + 1), pos = r.across ? ease(at) : at;
-      if (!r.across) r.pages.forEach((p, i) => { const d = (r.rest[i] - y) / S, o = (1 - smooth(0.12, 0.6, d)) * (1 - smooth(0.55, 0.85, -d)); for (const e of [p.h, p.say]) if (e) move(e, undefined, o); });
+      if (!r.across) r.pages.forEach((p, i) => {
+        // A tall page stays readable from its first screen to its last.
+        const d = (r.rest[i] - y) / S, o = (1 - smooth(0.12, 0.6, d - p.extra / S)) * (1 - smooth(0.55, 0.85, -d));
+        p.el.classList.toggle('away', o < 0.004);
+        for (const e of [p.h, p.say]) if (e) move(e, undefined, o, true);
+      });
       else r.pages.forEach((p, i) => {
         const d = i - pos, off = Math.abs(d); p.el.classList.toggle('away', off > 0.45); if (off > 1.05 && p.gone) return; p.gone = off > 1.05;
-        const [vx, vy] = d > 0 ? p.from : r.pages[i + 1]?.from ?? [1, 0], calm = !vx && !vy, rest = p.extra ? -p.extra * smooth(-0.3, 0.3, at - i) : 0;
-        const go = (el, k, tilt, a, b) => el && move(el, `${tilt && vx ? 'perspective(900px) ' : ''}translate3d(${(d * vx * W * k).toFixed(1)}px,${(d * vy * S * k + rest).toFixed(1)}px,0)${tilt && vx ? ` rotateY(${clamp(d * vx * tilt, -60, 60).toFixed(2)}deg)` : ''}`, 1 - (calm ? smooth(0.26, 0.47, off) : smooth(a, b, off)));
+        const [vx, vy] = d > 0 ? p.from : r.pages[i + 1]?.from ?? [1, 0], calm = !vx && !vy;
+        // Blend any keyboard adjustment back into the ordinary scroll path
+        // at both ends of a tall page, so resuming by touch never jumps.
+        const slide = p.extra ? smooth(-0.3, 0.3, at - i) : 0;
+        if (p.lift && (slide === 0 || slide === 1)) p.lift = 0;
+        const rest = -p.extra * slide - p.lift * (1 - Math.abs(2 * slide - 1));
+        const go = (el, k, tilt, a, b) => el && move(el, `${tilt && vx ? 'perspective(900px) ' : ''}translate3d(${(d * vx * W * k).toFixed(1)}px,${(d * vy * S * k + rest).toFixed(1)}px,0)${tilt && vx ? ` rotateY(${clamp(d * vx * tilt, -60, 60).toFixed(2)}deg)` : ''}`, 1 - (calm ? smooth(0.26, 0.47, off) : smooth(a, b, off)), true);
         go(p.year, 1.7, -46, 0.62, 0.95); go(p.phrase, p.year ? 1.28 : 1.45, p.year ? 0 : -30, 0.5, 0.85); go(p.say, 1.02, 0, 0.24, 0.62);
       });
       if (!r.film || !r.set) continue;
@@ -388,6 +421,7 @@ function stage(root, acts, chapter) {
   function frame(now) {
     const dt = frameSeconds(now, last); last = now;
     const target = scrollY, gap = target - y;
+    if (gap) focused = null;
     y = Math.abs(gap) < 0.4 || Math.abs(gap) > H * 2 ? target : y + gap * (1 - Math.exp(-dt * 10));
     draw();
     turn = y === target ? 0 : requestAnimationFrame(frame);
@@ -404,8 +438,37 @@ function stage(root, acts, chapter) {
   const main = document.querySelector('main'); let wide = innerWidth, long = 0; addEventListener('resize', () => { if (innerWidth !== wide) { wide = innerWidth; for (const r of roads) drop(r); if (!calm) measure(); } });
   if (window.ResizeObserver) new ResizeObserver(() => { const h = main.offsetHeight; if (h !== long) { long = h; if (!calm) measure(); } }).observe(main);
   document.fonts?.ready.then(() => { if (!calm) measure(); });
-  // the keyboard and a screen reader bring the page they are on
-  main.addEventListener('focusin', (e) => { const b = e.target.closest('.page.away'), r = b && roads.find((q) => q.el.contains(b)); if (r) scrollTo(0, r.top + (r.pages.findIndex((p) => p.el === b) + r.lead) * U); });
+  // The browser chooses the next stop in either direction. Show its page
+  // immediately, without easing through intervening chapters or moving taps.
+  function reveal(target) {
+    focused = target;
+    if (target.id === 'where') {
+      target.scrollIntoView({ block: 'center' });
+      y = scrollY;
+      draw();
+      return;
+    }
+    const page = target.closest('.page');
+    const r = roads.find((q) => q.el.contains(page)), i = r.pages.findIndex((p) => p.el === page), p = r.pages[i];
+    const inset = document.getElementById('contents').getBoundingClientRect().bottom + 10;
+    // A long upright page can scroll normally. Leave space for the fixed header.
+    const top = r.across ? r.top + (i + r.lead) * U : Math.min(r.rest[i], scrollY + target.getBoundingClientRect().top - inset);
+    scrollTo(0, top);
+    y = scrollY;
+    p.lift = 0;
+    draw();
+    // A sideways page is clipped by its sticky frame. Bring the focused line
+    // inside that frame even when the passage is taller than a short screen.
+    if (r.across && p.extra) {
+      const rect = target.getBoundingClientRect();
+      p.lift = Math.max(0, rect.bottom - S + 12) + Math.min(0, rect.top - inset);
+      if (p.lift) draw();
+    }
+  }
+  main.addEventListener('focusin', ({ target }) => {
+    if (calm || !ready) return;
+    if (target.closest('.page.away') || (target.matches(':focus-visible') && target.closest('.page, #where'))) reveal(target);
+  });
   // a knock on the shell
   const story = roads.find((r) => r.id === 'story'); addEventListener('click', (e) => { if (calm) return; const x = place(story); if (x > -0.5 && x < story.end && story.set && !e.target.closest('a, button, dialog')) story.set.rock.animate([{ transform: 'rotate(0)' }, { transform: 'rotate(-5deg)' }, { transform: 'rotate(3.4deg)' }, { transform: 'rotate(-1.6deg)' }, { transform: 'rotate(0)' }], { duration: 900, easing: 'ease-out' }); });
   mode(false, chapter);
@@ -423,7 +486,8 @@ function stage(root, acts, chapter) {
 // The globe of a phone: a small picture inside the page, drawn only while it is on screen.
 export function ball(el, globe, calm) {
   const canvas = el.appendChild(document.createElement('canvas')), root = document.documentElement;
-  const prompt = document.querySelector('#country > p');
+  // Keep a country already selected through the programme if the globe fails.
+  const prompt = document.querySelector('#country > p:last-child');
   const none = () => { canvas.remove(); root.classList.add('noball'); prompt?.parentElement?.replaceChildren(); return null; };
   let gl;
   try { gl = canvas.getContext('webgl2', { alpha: true, antialias: false }); } catch { return none(); }

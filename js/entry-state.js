@@ -2,6 +2,9 @@
 export const root = document.documentElement;
 export const main = document.querySelector('main');
 export const door = document.getElementById('gate');
+export const menu = document.getElementById('d-contents');
+export const groups = [...menu.querySelectorAll('details')];
+export const wideProgramme = matchMedia('(min-width: 761px) and (min-height: 521px)');
 export const opening = { skip: location.hash === '#main', chosen: false };
 
 // A modal programme covers both entrance screens. Stop drawing behind it

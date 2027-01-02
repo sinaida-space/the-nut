@@ -1,7 +1,7 @@
 .doc {
   max-width: 44rem;
   margin: 0 auto;
-  padding: 16vh var(--gutter) 20vh;
+  padding: max(16vh, var(--bar-clearance, 6.5rem)) var(--gutter) 20vh;
 }
 .doc h1 {
   font-size: clamp(3.4rem, 10vw, 7rem);
@@ -27,13 +27,9 @@
   margin: 0 0 0.8rem;
   overflow-wrap: anywhere;
 }
-.sources li:target {
+.sources li:is(:target, .is-target) {
   outline: 1px solid var(--lit);
   outline-offset: 0.6rem;
-}
-.sources li,
-.sources h2 {
-  scroll-margin-top: 6rem;
 }
 .sources .for {
   display: block;
@@ -47,17 +43,23 @@
 /* pages to read, and the end of every page */
 .bar {
   background: linear-gradient(var(--night) 55%, transparent);
-  padding-bottom: 1.8rem;
+  padding-bottom: 1.45rem;
   align-items: baseline;
-  gap: 1rem;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+  overflow-wrap: anywhere;
 }
 .bar .home {
   font-weight: 850;
   font-size: 1.25rem;
   letter-spacing: -0.04em;
+  white-space: nowrap;
 }
 .bar nav {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: end;
+  margin-left: auto;
   gap: clamp(1rem, 3vw, 2.4rem);
 }
 .bar [aria-current] {
@@ -65,7 +67,10 @@
   text-underline-offset: 0.4em;
 }
 .paper .doc {
+  /* Count the fixed bar only once in the total anchor spacing. */
+  --anchor-gap: max(0px, var(--bar-clearance, 6rem) - var(--bar-height, 0px));
   padding-bottom: 6vh;
+  overflow-wrap: anywhere;
 }
 .sources {
   max-width: 50rem;
@@ -207,20 +212,61 @@
 .sources .toc li {
   margin: 0;
 }
-.paper .bar .home {
-  white-space: nowrap;
-}
-.paper .bar nav {
-  flex-wrap: wrap;
-  justify-content: end;
-}
 .paper .doc :focus-visible {
-  scroll-margin-block: 6rem 1rem;
+  scroll-margin-block: var(--anchor-gap) 1rem;
+}
+/* Use the root's own em so text-only zoom also updates the queries in Firefox. */
+@media screen {
+  html {
+    container: page / inline-size;
+    scroll-padding-block-start: var(--bar-height, 0px);
+  }
+  @container page (width < 32em) {
+    body.paper .bar {
+      align-items: center;
+      gap: 0 0.6rem;
+      padding-block: 0.45rem 1rem;
+    }
+    body.paper .bar nav {
+      gap: 0 0.6rem;
+    }
+    :root body.paper .bar a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding-block: 0.35rem;
+      font-size: 1.25rem;
+    }
+    :root body.paper .bar .home {
+      font-size: 1.55rem;
+    }
+  }
+  /* The longer return label can put the navigation on a second line. */
+  @container page (width < 23em) {
+    .paper .doc {
+      --bar-clearance: 7.5rem;
+    }
+  }
+  @container page (width < 20em) {
+    body.paper .bar {
+      position: static;
+    }
+    body.paper .doc {
+      --bar-clearance: 1.5rem;
+      padding-top: var(--bar-clearance);
+    }
+    body.paper :is(.overture, .cover) {
+      padding-top: 1rem;
+    }
+  }
 }
 @media (max-height: 420px) {
-  .paper .bar {
+  body.paper .bar {
     position: static;
     padding-bottom: 0;
+  }
+  .paper .doc {
+    --bar-clearance: 1.5rem;
   }
 }
 :root .doc h1 {
@@ -231,7 +277,4 @@
   letter-spacing: 0;
   line-height: 0.98;
   margin-left: 0;
-}
-.paper .doc {
-  overflow-wrap: anywhere;
 }

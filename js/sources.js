@@ -1,4 +1,4 @@
-import { plain, replaceAddress } from './return.js';
+import { arrivalTarget, plain, replaceAddress } from './return.js';
 import { ru } from './words.js';
 
 // Keep the catalogue in HTML. Build the search index only on the first search.
@@ -128,9 +128,14 @@ results.addEventListener('click', () => {
   (country?.querySelector('summary') ?? target).scrollIntoView();
 });
 
+let linkedTarget;
 function filter() {
-  main.querySelector('.entry-actions')?.remove();
-  main.querySelector('.entry-context')?.remove();
+  if (linkedTarget) {
+    linkedTarget.classList.remove('is-target');
+    linkedTarget.querySelector('.entry-actions')?.remove();
+    linkedTarget.querySelector('.entry-context')?.remove();
+    linkedTarget = null;
+  }
   const textQuery = fold(query.value)
     .trim()
     .replace(/^#(?=\S)/, '');
@@ -349,6 +354,9 @@ function restore() {
   const shared = params.get('compare');
   const target = shared ? compare : document.getElementById(hash);
   if (!target) return;
+  // Firefox can retain the old :target after the story marker is removed with replaceState.
+  linkedTarget = target;
+  target.classList.add('is-target');
   const details = target.closest('details');
   if (details) details.open = true;
   if (target === compare && shared) {
@@ -357,8 +365,7 @@ function restore() {
     compare.querySelector('summary').focus({ preventScroll: true });
   }
   if (target.matches('li[id], .about[id]')) entryActions(target);
-  // The return link can remove a route suffix before our controls have been revealed.
-  if (wasFiltered || history.state?.route || details || target.matches('li[id]')) target.scrollIntoView();
+  if (wasFiltered || target === arrivalTarget || details || target.matches('li[id]')) target.scrollIntoView();
 }
 
 jump.href = '#find';
@@ -394,4 +401,9 @@ clear.addEventListener('click', () => {
 });
 find.hidden = false;
 restore();
+// After replaceState Firefox still starts Tab at the top of the document.
+if (arrivalTarget && linkedTarget === arrivalTarget && document.activeElement === document.body) {
+  if (arrivalTarget.matches('li, .about, h2, h3, dt')) arrivalTarget.tabIndex = -1;
+  arrivalTarget.focus({ preventScroll: true });
+}
 addEventListener('hashchange', restore);

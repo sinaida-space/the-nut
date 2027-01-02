@@ -35,6 +35,9 @@ jobs:
       - run: npm run test:reader
         env:
           TEST_DIST: '1'
+      - run: npm run test:phone
+        env:
+          TEST_DIST: '1'
       - run: npm run test:story
         env:
           TEST_DIST: '1'

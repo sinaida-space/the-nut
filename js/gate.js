@@ -48,9 +48,12 @@ export function gate(door) {
   const wake = () => { if (alive && !waiting) waiting = requestAnimationFrame(run); };
   const stopResume = resumeOnReturn(wake);
   measure(); wake(); document.fonts.ready.then(() => { if (!alive) return; cloth.forget(); measure(); });
+  // With enlarged text the entrance can scroll. Keep the still canvas
+  // aligned with the title when the animation loop is asleep.
+  door.addEventListener('scroll', wake, { passive: true });
   addEventListener('resize', measure); door.addEventListener('pointermove', move, { passive: true }); quiet.addEventListener('change', wake);
   const feel = (m) => { if (m === mood) return; mood = m; since = performance.now(); };
   for (const b of door.querySelectorAll('.choice button')) { for (const e of ['pointerenter', 'focus']) b.addEventListener(e, () => feel(b.value)); for (const e of ['pointerleave', 'blur']) b.addEventListener(e, () => { if (!door.matches('.going')) feel(''); }); }
   canvas.addEventListener('webglcontextlost', () => { alive = false; door.classList.remove('lit'); });
-  return { leave() { alive = false; cancelAnimationFrame(waiting); stopResume(); removeEventListener('resize', measure); quiet.removeEventListener('change', wake); canvas.width = canvas.height = 1; canvas.remove(); sheet.remove(); }, feel };
+  return { leave() { alive = false; cancelAnimationFrame(waiting); stopResume(); door.removeEventListener('scroll', wake); removeEventListener('resize', measure); quiet.removeEventListener('change', wake); canvas.width = canvas.height = 1; canvas.remove(); sheet.remove(); }, feel };
 }

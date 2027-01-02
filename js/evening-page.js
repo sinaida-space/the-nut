@@ -28,7 +28,15 @@ if (beam) canvas.addEventListener('webglcontextlost', () => {
 const COUNT = 192, LAST = COUNT - 1, STILLS = [0, 0.11, 0.22, 0.47, 0.68, 0.84, 1];
 
 const lines = [...document.querySelectorAll('main section')].map((el) => ({ el, from: +el.dataset.from, to: +el.dataset.to }));
-const words = (t) => { for (const l of lines) { const v = (l.from <= 0 ? 1 : smooth(l.from, l.from + 0.014, t)) * (l.to >= 1 ? 1 : 1 - smooth(l.to - 0.014, l.to, t)); l.el.style.opacity = v.toFixed(3); l.el.style.visibility = v < 0.01 ? 'hidden' : 'visible'; } };
+function words(t) {
+  for (const l of lines) {
+    const v = (l.from <= 0 ? 1 : smooth(l.from, l.from + 0.014, t)) * (l.to >= 1 ? 1 : 1 - smooth(l.to - 0.014, l.to, t));
+    if (v === l.opacity) continue;
+    l.opacity = v;
+    l.el.style.opacity = v.toFixed(3);
+    l.el.style.visibility = v < 0.01 ? 'hidden' : 'visible';
+  }
+}
 const reach = () => $('#way').offsetHeight - innerHeight, progress = () => Math.min(1, Math.max(0, scrollY / Math.max(1, reach())));
 
 // A small window follows the reader. Each free slot serves the current scene first.
@@ -36,7 +44,7 @@ const small = navigator.connection?.saveData || Math.min(innerWidth, innerHeight
 const folder = small ? 'media/evening/s' : 'media/evening';
 const frames = new Map(), pending = new Set(), failed = new Set();
 const programme = $('#programme');
-let dirty = true, requested = 0, here = 0;
+let dirty = true, requested = 0, here = 0, painted = -1;
 function wake() {
   if (!document.hidden && !programme.open && root.classList.contains('running')) requested ||= requestAnimationFrame(loop);
 }
@@ -46,7 +54,6 @@ async function load(i) {
     const response = await fetch(`${folder}/${String(i).padStart(3, '0')}.webp`);
     if (!response.ok) throw new Error(`frame ${i}: ${response.status}`);
     frames.set(i, await createImageBitmap(await response.blob()));
-    if (drawn < 0 || Math.abs(i - here) <= 1) dirty = true;
     if (frames.size > (small ? 8 : 14)) {
       const far = [...frames.keys()].sort((a, b) => Math.abs(b - here) - Math.abs(a - here))[0];
       frames.get(far).close();
@@ -57,6 +64,7 @@ async function load(i) {
     console.warn(error.message);
   } finally {
     pending.delete(i);
+    dirty = true;
     wake();
   }
 }
@@ -77,8 +85,19 @@ function want(f) {
 // ---------- picture: the ball is centred at BALL in the frame and is WIDE across
 const BALL = [0.688, 0.488], WIDE = 0.52;
 function draw(f) {
-  const a = Math.floor(f), b = Math.min(LAST, a + 1), exact = frames.has(a) && frames.has(b), one = exact ? a : [...frames.keys()].sort((i, j) => Math.abs(i - f) - Math.abs(j - f))[0];
-  if (one === undefined) return false;
+  // While a neighbour decodes, several scroll positions can use the same
+  // bitmap. Reuse its canvas and WebGL texture until the actual picture changes.
+  if (!frames.size) return false;
+  let picture = f;
+  if (!frames.has(Math.floor(f)) || !frames.has(Math.ceil(f))) {
+    let distance = Infinity;
+    for (const i of frames.keys()) {
+      const gap = Math.abs(i - f);
+      if (gap < distance) { picture = i; distance = gap; }
+    }
+  }
+  if (picture === painted) return false;
+  const one = Math.floor(picture);
   // In portrait the ball fills the screen. The source frame extends well
   // beyond both edges, so a full 2x canvas can exceed its native resolution.
   const width = canvas.clientWidth, height = canvas.clientHeight, tall = width < height;
@@ -90,11 +109,12 @@ function draw(f) {
   const x = (tall ? W * 0.5 : W - w * WIDE / 2 - W * 0.05) - BALL[0] * w, y = H * (tall ? 0.62 : 0.5) - (tall ? BALL[1] : 0.49) * h;
   pen.fillStyle = '#000'; pen.fillRect(0, 0, W, H); pen.imageSmoothingQuality = 'high';
   pen.globalAlpha = 1; pen.drawImage(frames.get(one), x, y, w, h);
-  if (exact && f > a) { pen.globalAlpha = f - a; pen.drawImage(frames.get(b), x, y, w, h); pen.globalAlpha = 1; }
+  if (picture > one) { pen.globalAlpha = picture - one; pen.drawImage(frames.get(one + 1), x, y, w, h); pen.globalAlpha = 1; }
   // the edges of the frame sink into the dark of the page
   const edge = (x0, y0, x1, y1, r) => { const g = pen.createLinearGradient(x0, y0, x1, y1); g.addColorStop(0, '#000'); g.addColorStop(1, 'rgba(0,0,0,0)'); pen.fillStyle = g; pen.fillRect(...r); }, m = w * 0.07;
   if (x > 0) edge(x, 0, x + m, 0, [x - 1, 0, m + 1, H]); if (x + w < W) edge(x + w, 0, x + w - m, 0, [x + w - m, 0, m + 1, H]);
   if (y > 0) edge(0, y, 0, y + m, [0, y - 1, W, m + 1]); if (y + h < H) edge(0, y + h, 0, y + h - m, [0, y + h - m, W, m + 1]);
+  painted = picture;
   return true;
 }
 // ---------- notes: hover, focus or tap
@@ -125,8 +145,8 @@ programme.addEventListener('close', wake);
 root.classList.add(pen ? 'running' : 'plain');
 linkNote(programme, $('#open'));
 if (pen) words(progress());
-let at = progress(), last = performance.now(), drawn = -1, line = -1;
-addEventListener('resize', () => { dirty = true; shut(); wake(); });
+let at = progress(), last = performance.now(), line = -1;
+addEventListener('resize', () => { painted = -1; dirty = true; shut(); wake(); });
 function paint(now, goal) {
   // The film grain changes 24 times a second. Always follow a moving scene.
   const grainChanged = Math.floor(now * 0.024) !== Math.floor(last * 0.024);
@@ -134,10 +154,19 @@ function paint(now, goal) {
   if (!dirty && at === goal && !grainChanged) return;
   if (quiet.matches) at = STILLS.reduce((b, s) => (Math.abs(s - goal) < Math.abs(b - goal) ? s : b));
   else { at += (goal - at) * (1 - Math.exp(-dt * 4.5)); if (Math.abs(goal - at) < 1e-5) at = goal; }
-  const f = at * LAST; want(quiet.matches ? Math.round(f) : f);
+  const f = quiet.matches ? Math.round(at * LAST) : at * LAST, moving = f !== here;
   let changed = false;
-  if (dirty || f !== drawn) { dirty = false; if (draw(quiet.matches ? Math.round(f) : f)) { drawn = f; changed = true; root.classList.add('ready'); } words(at); }
-  if (beam && drawn >= 0 && (changed || (!quiet.matches && grainChanged))) { beam.film.load(at < 0.3 ? 'velvet' : at < 0.56 ? 'home' : at < 0.8 ? 'neon' : 'home'); beam.show(changed); }
+  if (dirty || moving) {
+    dirty = false;
+    want(f);
+    changed = draw(f);
+    if (changed) root.classList.add('ready');
+    words(at);
+  }
+  if (beam && painted >= 0 && (changed || moving || (!quiet.matches && grainChanged))) {
+    beam.film.load(at < 0.3 ? 'velvet' : at < 0.56 ? 'home' : at < 0.8 ? 'neon' : 'home');
+    beam.show(changed);
+  }
   const l = lines.findIndex((x) => at >= x.from && at <= x.to); if (l !== line) { if (open && !note.contains(document.activeElement)) shut(); line = l; }
 }
 function loop(now) {
@@ -149,5 +178,5 @@ function loop(now) {
 }
 addEventListener('scroll', wake, { passive: true });
 document.addEventListener('visibilitychange', wake);
-quiet.addEventListener('change', () => { dirty = true; wake(); });
+quiet.addEventListener('change', () => { painted = -1; dirty = true; wake(); });
 wake();

@@ -133,6 +133,8 @@ async function exerciseCatalogue(page, url) {
   assert.equal(await page.locator('#pair .copy').isDisabled(), true);
   await page.goto(url + '#term-corps');
   await page.locator('#glossary[open] #term-corps:target').waitFor();
+  await page.goto(url + '?visit=1#q=snow~story');
+  assert.equal(await page.locator('#query').inputValue(), 'snow~story');
 }
 
 export async function checkResearch(localPage, site) {
@@ -157,6 +159,21 @@ export async function checkResearch(localPage, site) {
     await interrupted.locator('#comparison table').waitFor();
     assert.equal(interrupted.url(), url);
     assert.equal(await interrupted.locator('#pickers select').first().inputValue(), 'venue-065-b');
+
+    // The Russian return label can take the header to three rows in a fallback font.
+    await interrupted.route('**/*.woff2', (route) => route.abort());
+    await interrupted.goto(site + '/sources.ru.html?fallback#gutenberg~story', {
+      referer: site + '/index.ru.html',
+    });
+    await interrupted.locator('#gutenberg .entry-actions').waitFor();
+    assert.equal(await interrupted.evaluate(() => history.state?.route?.way), 'story');
+    assert.ok(
+      await interrupted.evaluate(() => {
+        const top = document.getElementById('gutenberg').getBoundingClientRect().top;
+        return top >= document.querySelector('.bar').getBoundingClientRect().bottom && top < innerHeight;
+      }),
+      'Fallback font obscured the Russian citation',
+    );
   } finally {
     await interrupted.close();
   }

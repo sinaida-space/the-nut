@@ -15,7 +15,8 @@ function settle(lags, goal, seconds) {
   return lags.map((v) => (ahead = v + (ahead - v) * k));
 }
 
-const page = document.scrollingElement ?? document.documentElement;
+const root = document.documentElement, page = document.scrollingElement ?? root;
+const animated = () => !root?.matches || root.matches('[data-entry="story"]:not(.waiting, .flat, .calm, .reading, .under, .lidded)');
 /** @param {Element} el */
 const room = (el) => el.scrollHeight - el.clientHeight;
 /** @param {Element} el @param {number} by */
@@ -24,6 +25,8 @@ const free = (el, by) => (by < 0 ? el.scrollTop > 0.5 : el.scrollTop < room(el) 
 /** The box that this turn of the wheel should move, or nothing when the browser has to decide.
  * @param {EventTarget | null} from @param {number} by */
 function mover(from, by) {
+  if (!animated()) return null;
+  if (from instanceof Element && from.closest?.('dialog[open]')) return null;
   for (let el = from instanceof Element ? from : null; el && el !== page && el !== document.body; el = el.parentElement) {
     const css = getComputedStyle(el);
     if (/auto|scroll/.test(css.overflowY) && room(el) > 1) {
@@ -45,7 +48,7 @@ function frame(now) {
   const dt = Math.min(1 / 30, frameSeconds(now, last)); last = now;
   for (const [el, m] of moves) {
     // a link, a key or a drawn scrollbar has moved the page: the hand lets go
-    if (quiet.matches || !el.isConnected || Math.abs(el.scrollTop - m.set) > 2) { moves.delete(el); continue; }
+    if (!animated() || quiet.matches || !el.isConnected || Math.abs(el.scrollTop - m.set) > 2) { moves.delete(el); continue; }
     m.goal = clamp(m.goal, 0, room(el));
     m.lags = settle(m.lags, m.goal, dt);
     const at = m.lags[2], done = Math.abs(m.goal - at) < 0.3;

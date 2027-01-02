@@ -1,6 +1,7 @@
 [
  {
   "city": "St Petersburg",
+  "countryId": "RUS",
   "country": "Russia",
   "year": "1892",
   "lon": 30.3,
@@ -34,6 +35,7 @@
  },
  {
   "city": "Prague",
+  "countryId": "CZE",
   "country": "Bohemia, now Czech Republic",
   "year": "1908",
   "lon": 14.4,
@@ -80,6 +82,7 @@
  },
  {
   "city": "Tokyo",
+  "countryId": "JPN",
   "country": "Japan",
   "year": "1953",
   "lon": 139.7,
@@ -124,6 +127,7 @@
  },
  {
   "city": "Beijing",
+  "countryId": "CHN",
   "country": "China",
   "year": "2000",
   "lon": 116.4,
@@ -158,6 +162,7 @@
  },
  {
   "city": "Hong Kong",
+  "countryId": "CHN",
   "country": "China",
   "year": "2021",
   "lon": 114.2,
@@ -202,6 +207,7 @@
  },
  {
   "city": "Kaohsiung",
+  "countryId": "TWN",
   "country": "Taiwan",
   "year": "2025",
   "lon": 120.3,
@@ -225,6 +231,7 @@
  },
  {
   "city": "Seoul",
+  "countryId": "KOR",
   "country": "South Korea",
   "year": "1986",
   "lon": 127.0,
@@ -298,6 +305,7 @@
  },
  {
   "city": "Manila",
+  "countryId": "PHL",
   "country": "Philippines",
   "year": "1976",
   "lon": 121.0,
@@ -334,6 +342,7 @@
  },
  {
   "city": "Singapore",
+  "countryId": "SGP",
   "country": "Singapore",
   "year": "1992",
   "lon": 103.8,
@@ -358,6 +367,7 @@
  },
  {
   "city": "Ho Chi Minh City",
+  "countryId": "VNM",
   "country": "Vietnam",
   "year": "2011",
   "lon": 106.7,
@@ -390,6 +400,7 @@
  },
  {
   "city": "Suzhou",
+  "countryId": "CHN",
   "country": "China",
   "year": "",
   "lon": 120.6,
@@ -411,6 +422,7 @@
  },
  {
   "city": "Guangzhou",
+  "countryId": "CHN",
   "country": "China",
   "year": "2019",
   "lon": 113.3,
@@ -440,6 +452,7 @@
  },
  {
   "city": "Ulaanbaatar",
+  "countryId": "MNG",
   "country": "Mongolia",
   "year": "2014",
   "lon": 106.9,
@@ -461,6 +474,7 @@
  },
  {
   "city": "Almaty",
+  "countryId": "KAZ",
   "country": "Kazakhstan",
   "year": "2015",
   "lon": 76.9,
@@ -490,6 +504,7 @@
  },
  {
   "city": "Bengaluru",
+  "countryId": "IND",
   "country": "India",
   "year": "2011",
   "lon": 77.6,
@@ -519,6 +534,7 @@
  },
  {
   "city": "Hanoi",
+  "countryId": "VNM",
   "country": "Vietnam",
   "year": "2025",
   "lon": 105.8,
@@ -543,6 +559,7 @@
  },
  {
   "city": "Tashkent",
+  "countryId": "UZB",
   "country": "Uzbekistan",
   "year": "2023",
   "lon": 69.2,
@@ -576,6 +593,7 @@
  },
  {
   "city": "Tbilisi",
+  "countryId": "GEO",
   "country": "Georgia",
   "year": "2010",
   "lon": 44.8,
@@ -599,6 +617,7 @@
  },
  {
   "city": "Cairo",
+  "countryId": "EGY",
   "country": "Egypt",
   "year": "1993",
   "lon": 31.2,
@@ -646,6 +665,7 @@
  },
  {
   "city": "Nairobi",
+  "countryId": "KEN",
   "country": "Kenya",
   "year": "2026, the eleventh season",
   "lon": 36.8,
@@ -682,6 +702,7 @@
  },
  {
   "city": "Johannesburg",
+  "countryId": "ZAF",
   "country": "South Africa",
   "year": "2008",
   "lon": 28.0,
@@ -718,6 +739,7 @@
  },
  {
   "city": "San José",
+  "countryId": "CRI",
   "country": "Costa Rica",
   "year": "2004",
   "lon": -84.1,
@@ -742,6 +764,7 @@
  },
  {
   "city": "Rio de Janeiro",
+  "countryId": "BRA",
   "country": "Brazil",
   "year": "1974",
   "lon": -43.2,
@@ -765,6 +788,7 @@
  },
  {
   "city": "Buenos Aires",
+  "countryId": "ARG",
   "country": "Argentina",
   "year": "1928",
   "lon": -58.4,
@@ -789,6 +813,7 @@
  },
  {
   "city": "Montevideo",
+  "countryId": "URY",
   "country": "Uruguay",
   "year": "2011",
   "lon": -56.2,
@@ -824,6 +849,7 @@
  },
  {
   "city": "Mexico City",
+  "countryId": "MEX",
   "country": "Mexico",
   "year": "1980",
   "lon": -99.1,
@@ -848,6 +874,7 @@
  },
  {
   "city": "Honolulu",
+  "countryId": "USA",
   "country": "Hawaiʻi, United States",
   "year": "2016",
   "lon": -157.9,
@@ -891,6 +918,7 @@
  },
  {
   "city": "Atlanta",
+  "countryId": "USA",
   "country": "United States",
   "year": "company founded 1990",
   "lon": -84.4,
@@ -926,6 +954,7 @@
  },
  {
   "city": "Oakland",
+  "countryId": "USA",
   "country": "United States",
   "year": "2019",
   "lon": -122.3,
@@ -949,6 +978,7 @@
  },
  {
   "city": "Fort Vancouver",
+  "countryId": "USA",
   "country": "Washington, United States",
   "year": "2022",
   "lon": -122.66,
@@ -983,6 +1013,7 @@
  },
  {
   "city": "Wellington",
+  "countryId": "NZL",
   "country": "New Zealand",
   "year": "2025",
   "lon": 174.8,

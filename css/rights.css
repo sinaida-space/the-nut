@@ -8,14 +8,13 @@
 .rights .contents { display: flex; flex-wrap: wrap; column-gap: 1.15rem; border-block: 1px solid #49424d; padding: 0.55rem 0; margin: 1.6rem 0 0; }
 .rights .contents a { display: inline-flex; align-items: center; min-height: 2.7rem; font-size: 1rem; text-decoration: none; color: #ffb3b7; }
 .rights .contents a:hover { text-decoration: underline; }
-.rights h2 { font-size: clamp(1.6rem, 1rem + 1.3vw, 2.1rem); scroll-margin-top: 6rem; }
+.rights h2 { font-size: clamp(1.6rem, 1rem + 1.3vw, 2.1rem); scroll-margin-top: var(--anchor-gap); }
 .rights h2:target { color: #ffb3b7; }
 .rights .citation { padding-left: 1rem; border-left: 2px solid var(--lit); }
 .rights .citation a { font-size: 0.92em; }
 .rights ul { padding-left: 1.1em; }
 .rights li { margin-bottom: 0.9rem; text-wrap: pretty; }
 .rights li::marker { color: var(--lit); }
-.credits :focus-visible { scroll-margin-block: 6rem 1rem; }
 @media (max-width: 30rem), (max-height: 26rem) {
   .credits .bar { position: static; padding-bottom: 0; }
   .credits .rights { padding-top: 2.6rem; }
