@@ -37,9 +37,15 @@ const MARKS = {
     [1, 2],
   ],
 };
-/** @param {{ id: string, name: string, beats: ArrayLike<unknown> }} act @param {number} t */
+/** @typedef {{ id: string, name: string, beats: ArrayLike<unknown> }} Act */
+// The three chests share their pauses. The invitation reuses the stage artwork
+// but has no incoming storm, so its five titles move at the regular pace.
+/** @param {Act} act */
+const marks = (act) => (act.name === 'chest' ? MARKS.chest : MARKS[act.id]);
+
+/** @param {Act} act @param {number} t */
 export const place = (act, t) => {
-  const m = MARKS[act.id] ?? MARKS[act.name];
+  const m = marks(act);
   if (!m) return t * Math.max(0, act.beats.length - 1);
   const i = Math.max(
       1,
@@ -49,3 +55,26 @@ export const place = (act, t) => {
     [b, q] = m[i];
   return mix(p, q, clamp((t - a) / (b - a)));
 };
+
+// The storm starts this many screens before the chapter and lasts 2.9 screens.
+export const approach = 1.12;
+export const stormLength = 2.9;
+
+/** Invert the same timing marks used by the camera. Land at the end of a
+ * pause, when the picture has given way to the words.
+ * @param {Act} act @param {number} index @param {number} height @param {number} viewport
+ */
+export function beatOffset(act, index, height, viewport) {
+  const span = Math.max(0, height - viewport);
+  const m = marks(act);
+  if (!m) return (span * index) / Math.max(1, act.beats.length - 1);
+  const i = m.findIndex(([, beat]) => beat > index);
+  if (i < 0) return span;
+  const [a, p] = m[i - 1];
+  const [b, q] = m[i];
+  const offset = span * mix(a, b, (index - p) / (q - p));
+  // In narrow desktop windows the chapter is shorter but the storm isn't.
+  return act.id === 'stage' && !index
+    ? Math.max(offset, Math.ceil(viewport * (stormLength - approach)) + 1)
+    : offset;
+}

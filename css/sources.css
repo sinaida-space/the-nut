@@ -1,5 +1,5 @@
 .catalogue .sources {
-  padding-top: clamp(6.5rem, 11vh, 10rem);
+  padding-top: max(var(--bar-height, 0px), clamp(var(--bar-clearance, 6.5rem), 11vh, 10rem));
 }
 .sources h1 {
   margin-bottom: 1.25rem;
@@ -28,17 +28,11 @@
 .sources .about[hidden] {
   display: none;
 }
-.sources :is(summary, #find, #far, #more, h3, .tool, dt, .about, li[tabindex]) {
-  scroll-margin-block-start: 6rem;
+.sources :is(summary, #far, #more, h2, h3, .tool, dt, .about, li) {
+  scroll-margin-block-start: var(--anchor-gap);
 }
-/* An entry reached by a link clears the fixed bar, which takes a third row on the narrowest screens. */
 .sources :is(li[id], #find) {
-  scroll-margin-block-start: 6.5rem;
-}
-@media (max-width: 340px) {
-  .sources :is(li[id], #find) {
-    scroll-margin-block-start: 10rem;
-  }
+  scroll-margin-block-start: calc(var(--anchor-gap) + 0.5rem);
 }
 .sources .sample {
   color: #ffdfbe;
@@ -46,10 +40,11 @@
   font-size: 1.17em;
   text-wrap: balance;
 }
-.sources :is(summary:target, h2:target, a:hover, a:focus-visible) {
+.sources :is(summary, h2):is(:target, .is-target),
+.sources a:is(:hover, :focus-visible) {
   color: #ffb3b7;
 }
-.sources :is(li, .about):target {
+.sources :is(li, .about):is(:target, .is-target) {
   background: #29161e;
   box-shadow: 0 0 0 0.6rem #29161e;
 }
@@ -217,7 +212,7 @@
   padding-bottom: 0.7rem;
 }
 .sources .tool[open] summary,
-.sources .tool:target summary {
+.sources .tool:is(:target, .is-target) summary {
   color: #ffdfbe;
 }
 #glossary dl {
@@ -228,7 +223,7 @@
   color: #ffb3b7;
   margin-top: 1.3rem;
 }
-#glossary dt:target {
+#glossary dt:is(:target, .is-target) {
   text-decoration: underline;
 }
 #glossary dt span {
@@ -367,9 +362,6 @@
   .sources .fine a {
     white-space: normal;
   }
-  .catalogue .bar nav {
-    gap: 0.2rem 0.75rem;
-  }
 }
 @media (max-height: 420px) {
   .catalogue .sources {
@@ -424,7 +416,7 @@
   .sources h3 {
     break-after: avoid;
   }
-  .sources :is(li, .about):target {
+  .sources :is(li, .about):is(:target, .is-target) {
     background: none;
     outline: none;
     box-shadow: none;
@@ -441,7 +433,7 @@
   display: none;
 }
 #comparison {
-  scroll-margin-block: 6rem 1rem;
+  scroll-margin-block: var(--anchor-gap) 1rem;
 }
 @media screen and (max-width: 760px) {
   .jump-pair:not(:disabled) {

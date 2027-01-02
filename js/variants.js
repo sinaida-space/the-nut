@@ -1,14 +1,14 @@
-import { page, say } from './words.js';
+import { page } from './words.js';
 import { hertz } from './score.js';
 import { capitals } from './capitals.js';
 import { eggs } from './eggs.js';
-import { power, quiet, rest, choose } from './power.js';
+import { power, quiet, rest } from './power.js';
 import { garland } from './garland.js';
-import { phone, ball, plates } from './phone.js';
+import { phone, ball, plates, stageRoom } from './phone.js';
 import { plain } from './return.js';
 import { clamp, smooth } from './math.js';
 import { trackSections } from './sections.js';
-import { place } from './story-position.js';
+import { approach, beatOffset, place, stormLength } from './story-position.js';
 import { $, $$, make, fitTitles } from './story-dom.js';
 import { navigation } from './story-navigation.js';
 import { hall, voice, ring } from './story-sound.js';
@@ -21,7 +21,7 @@ $$('.story-title').forEach((t) => capitals(t, true));
 const canvas = $('#film'), front = $('#veil');
 // Wait for entry before asking the graphics card to make a film and a veil.
 let surface = null, cloth = null, projector = null, unavailable = false, removePlates = null;
-let small = null, atlasRequest = null, map = null;
+let small = null, atlasRequest = null, map = null, globeStarted = false;
 
 // On phones and in reduced motion the illustrated column needs neither
 // desktop shaders nor the frame queue. A later preference change can opt in.
@@ -51,8 +51,7 @@ const lamps = garland(); document.querySelector('header').after(lamps.nav);
 const HOME = { prologue: 'heroes', story: 'heroes', toy: 'heroes', tale: 'heroes', order: 'backstage', memory: 'music', stage: 'backstage', waltz: 'music', adagio: 'music', papers: 'backstage', travel: 'around', school: 'dance', cities: 'around', change: 'stagings', versions: 'stagings', atlas: 'stagings' };
 const partOf = (id) => $(`#d-contents a.note[href="#${id}"]`), partNamed = (k) => { const el = $(`#d-contents [data-part="${k}"], #d-contents [data-group="${k}"]`); return el && (el.matches('details') ? $('summary', el) : $('h3', el)); };
 const shelves = new Map();
-function shelfNow() {
-  if (globe.on) return partNamed('stagings');
+function currentBeat() {
   let beat = active.beats[Math.round(place(active, active.through))];
   if ((power.phone || root.classList.contains('flat')) && active.beats.length) {
     const seen = power.phone ? active.beats.filter((b) => !b.classList.contains('away')) : [];
@@ -68,6 +67,11 @@ function shelfNow() {
       }
     }
   }
+  return beat;
+}
+function shelfNow() {
+  if (globe.on) return partNamed('stagings');
+  const beat = currentBeat();
   const key = beat ?? active.el; if (!shelves.has(key)) shelves.set(key, (beat && $('[data-deep]', beat) && partOf($('[data-deep]', beat).dataset.deep)) || partNamed(HOME[active.id] ?? 'story')); return shelves.get(key);
 }
 // The light of every scene, thinned with white: a word is lit by what stands next to it.
@@ -80,28 +84,49 @@ let words = [], passing = null, hush = 1, dim = 1;
 // how fast the page runs, in screens a second: it stretches the titles a little along the way
 let rush = 0, stood = scrollY;
 let looked = 0, hand = [0, 0], ease = [0, 0], at = 0, active = acts[0], running = false;
-// a scene calls its own music when the reader has stayed with it for a moment
 // the film each part is shot on: velvet and lamplight, neon and rain, fog, a slide from home
 const STOCK = { prologue: 'fog', chest: 'velvet', 'chest-2': 'velvet', 'chest-3': 'velvet', adagio: 'velvet', story: 'velvet', toy: 'home', tale: 'neon', order: 'fog', memory: 'velvet', stage: 'velvet', waltz: 'neon', papers: 'fog', travel: 'fog', school: 'home', cities: 'neon', change: 'velvet', money: 'fog', versions: 'home', atlas: 'fog', invitation: 'home' };
 const MUSIC = { story: 'overture', toy: 'fairy', tale: 'flutes', memory: 'coffee', stage: 'march', waltz: 'flowers', lullaby: 'coffee', papers: 'coffee', travel: 'march', school: 'flutes', cities: 'fairy', change: 'coffee', versions: 'flowers', atlas: 'fairy', invitation: 'flowers' };
-let heard = null, since = 0;
+let heard = null;
+
+// Quiet pages can stay on a chapter without another animation frame. A manual
+// selection belongs to this part until the reader moves on.
+let tune = null, cueTimer = 0, selected = false;
+function pauseTune(manual = false) {
+  clearTimeout(cueTimer); cueTimer = 0;
+  if (manual) selected = true;
+}
+function cue(part) {
+  if (part !== tune) { pauseTune(); tune = part; selected = false; }
+  if (selected || cueTimer || !MUSIC[part] || !curtain.entered || nav.open || nav.lid) return;
+  cueTimer = setTimeout(() => {
+    cueTimer = 0;
+    if (document.hidden || nav.open || nav.lid) return;
+    selected = true;
+    // Choosing only queues a piece while muted. Playback still needs consent.
+    hall.choose(MUSIC[part]);
+  }, 1800);
+}
 
 // the room and the forest are three pictures, kept for the case the graphics card forgets them
 const forest = [];
 const PLATES = ['snow', 'ice', 'branches'], glass = [];
-async function glaze() {
-  if (glass.length) return;
-  glass.push(null, null, null);
-  await Promise.all(PLATES.map(async (name, i) => {
-    try { glass[i] = await createImageBitmap(await (await fetch(`media/breath/${name}.webp`)).blob(), { colorSpaceConversion: 'none' }); projector?.glaze(i, glass[i]); } catch { /* the scenes then simply melt into each other */ }
+async function glaze(i) {
+  if (i in glass) return;
+  glass[i] = null;
+  try {
+    const response = await fetch(`media/breath/${PLATES[i]}.webp`);
+    if (!response.ok) return;
+    glass[i] = await createImageBitmap(await response.blob(), { colorSpaceConversion: 'none' });
+    projector?.glaze(i, glass[i]);
     redraw();
-  }));
+  } catch { /* the transition also works without the photograph */ }
 }
 async function plant() {
   if (forest.length || !surface) return;
   forest.push(null, null, null);
-  await Promise.all(['room', 'forest', 'depth'].map(async (name, i) => {
-    try { forest[i] = await createImageBitmap(await (await fetch(`media/stage/${name}.webp`)).blob(), { colorSpaceConversion: 'none' }); projector?.plant(i, forest[i]); } catch { /* the words are there without the picture */ }
+  await Promise.all([stageRoom, 'media/stage/forest.webp', 'media/stage/depth.webp'].map(async (url, i) => {
+    try { forest[i] = await createImageBitmap(await (await fetch(url)).blob(), { colorSpaceConversion: 'none' }); projector?.plant(i, forest[i]); } catch { /* the words are there without the picture */ }
     redraw();
   }));
 }
@@ -127,13 +152,13 @@ function read(now = performance.now()) {
   passing = null;
   if (!nav.open) for (let i = 1; i < scenes.length; i++) {
     const top = position(scenes[i].el).top - y;
-    if (!scenes[i].after || top >= H * 1.12) continue;
+    if (!scenes[i].after || top >= H * approach) continue;
     if (scenes[i].id === 'stage' && !quiet.matches) {
-      const goal = clamp((H * 1.12 - top) / (H * 2.9));
+      const goal = clamp((H * approach - top) / (H * stormLength));
       if (goal >= 1) continue;
       went += (goal - went) * (Math.abs(goal - went) > 0.3 ? 1 : glide);
       passing = { from: scenes[i - 1], to: scenes[i], t: went, way: went };
-    } else if (top > -H * 0.12) passing = { from: scenes[i - 1], to: scenes[i], t: smooth(0, 1, (H * 1.12 - top) / (H * 1.24)), which: CRYSTALS[i % CRYSTALS.length] };
+    } else if (top > -H * 0.12) passing = { from: scenes[i - 1], to: scenes[i], t: smooth(0, 1, (H * approach - top) / (H * 1.24)), which: CRYSTALS[i % CRYSTALS.length] };
   }
   // words leave before the crystal opens and return when the eye has arrived
   const away = passing && !quiet.matches ? passing.t : 0, home = passing?.way === undefined ? [0.72, 0.80, 0.98] : [0.93, 0.94, 1];
@@ -144,7 +169,11 @@ function read(now = performance.now()) {
     act.through = clamp((y - r.top) / Math.max(1, r.height - H));
     if (!surface || nav.open) continue;
     if (curtain.entered && !document.hidden) {
-      if (r.top < y + H * 2.5 && r.bottom > y) { studio.load(act, tour.at); if (act.name === 'stage') plant(); }
+      if (r.top < y + H * 2.5 && r.bottom > y) {
+        studio.load(act, tour.at);
+        if (act.name === 'stage') plant();
+        if (glass.length < PLATES.length && (act === memory || act.id === 'stage')) { glaze(1); glaze(2); }
+      }
       else if (r.top > y + H * 5 || r.bottom < y - H * 3) studio?.leave(act);
       if (r.top < y + H * 2 && r.bottom > y) scenery.build(act);
     }
@@ -204,7 +233,7 @@ const tour = { at: 0, to: 0 };
 const heardOf = (() => { try { return new Set(JSON.parse(sessionStorage.getItem('the-nut-lamps')) ?? []); } catch { return new Set(); } })();
 function known(id) { if (curtain.entered) heardOf.add(id); for (const a of $$('.ways a')) a.classList.toggle('known', heardOf.has(a.dataset.last)); }
 
-let tune = null, past = null, last = 0, lastScroll = 0, speed = 0;
+let past = null, last = 0, lastScroll = 0, speed = 0;
 function paint(now = last) {
   // the same easing on a slow machine and on a fast one
   const dt = Math.min(0.2, Math.max(0, now - last) / 1000), step = (k) => (quiet.matches ? 1 : 1 - Math.exp(-dt * k));
@@ -220,8 +249,7 @@ function paint(now = last) {
   if (curtain.entered) lamps.tell($('summary', shelfNow().closest('details')).firstChild.textContent.trim());
   if (where !== heard) known(where);
   heard = where;
-  const part = active === waltz && Math.round(place(active, active.through)) === 2 ? 'lullaby' : where;
-  if (part !== tune) { tune = part; since = now; } else if (since && !nav.lid && now - since > 1800) { since = 0; if (MUSIC[part]) hall.choose(MUSIC[part]); }
+  cue(!globe.on && active === waltz && Math.round(place(active, active.through)) === 2 ? 'lullaby' : where);
   // the music stands where the words are: it goes aside with them, sinks with them and turns with the tree
   const lead = words.find((w) => w.pose), side = lead ? clamp((lead.pose.x / innerWidth + 1) / 2) * 2 - 1 : 0, rise = lead ? clamp((1 - lead.pose.y / innerHeight) / 2) * 2 - 1 : 0;
   hall.follow(speed, cord, curtain.entered ? curtain.part * hush : 0.45, nav.open || nav.lid ? 1 : 0, quiet.matches ? null : versions === active ? tour.at * 0.628 : 0.55 * Math.sin(at * 6.3) + ease[0] * 0.3, [side, rise]);
@@ -292,7 +320,7 @@ function project(keepPlace = false) {
   invalidate();
   if (power.phone || !curtain.entered) return;
   const previous = surface;
-  const here = keepPlace && (globe.on ? stage : foot.getBoundingClientRect().top < innerHeight / 2 ? foot : active.el);
+  const here = keepPlace && (globe.on ? stage : foot.getBoundingClientRect().top < innerHeight / 2 ? foot : currentBeat() ?? active.el);
   if (!quiet.matches && !unavailable) {
     if (!studio) {
       prepareStudio().then(() => { project(true); run(); });
@@ -305,7 +333,7 @@ function project(keepPlace = false) {
         cloth ??= studio.veil(front);
         scenery ??= studio.scenery({ redraw, busy: () => !surface || nav.open || nav.lid, versions, tour });
         if (power.light) { projector.ease(); cloth?.ease(); eased = 1; }
-        forest.forEach((p, i) => p && projector.plant(i, p)); glass.forEach((p, i) => p && projector.glaze(i, p)); glaze();
+        forest.forEach((p, i) => p && projector.plant(i, p)); glass.forEach((p, i) => p && projector.glaze(i, p)); glaze(0);
       } else unavailable = true;
     }
     surface = projector;
@@ -323,8 +351,8 @@ function project(keepPlace = false) {
     versions.el.classList.remove('ready'); root.classList.remove('reading', 'tall');
     removePlates = plates(acts.map((a) => a.el));
   }
-  if (atlasRequest) setupGlobe();
-  if (here && previous !== surface) here.scrollIntoView();
+  if (globeStarted) setupGlobe();
+  if (here && previous !== surface) land(here);
 }
 // without motion the page is drawn once per change, in step with the screen, and once more when it has settled
 let asked = 0, settled = 0;
@@ -337,10 +365,9 @@ addEventListener('scroll', redraw, { passive: true });
 new ResizeObserver(() => { if (surface) { surface.fit(); cloth?.fit(); redraw(); } }).observe(canvas);
 const refit = () => { if (surface) fitTitles(); cloth?.forget(); redraw(); };
 addEventListener('resize', refit); document.fonts?.ready.then(refit);
-{ const b = $('#motion'), name = () => { b.textContent = say(quiet.matches ? 'Bring the motion back' : 'Less motion, please'); }; name(); quiet.addEventListener('change', name); b.addEventListener('click', () => choose(!quiet.matches)); }
 let touched = false;
 addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') { touched = true; hand = [e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2]; if (nav.lid && !quiet.matches) { nav.lid.style.setProperty('--sx', (-hand[0]).toFixed(2)); nav.lid.style.setProperty('--sy', hand[1].toFixed(2)); } } }, { passive: true });
-document.addEventListener('visibilitychange', () => { hall.hush(document.hidden); run(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) pauseTune(); hall.hush(document.hidden); run(); });
 quiet.addEventListener('change', () => { project(true); run(); });
 // a graphics card may drop its memory; the scene is then set up again
 canvas.addEventListener('webglcontextlost', (e) => {
@@ -355,13 +382,33 @@ front.addEventListener('webglcontextrestored', () => {
   cloth = studio.veil(front); cloth?.ease();
   if (surface && cloth) root.classList.add('typed'); redraw();
 });
+// Only explicit jumps skip the entrance to a scene. Ordinary scrolling
+// still traverses every frame of the storm in either direction.
+function land(target, keepVisible = false) {
+  const beat = target.closest('.beat'), section = target.closest('.act');
+  const act = surface && acts.find((a) => a.el === section);
+  if (!act?.beats.length || (!beat && target !== section)) {
+    if (!keepVisible) target.scrollIntoView(beat ? { block: 'center' } : undefined);
+    return;
+  }
+  const index = beat ? act.beats.indexOf(beat) : 0;
+  const { top, height } = section.getBoundingClientRect(), span = height - innerHeight;
+  const offset = beatOffset(act, index, height, innerHeight);
+  // Keep the exact reading position on a return to a visible link, even
+  // before the first paint or after a resize has changed the chapter height.
+  const t = -top / span;
+  if (keepVisible && t >= 0 && t <= 1 && Math.abs(place(act, t) - index) < 0.19 &&
+      (act.id !== 'stage' || -top >= innerHeight * (stormLength - approach))) {
+    act.eased = t;
+    return;
+  }
+  act.eased = offset / span;
+  scrollTo(0, scrollY + top + offset);
+}
 $('main').addEventListener('focusin', (e) => {
   if (!surface) return;
   if (e.target.closest('.panel') && !stage.classList.contains('ready')) return scrollTo(0, stage.offsetTop + stage.offsetHeight - innerHeight);
-  const beat = e.target.closest('.beat');
-  if (!beat?.classList.contains('away')) return;
-  const act = acts.find((a) => a.beats.includes(beat)), i = act.beats.indexOf(beat);
-  scrollTo(0, act.el.offsetTop + (i / Math.max(1, act.beats.length - 1)) * (act.el.offsetHeight - innerHeight));
+  if (e.target.closest('.beat')) land(e.target, true);
 });
 
 
@@ -371,7 +418,7 @@ function enter(slowly, chapter) {
   curtain.entered = true; curtain.since = performance.now(); if (!slowly) curtain.open = 1;
   curtain.born = performance.now(); root.classList.remove('waiting'); main.inert = false; door.hidden = true;
   project();
-  if (!power.phone) chapter?.scrollIntoView();
+  if (!power.phone && chapter) land(chapter);
   run();
 }
 // The swing of the last scroll must not carry the reader through the first scene: it waits until the hand rests.
@@ -379,7 +426,8 @@ function settle() {
   const stop = new AbortController(), from = performance.now(); let timer = 0;
   // never longer than three seconds, however restless the hand
   const free = () => { clearTimeout(timer); timer = setTimeout(() => stop.abort(), Math.max(0, Math.min(from + 3000 - performance.now(), Math.max(450, from + (power.phone ? 700 : 2200) - performance.now())))); };
-  for (const type of ['wheel', 'touchmove']) addEventListener(type, (e) => { if (e.target.closest?.('dialog[open]')) return; e.preventDefault(); free(); }, { passive: false, signal: stop.signal });
+  // Capture before the scene can turn the same wheel event into a queued scroll.
+  for (const type of ['wheel', 'touchmove']) addEventListener(type, (e) => { if (e.target.closest?.('dialog[open]')) return; e.preventDefault(); free(); }, { capture: true, passive: false, signal: stop.signal });
   free(); return () => { clearTimeout(timer); stop.abort(); };
 }
 // The pictures of the phone page are laid once, after the opening words are in place.
@@ -433,8 +481,7 @@ $('.skip').addEventListener('click', (e) => {
   if (!night.hidden) { opening.night?.stop(); night.hidden = true; shutDoor(); enter(false); focusMain(); }
 });
 const nav = navigation({
-  entries, scenes, curtain, stage, lamps, shelfNow, redraw, run, straight, loadAtlas,
-  resetTune: () => { tune = null; },
+  entries, scenes, curtain, stage, lamps, shelfNow, redraw, run, straight, loadAtlas, land, pauseTune,
 });
 const { dive } = nav;
 export const showProgramme = nav.showProgramme;
@@ -485,6 +532,7 @@ eggs({ scene: () => (active.name === 'chest' ? 'chest' : active.id ?? 'story'), 
 // The globe is near the end. Neither its coastlines nor its canvas are needed
 // at the door, in the prologue or while reading an earlier chapter.
 function setupGlobe() {
+  globeStarted = true;
   if (!surface && !small && !root.classList.contains('noball')) {
     small = ball($('#ball'), globe, () => quiet.matches);
     if (small) quiet.addEventListener('change', small.paint);
@@ -494,9 +542,8 @@ function setupGlobe() {
 }
 function loadAtlas() {
   if (atlasRequest) return atlasRequest;
-  setupGlobe();
   atlasRequest = import('./globe.js').then(({ atlas }) => atlas({
-    $, make, globe, dive,
+    $, make, globe, dive, nearGlobe,
     canvasFor: () => surface ? canvas : small?.canvas,
     surface: () => surface || small,
     paint: () => { if (!surface) small?.paint(); if (!running) redraw(); },
@@ -507,12 +554,16 @@ function loadAtlas() {
   });
   return atlasRequest;
 }
-const nearGlobe = new IntersectionObserver(([entry]) => {
-  if (entry.isIntersecting) { nearGlobe.disconnect(); loadAtlas(); }
-}, { rootMargin: '150% 0px' });
-// Settle the globe fallback before painting a direct link to the atlas.
-if (stage.contains(chapter)) loadAtlas();
-else nearGlobe.observe(stage);
+// The country search can open from the programme long before the globe is visible.
+const nearGlobe = new Promise((resolve) => {
+  const start = () => { setupGlobe(); resolve(); };
+  if (stage.contains(chapter)) return start();
+  const watch = new IntersectionObserver(([entry]) => {
+    if (entry.isIntersecting) { watch.disconnect(); start(); }
+  }, { rootMargin: '150% 0px' });
+  watch.observe(stage);
+});
+nearGlobe.then(loadAtlas);
 $('#where').addEventListener('click', () => dive('d-lands'));
 {
   const input = $('#land-search'), count = $('#land-count'), list = $('#land-list'), locale = document.documentElement.lang;

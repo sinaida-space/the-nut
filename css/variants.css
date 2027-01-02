@@ -95,7 +95,12 @@ dialog ul.proof { list-style: none; margin: 0 0 1.4rem; padding: 0; } dialog ul.
 
 #country .deep { margin-top: 0.5rem; }
 .earth .key { color: var(--soft); font-size: 0.86rem; } .earth .key b { color: var(--snow, #fff); }
-#d-place .text { display: contents; } #d-place .who, .lid .who { color: #6b4d43; }
+#d-place .text { display: contents; overflow-wrap: anywhere; } #d-place .who, .lid .who { color: #6b4d43; }
+#d-place .cities { margin: 0 0 1.4rem; padding: 0; list-style: none; }
+#d-place .cities button { display: block; width: 100%; padding: 0.6rem 0; border: 0; border-top: 1px solid rgba(43, 26, 26, 0.45); background: none; font: inherit; line-height: 1.35; text-align: left; cursor: pointer; }
+#d-place .cities b { display: block; color: #7d1a28; }
+#d-place .cities button:is(:hover, :focus-visible, [aria-current]) b { text-decoration: underline; text-underline-offset: 0.2em; }
+#d-place :focus-visible { outline-color: #7d1a28; }
 #country { max-width: 44vw; } @media (max-width: 760px) { #country { max-width: none; } }
 
 /* Candlelight between the picture and the lettering. */
@@ -177,27 +182,40 @@ html.calm .plates .struck { animation: none; }
 .beat .deep + .door { margin-top: 0.2rem; }
 .steps { list-style: none; padding: 0; margin: 0 0 1.4rem; font-size: clamp(1.1rem, 1.5vw, 1.4rem); line-height: 1.35; } .steps li:nth-child(even) { margin-left: 3em; } .steps li:nth-child(4n+3) { margin-left: 6em; }
 /* the programme: names of the parts, and beside or under them everything they hold */
-#d-contents { background: rgba(7, 5, 14, 0.985); } #d-contents h3 { margin: 0 0 0.7rem; font-size: 1.05rem; color: #ffd9b0; }
+/* Keep the close control out of the scrolling links, including when tabbing backwards. */
+#d-contents { --close-space: max(56px, 2rem + 32px); background: rgba(7, 5, 14, 0.985); overflow-wrap: anywhere; }
+#d-contents, #d-contents .leafs { scroll-padding-block: 6px; }
+#d-contents .shut { min-height: 44px; min-width: 44px; }
+#d-contents h3 { margin: 0 0 0.7rem; font-size: 1.05rem; color: #ffd9b0; }
 #d-contents summary { list-style: none; cursor: pointer; width: fit-content; max-width: 100%; font: 440 clamp(2.1rem, min(4.2vw, 7.6vh), 4.6rem)/1.05 Stahlbaum, Georgia, serif; font-size-adjust: none; padding: 0.1em 0; } #d-contents summary::-webkit-details-marker { display: none; }
 #d-contents summary span, #d-contents .list a span { display: block; margin: 0.15rem 0 0; font: 400 1rem/1.35 Tale, 'Old Standard', Georgia, serif; font-size-adjust: 0.5; letter-spacing: 0; color: var(--soft); opacity: 1; } #d-contents details[open] summary { color: #ffd9b0; }
 :root #d-contents .list { columns: auto; } :root #d-contents .list a { width: fit-content; max-width: 100%; padding: 0.12em 0; font-size: clamp(1.55rem, min(2.3vw, 4.4vh), 2.6rem); line-height: 1.08; } #d-contents .list:hover a:not(:hover) { opacity: 1; } #d-contents a:hover { color: #ffd9b0; }
-#d-contents .list a.leave { display: flex; align-items: baseline; gap: 0.7rem; } #d-contents .list a.leave span { margin: 0; white-space: nowrap; } .waiting #d-contents { background: #07050e; }
+#d-contents .list a.leave { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.1rem 0.7rem; } #d-contents .list a.leave span { margin: 0; white-space: nowrap; } .waiting #d-contents { background: #07050e; }
 #d-contents .list > li { margin-bottom: 1rem; } #d-contents .list > li:has(> .leave) { margin-bottom: 0.45rem; } #d-contents .part + .part, #d-contents .part + .list { margin-top: 2.6rem; }
-#d-contents a[aria-current] { color: #ffd9b0; scroll-margin-block: 4.2rem 1rem; }
+#d-contents a[aria-current] { color: #ffd9b0; scroll-margin-block: 1rem; }
 :root #d-contents .parts { list-style: none; display: flex; flex-wrap: wrap; gap: 0 1.3rem; margin: 0.1rem 0 0.4rem; padding: 0; } :root #d-contents .parts a { display: block; padding: 0.35rem 0; font: 400 1.05rem/1.3 Tale, 'Old Standard', Georgia, serif; font-size-adjust: 0.5; letter-spacing: 0; text-decoration: underline 1px rgba(244, 239, 233, 0.4); text-underline-offset: 0.25em; }
 #d-contents .tools { display: flex; flex-wrap: wrap; gap: 0.2rem 1.8rem; margin: 1.6rem 0 0; } #d-contents .tools > * { padding: 0.6rem 0; border: 0; background: none; font-weight: 600; text-decoration: none; cursor: pointer; }
 .lid .called { background: rgba(214, 150, 70, 0.2); box-shadow: 0 0 0 0.5rem rgba(214, 150, 70, 0.2); outline: 0; scroll-margin-top: 1.4rem; } @media (max-width: 760px) { .lid .called { scroll-margin-top: 5rem; } }
 @media (min-width: 761px) and (min-height: 521px) {
   #d-contents { overflow: hidden auto; } #d-contents .index { position: relative; height: 100%; display: flex; flex-direction: column; justify-content: safe center; padding-block: 1rem; box-sizing: border-box; } #d-contents summary { max-width: 34vw; } #d-contents .tools { max-width: 34vw; }
-  #d-contents .leafs { position: absolute; inset: 0 0 0 40vw; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: rgba(244, 239, 233, 0.35) transparent; padding: 5.4rem 1rem 6rem 4px; }
+  /* The topic list can be taller than the viewport at larger text sizes. */
+  #d-contents .leafs { position: fixed; inset: var(--close-space) var(--gutter) 0 calc(40vw + var(--gutter)); overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: rgba(244, 239, 233, 0.35) transparent; padding: 1.4rem 1rem 6rem 6px; }
 }
 @media (min-width: 761px) and (min-height: 521px) and (max-height: 760px) { #d-contents summary { font-size: min(4vw, 6.2vh); } #d-contents summary span { font-size: 0.9rem; } }
-@media (max-width: 760px), (max-height: 520px) { #d-contents .index { padding: 4.2rem 0 4rem; } #d-contents details { border-bottom: 1px solid rgba(244, 239, 233, 0.16); padding: 0.35rem 0; scroll-margin-top: 3.6rem; } #d-contents h3 { scroll-margin-top: 4.2rem; } #d-contents summary { width: 100%; font-size: clamp(1.75rem, 4.9vh, 2.5rem); } #d-contents summary span { font-size: 0.92rem; } #d-contents .leafs { padding: 1.1rem 0 1.4rem 1rem; } #d-contents .shut { background-color: #0a0812; padding-inline: 0.8rem; right: calc(var(--gutter) - 0.8rem); } }
+@media (max-width: 760px), (max-height: 520px) {
+  #d-contents { border-top: var(--close-space) solid transparent; }
+  #d-contents .index { padding: 0.25rem 0 4rem; }
+  #d-contents details { padding: 0.35rem 0; }
+  #d-contents summary { width: 100%; font-size: clamp(1.75rem, 4.9vh, 2.5rem); }
+  #d-contents summary span { font-size: 0.92rem; }
+  #d-contents .leafs { padding: 1.1rem 0 1.4rem 1rem; }
+  #d-contents .shut { padding-inline: 0.8rem; right: max(6px, var(--gutter) - 0.8rem); }
+}
 /* the way into the programme is there from the first snow */
 #contents { display: flex; align-items: center; gap: 0.5em; min-height: 44px; } #contents .both, .asking #contents .both + span::before { display: none; } .asking #contents .both { display: inline; } .asking #contents .both + span::before { content: '/'; display: inline; margin-right: 0.5em; opacity: 0.6; }
 .flake { width: 1.45em; height: 1.45em; flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; } html:not(.calm) #contents:hover .flake { rotate: 60deg; } html:not(.calm) .flake { transition: rotate 0.9s; animation: glimmer 2.6s 1.2s 2 both; } @keyframes glimmer { 40% { color: #fff; filter: drop-shadow(0 0 7px #ffe2b0) drop-shadow(0 0 2px #fff); } }
 @media (max-width: 760px) {
-  :root #d-contents .list a:not(.parts a) { font-size: 1.75rem; line-height: 1.14; letter-spacing: 0.012em; overflow-wrap: anywhere; }
+  :root #d-contents .list a:not(.parts a) { font-size: 1.75rem; line-height: 1.14; letter-spacing: 0.012em; }
 }
 html.waiting header { visibility: visible; z-index: 7; pointer-events: none; } .waiting #contents { pointer-events: auto; } .waiting .voice { display: none; } .waiting header, .waiting.flat header { background: none; }
 @media (max-width: 760px) {
@@ -220,7 +238,7 @@ html.waiting header { visibility: visible; z-index: 7; pointer-events: none; } .
   .js:not(.flat) .set .say.low { top: auto; bottom: 9vh; }
   .js:not(.flat) .set .say::before { content: ''; position: absolute; z-index: -1; inset: -3.5rem -4rem; background: radial-gradient(closest-side, rgba(4, 2, 9, 0.72), rgba(4, 2, 9, 0.5) 55%, transparent); }
   .js:not(.flat) .set .say > button, .js:not(.flat) .set .say > a { text-align: left; }
-  .js:not(.flat) .beat.set p { margin: 0; max-width: none; font-size: clamp(1rem, 1.36vw, 1.6rem); line-height: 1.5; } .js:not(.flat) .set .say > * + * { margin-top: 1.5rem !important; }
+  .js:not(.flat) .beat.set p { margin: 0; max-width: none; font-size: clamp(1rem, min(1.36vw, 2.7vh), 1.6rem); line-height: 1.5; } .js:not(.flat) .set .say > * + * { margin-top: 1.5rem !important; }
 }
 @media (min-width: 761px) and (max-aspect-ratio: 1/1) {
   .js:not(.flat) .set .say { width: min(calc(var(--w) * 1.55vw), calc(95vw - var(--x) * 1vw), var(--room, 100vw)); } .js:not(.flat) .beat.set p { font-size: clamp(1.12rem, 2.3vw, 1.6rem); }
@@ -271,14 +289,18 @@ html.calm .lid .inside, html.calm .lid .shut, html.calm dialog.lid::before, html
 /* in New York the lamps go down behind the words */
 @media (min-width: 761px) and (min-aspect-ratio: 1/1) { .tall #shade { opacity: 1 !important; background: linear-gradient(rgba(14, 2, 6, 0.55), rgba(14, 2, 6, 0.36) 55%, transparent 90%); } }
 /* Give the title and copy separate columns when a landscape window is tight. */
-@media (min-width: 761px) and (max-height: 520px),
-       (min-width: 761px) and (max-width: 1100px) and (max-height: 680px),
-       (min-width: 761px) and (max-width: 900px) and (orientation: landscape) {
+@media (min-width: 761px) and (max-height: 560px),
+       (min-width: 761px) and (max-width: 1200px) and (max-height: 680px),
+       (min-width: 761px) and (max-width: 960px) and (orientation: landscape) {
   .js:not(.flat) .beat.set { display: grid; grid-template-columns: 1.1fr 1fr; gap: 5vw; align-items: center; padding: 3.2rem var(--gutter) 0.8rem; }
   .js:not(.flat) .beat.set h2 { position: static; } .js:not(.flat) .set .l { position: static; display: block; width: fit-content; margin-inline: 0 !important; font-size: min(17vh, 7vw); line-height: 1.06; } .js:not(.flat) .set .l b { font-size: min(27vh, 11vw); }
   .js:not(.flat) .daily-work .l { font-size: min(12vh, 5vw); }
   .js:not(.flat) .set .say, .js:not(.flat) .set .say.low { position: relative; left: 0; top: 0; bottom: auto; width: auto; } .js:not(.flat) .set .say::before { inset: -1rem -2rem; }
   .js:not(.flat) [data-film=chest] .beat.set { align-items: start; padding-top: 2.4rem; } .js:not(.flat) [data-film=chest] .set .l { font-size: 13vh; } .js:not(.flat) [data-film=chest] .set .say p { font-size: 0.85rem; margin-bottom: 0.2rem; } .js:not(.flat) .beat.set p { font-size: 0.95rem; margin-bottom: 0.5rem; }
+}
+@media (min-width: 761px) and (max-height: 520px),
+       (min-width: 761px) and (max-width: 1100px) and (max-height: 680px),
+       (min-width: 761px) and (max-width: 900px) and (orientation: landscape) {
   :root :is(.tree h3, .earth h2) { font-size: 17vh !important; } .tree li { bottom: 3.4rem; } .tree p { font-size: 0.95rem; } .js:not(.flat) .ways { bottom: 1.2rem; }
 
 }
@@ -292,19 +314,19 @@ html.calm .lid .inside, html.calm .lid .shut, html.calm dialog.lid::before, html
 :root #tongue a[lang=en] { --deep: #339668; --full: #3cad7e; --lit: #46b982; }
 #tongue a:focus-visible { outline: 1px solid #f3e0c8; outline-offset: 0.02em; }
 @media (max-aspect-ratio: 1/1) { :root #tongue a { font-size: min(29vw, 19vh); text-align: center; line-height: 0.92; } #tongue a span { display: block; } #tongue { gap: 5vh; } }
-#gate { position: fixed; inset: 0; z-index: 5; overflow: hidden auto; box-sizing: border-box; min-height: 100%; display: grid; grid-template: minmax(0, 1fr) auto auto auto minmax(max-content, 1fr) / minmax(0, 1fr) max-content minmax(0, 1fr); padding: 3.2vh var(--gutter); color: #f3e0c8; text-align: center; background: #0a0508; }
+#gate { position: fixed; inset: 0; z-index: 5; overflow: hidden auto; box-sizing: border-box; min-height: 100%; display: grid; grid-template: minmax(0, 1fr) auto auto auto minmax(max-content, 1fr) / minmax(0, 1fr) fit-content(100%) minmax(0, 1fr); padding: 3.2vh var(--gutter); color: #f3e0c8; text-align: center; background: #0a0508; }
 #gate[hidden] { display: none; } #gate p { margin: 0; max-width: none; text-shadow: none; } #gate > * { position: relative; grid-column: 2; }
 /* one low light in a dark room */
 #gate .ember { position: fixed; left: 0; top: 0; width: 120vmax; height: 96vmax; pointer-events: none; opacity: 0; background: radial-gradient(closest-side, rgba(214, 92, 48, 0.5), rgba(150, 40, 38, 0.36) 24%, rgba(92, 20, 34, 0.24) 48%, rgba(44, 10, 24, 0.12) 72%, transparent); }
 #gate:not(.lit) .ember { opacity: 1; transform: translate(50vw, 40vh) translate(-50%, -50%); }
 #gate :is(.snowed, .flakes) { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 /* letters that do not stand in line: each has its own size and its own step */
-:root #gate p#gate-name { display: flex; gap: 0.2em; align-items: flex-start; grid-row: 2; font-size: min(26vw, 41svh); line-height: 0.9; white-space: nowrap; } #gate-name .w { display: flex; gap: 0.03em; }
+:root #gate p#gate-name { display: flex; gap: 0.2em; align-items: flex-start; justify-content: center; grid-row: 2; font-size: min(26vw, 41svh); line-height: 0.9; white-space: nowrap; } #gate-name .w { display: flex; gap: 0.03em; }
 #gate-name i { display: block; font-style: normal; line-height: 0.9; font-size: var(--s, 1em); translate: 0 var(--y, 0); } #gate.lit #gate-name i { color: transparent; }
 #gate .unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 /* two words, two ways in: each stands under its own word */
-#gate .choice { grid-row: 3; display: grid; grid-template-columns: 1fr 1fr; column-gap: calc(min(26vw, 41svh) * 0.24); padding-top: 8vh; }
-#gate .choice > * { box-sizing: border-box; margin: 0; padding: 0 0 0.42em; border: 0; border-bottom: 1px solid rgba(243, 224, 200, 0.45); background: none; color: inherit; cursor: pointer; text-align: center; text-decoration: none; text-shadow: none; font: 400 clamp(1.7rem, 3vw, 3.6rem)/1.1 Tale, 'Old Standard', Georgia, serif; letter-spacing: -0.015em; white-space: nowrap; transition: opacity 0.5s, color 0.4s, border-color 0.4s; }
+#gate .choice { grid-row: 3; min-width: 0; display: grid; grid-template-columns: 1fr 1fr; column-gap: calc(min(26vw, 41svh) * 0.24); padding-top: 8vh; }
+#gate .choice > * { box-sizing: border-box; scroll-margin-block: 25vh; margin: 0; padding: 0 0 0.42em; border: 0; border-bottom: 1px solid rgba(243, 224, 200, 0.45); background: none; color: inherit; cursor: pointer; text-align: center; text-decoration: none; text-shadow: none; font: 400 clamp(1.7rem, 3vw, 3.6rem)/1.1 Tale, 'Old Standard', Georgia, serif; letter-spacing: -0.015em; min-width: 0; white-space: normal; overflow-wrap: anywhere; transition: opacity 0.5s, color 0.4s, border-color 0.4s; }
 html.calm #gate.going { transition: none; }
 #gate .choice > :is(:hover, :focus-visible) { color: #ffc48a; border-color: #ffc48a; } #gate .new a { color: inherit; text-decoration: underline 1px; text-underline-offset: 0.24em; } #gate :is(.new, .fine) a:hover { color: #ffc48a; } #gate :is(button, a):focus-visible { outline: 1px solid; outline-offset: 8px; }
 @media (min-width: 761px) and (min-aspect-ratio: 1/1) {
@@ -416,6 +438,9 @@ main { overflow-x: clip; }
 .flat.staged .plain .hold { position: relative; height: auto; overflow: visible; } .js.flat.staged .plain .page { position: relative; inset: auto; min-height: 100vh; min-height: 100svh; } .js.flat.staged .opening.plain .page + .page { min-height: 62vh; min-height: 62svh; }
 /* Reserve text animation hints for the current sideways page. */
 .staged :is(.plain, .page.away) :is(.year, .phrase, .story-title, h3, .say, p, .ways) { will-change: auto; }
+/* Large text must still fit inside the clipped sideways pages. */
+.staged .road .page :is(p, a, button) { overflow-wrap: anywhere; }
+.staged .tree .go { flex-wrap: wrap; }
 .staged .road .ways { gap: 1.5rem; } .staged .road .ways b { font-size: calc(15vw * var(--fit, 1)); } .staged .road .ways span { max-width: 17rem; margin-top: 0.5rem; }
 /* the name on the first screen leaves the top line to the programme */
 @media (max-aspect-ratio: 1/1) and (min-height: 521px) { #gate { padding-top: 76px; } } @media (min-aspect-ratio: 1/1) and (min-height: 521px) { #gate { padding-top: max(3.2vh, 66px); } }
@@ -445,6 +470,7 @@ main { overflow-x: clip; }
   #gate canvas { display: none; }
 }
 #gate .new { grid-area: 4 / 1 / 5 / -1; display: flex; justify-content: center; flex-wrap: wrap; column-gap: clamp(1.3rem, 3.2vw, 3.6rem); font-size: clamp(1rem, 1.28vw, 1.28rem); padding-top: 4svh; color: #decab7; }
+#gate .new > *, #gate .fine { overflow-wrap: anywhere; }
 #gate .new a { display: inline-flex; min-height: 44px; align-items: center; justify-content: center; }
 #gate .choice > * { min-height: 44px; }
 :root #gate p.fine { font-size: 0.84rem; padding-top: 1rem; }
@@ -462,9 +488,7 @@ main { overflow-x: clip; }
 }
 @media (max-height: 520px) {
   #gate { padding-top: 3.9rem; }
-  :root #gate p#gate-name { justify-content: center; }
   #gate .choice { column-gap: 4vw; }
-  #gate .choice > * { white-space: normal; }
   :root #gate p.fine { padding-top: 0.45rem; }
   :root #tongue a { font-size: min(14vw, 23vh); }
 }
@@ -503,6 +527,8 @@ main { overflow-x: clip; }
 @media (min-width: 761px) { .flat:not(.staged) #prologue .hold { padding-top: 6rem; } }
 .story.unavailable > :not(#recovery) { display: none; }
 #recovery { max-width: 36rem; margin: auto; padding: 18vh var(--gutter); }
+#recovery.loading #retry { display: none; }
+#retry { display: block; min-height: 44px; margin: 0.75rem 0; padding: 0.5rem 1rem; border: 1px solid currentColor; border-radius: 0.25rem; background: transparent; color: inherit; font: inherit; cursor: pointer; }
 #recovery a { display: block; padding-block: 0.6rem; }
 #recovery:not(.loading) .delay, #recovery.loading :is(p:not(.delay), a:not(:first-of-type, :last-of-type)) { display: none; }
 #recovery.loading {
@@ -546,6 +572,12 @@ main { overflow-x: clip; }
 .js:not(.flat) .beat.set p { line-height: 1.7; }
 /* a book face runs a little wider: in a low window the text stands closer, clear of the title */
 @media (max-height: 720px) { .js:not(.flat) .set .say > * + * { margin-top: 1.7rem !important; } .js:not(.flat) .beat.set p { line-height: 1.42; } }
+/* Open the spacing gradually above 45rem. A sudden jump pushes the
+   bottom-aligned paragraphs into the titles in New York and the adagio. */
+@media (min-width: 761px) and (orientation: landscape) {
+  .js:not(.flat) .set .say > * + * { margin-top: clamp(1.7rem, 6vh - 1rem, 2.4rem) !important; }
+  .js:not(.flat) .beat.set p { line-height: clamp(1.42em, 1.42em + 4vh - 1.8rem, 1.7em); }
+}
 .staged .road .page { gap: 1.5rem !important; }
 .staged .road .page p { margin-bottom: 1.1rem; line-height: 1.6; }
 .staged .road .page p:last-child { margin-bottom: 0; }

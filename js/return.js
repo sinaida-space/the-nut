@@ -1,6 +1,15 @@
-import { page, say } from './words.js';
-// A wheel needs an easing of its own. A finger and a keyboard already have theirs, so a phone never asks for it.
-if (matchMedia('(any-pointer: fine)').matches) for (const type of ['pointermove', 'wheel']) addEventListener(type, () => { import('./glide.js').catch(() => {}); }, { once: true, passive: true });
+import { page, ru } from './words.js';
+// Wait for a working desktop scene, including a later switch out of reading mode.
+if (document.body.classList.contains('story') && matchMedia('(any-pointer: fine)').matches) {
+  const root = document.documentElement, watch = new MutationObserver(load);
+  function load() {
+    if (root.dataset.entry !== 'story' || root.matches('.waiting, .flat, .calm')) return;
+    watch.disconnect();
+    import('./glide.js').catch(() => {});
+  }
+  watch.observe(root, { attributeFilter: ['class', 'data-entry'] });
+  load();
+}
 export const plain = (e) => !e.defaultPrevented && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button === 0;
 // Only the arrival label travels in the fragment. The place itself stays in the story's history entry.
 const mark = /~(programme|story)$/;
@@ -11,7 +20,7 @@ export function fragmentTarget(hash = location.hash) {
 export function excursion(a, programme) {
   const to = new URL(a.href), home = new URL('.', location.href);
   if (a.target && a.target !== '_self' || to.origin !== home.origin || !to.pathname.startsWith(home.pathname) ||
-      !/^(?:ballet101|lens|evening|adagio|snowfall|versions|study|flight|sources|text|privacy|rights)(?:\.ru)?\.html$/.test(to.pathname.slice(home.pathname.length))) return;
+      !/^(?:ballet101|lens|evening|adagio|snowfall|versions|study|flight|sources|text|privacy|rights|guide|cards)(?:\.ru)?\.html$/.test(to.pathname.slice(home.pathname.length))) return;
   to.hash += programme ? '~programme' : '~story'; return to;
 }
 
@@ -19,12 +28,19 @@ const routeAt = (state) => {
   const r = state?.route; return /^(programme|story)$/.test(r?.way) && Number.isSafeInteger(r.steps) && r.steps > 0 ? r : null;
 };
 let route = routeAt(history.state);
-const found = location.hash.match(mark), home = new URL(page('index.html'), location.href), ref = document.referrer && new URL(document.referrer);
-if (found && ref?.origin === home.origin && [home.pathname, new URL('.', home).pathname, new URL('index.html', home).pathname].includes(ref.pathname)) {
-  const to = new URL(location.href);
-  const target = fragmentTarget(to.hash.slice(0, found.index)); to.hash = target?.id ?? '';
-  route = { way: found[1], steps: 1 }; history.replaceState({ ...history.state, route }, '', to);
-  target?.scrollIntoView();
+const found = location.hash.match(mark);
+const arrivalHash = found && location.hash.slice(0, found.index);
+export const arrivalTarget = arrivalHash && fragmentTarget(arrivalHash);
+// A search term can also end in ~story. Only unwrap a page or an actual anchor.
+if (found && (arrivalHash === '#' || arrivalTarget)) {
+  const to = new URL(location.href), home = new URL(page('index.html'), to);
+  const ref = document.referrer && new URL(document.referrer);
+  // The referrer authorizes history traversal. The citation works without it.
+  if (ref?.origin === home.origin && [home.pathname, new URL('.', home).pathname, new URL('index.html', home).pathname].includes(ref.pathname)) {
+    route = { way: found[1], steps: 1 };
+  }
+  to.hash = arrivalTarget?.id ?? '';
+  history.replaceState(route ? { ...history.state, route } : history.state, '', to);
 }
 const onward = () => ({ way: route.way, steps: route.steps + 1 });
 export const nextAnchor = () => route ? { route: (route = onward()) } : null;
@@ -35,13 +51,30 @@ if (route) {
   };
   addEventListener('popstate', anchor); addEventListener('hashchange', anchor);
 }
+// Reading pages only need these two labels from the story interface.
+export const backToStory = ru ? '← Назад к истории' : '← Back to the story';
+const backToProgramme = ru ? '← Программа' : '← Programme';
 export function backLink(a) {
   if (!route) return a;
-  a.textContent = say(route.way === 'programme' ? '← Programme' : '← Back to the story');
+  a.textContent = route.way === 'programme' ? backToProgramme : backToStory;
   a.addEventListener('click', (e) => { if (plain(e)) { e.preventDefault(); history.go(-route.steps); } });
   return a;
 }
 for (const a of document.querySelectorAll('a[data-return]')) backLink(a);
+
+// A translated return link or a fallback font can wrap the fixed bar.
+// Reserve its height on the scroller so Tab also clears it in Chromium.
+const bar = document.querySelector('.paper > .bar');
+if (bar && document.querySelector('main.doc')) {
+  const measure = () => {
+    const height = getComputedStyle(bar).position === 'fixed' ? Math.ceil(bar.getBoundingClientRect().height) : 0;
+    document.documentElement.style.setProperty('--bar-height', height + 'px');
+  };
+  if (location.hash) measure();
+  if (window.ResizeObserver) new ResizeObserver(measure).observe(bar, { box: 'border-box' });
+}
+// The catalogue opens the containing group and reveals search before scrolling.
+if (!document.body.classList.contains('catalogue')) arrivalTarget?.scrollIntoView();
 
 // Keep the initial chooser independent. The English home link defaults to
 // #en on the Russian page so a reader never has to choose twice.

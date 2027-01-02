@@ -33,7 +33,7 @@ RIGHTS_SOURCES = {
 TIERS = {"Primary": "Первоисточник", "Scholarly": "Исследование", "Institutional": "Организация",
          "Press": "Пресса", "Reference": "Справочник"}
 parser = argparse.ArgumentParser(description=__doc__)
-parser.add_argument("--write", action="store_true", help="also update the theatre lists and JSON-LD in tracked HTML")
+parser.add_argument("--write", action="store_true", help="also update tracked HTML and the country story indexes")
 write = parser.parse_args().write
 errors = []
 # Read the same records used to render both lists. A checkout needs no prior build.
@@ -49,6 +49,24 @@ def url(name):
 
 def clean(text):
     return " ".join(html.unescape(re.sub(r"<[^>]*>", "", text)).split())
+
+
+def country_index(suffix):
+    """Include the city stories in the country search's single request."""
+    name = f"data/countries{suffix}.json"
+    countries = json.loads(Path(name).read_text())
+    by_id = {country["id"]: country for country in countries}
+    for country in countries:
+        country.pop("stories", None)
+    places = json.loads(Path(f"data/places{suffix}.json").read_text())
+    for order, place in enumerate(places):
+        story = {k: place[k] for k in ("head", "city", "text", "year", "lon", "lat")}
+        story["order"] = order
+        story["sources"] = [{k: source[k] for k in ("cite", "url", "kind", "lang")}
+                            for source in place["sources"]]
+        by_id[place["countryId"]].setdefault("stories", []).append(story)
+    refresh(name, json.dumps(countries, ensure_ascii=False, separators=(",", ":")))
+    return countries
 
 
 # The home pages own the two site maps. All pages carry ordinary links even
@@ -256,8 +274,7 @@ for suffix in ("", ".ru"):
     # nonbreaking spaces and a contributor credit following a country note.
     reader, evening = pages[f"text{suffix}.html"], pages[f"evening{suffix}.html"]
     paragraphs = {clean(p): p for p in re.findall(r"<p>(.*?)</p>", reader.source, re.S)}
-    countries = json.loads(Path(f"data/countries{suffix}.json").read_text())
-    for country in countries:
+    for country in country_index(suffix):
         if country.get("fact"):
             fact = clean(country["fact"])
             matches = fact in paragraphs or (country.get("thanks") and any(p.startswith(fact + " ") for p in paragraphs))

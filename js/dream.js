@@ -408,6 +408,14 @@ function projector(canvas) {
   const forest = [0, 1, 2].map(() => gl.createTexture());
   // photographs for the ways between the scenes: Bentley's crystals, frost on a pane, the frozen garden
   const plates = [0, 1, 2].map(() => gl.createTexture()), glazed = [false, false, false];
+  // Keep the storm drawable while the optional photos arrive, or if they
+  // fail. A plain pane and an empty garden still let the room show through.
+  plates.forEach((tex, i) => {
+    gl.activeTexture(gl.TEXTURE10 + i); gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([i === 1 ? 89 : 0, 0, 0, 255]));
+    clampTo(gl.LINEAR);
+  });
+  gl.activeTexture(gl.TEXTURE0);
   // The snow samples a small copy of whichever scene is on screen.
   const lightMap = gl.createTexture(), lightFrame = gl.createFramebuffer();
   gl.activeTexture(gl.TEXTURE5);

@@ -3,7 +3,7 @@
 import { $, $$ } from './story-dom.js';
 import { quiet } from './power.js';
 import { plain, excursion, pushAddress, replaceAddress } from './return.js';
-import { root, main, chapterAt, noteAt, keep } from './entry-state.js';
+import { root, main, chapterAt, noteAt, keep, menu, groups, wideProgramme } from './entry-state.js';
 import { hall, ring, voice } from './story-sound.js';
 
 export function navigation({
@@ -17,7 +17,8 @@ export function navigation({
   run,
   straight,
   loadAtlas,
-  resetTune,
+  land,
+  pauseTune,
 }) {
   let open = null,
     lid = null;
@@ -26,6 +27,7 @@ export function navigation({
     voice.close();
     const d = document.getElementById(id);
     if (!d) return;
+    pauseTune();
     if (d.matches('.lid')) {
       if (lid && lid !== d) closeLid(lid);
       keepLid(d);
@@ -59,7 +61,7 @@ export function navigation({
     keepLid(d);
     lid = null;
     root.classList.remove('lidded');
-    if ($('[data-play]', d)) resetTune();
+    redraw();
     if (address?.d === d) {
       address.el.classList.remove('called');
       address = null;
@@ -103,6 +105,7 @@ export function navigation({
   for (const b of $$('[data-play]'))
     b.addEventListener('click', () => {
       if (!curtain.entered) trial = b.closest('dialog');
+      else pauseTune(true);
       if (b.hasAttribute('aria-pressed')) {
         if (!hall.on) ring(true, !curtain.entered);
         b.setAttribute(
@@ -138,7 +141,7 @@ export function navigation({
           const scene = document.getElementById(a.hash.slice(1));
           if (scene) {
             scene.tabIndex = -1;
-            scene.scrollIntoView();
+            land(scene);
             scene.focus({ preventScroll: true });
           }
         }),
@@ -146,9 +149,6 @@ export function navigation({
     });
 
   // The menu. It opens at the part the reader is in; on a phone all the names come first.
-  const menu = $('#d-contents'),
-    groups = $$('details', menu),
-    wide = matchMedia('(min-width: 761px) and (min-height: 521px)');
   let gold = null;
   function shine(a) {
     gold?.removeAttribute('aria-current');
@@ -156,7 +156,7 @@ export function navigation({
     gold?.setAttribute('aria-current', 'location');
   }
   function unfold(at) {
-    const g = at?.closest('details') ?? (wide.matches ? groups[0] : null);
+    const g = at?.closest('details') ?? (wideProgramme.matches ? groups[0] : null);
     for (const d of groups) d.open = d === g;
     menu.scrollTop = 0;
     if (g) $('.leafs', g).scrollTop = 0;
@@ -169,11 +169,6 @@ export function navigation({
     dive('d-contents');
     unfold(at);
   });
-  // on a large screen one part is always open beside the names
-  for (const g of groups)
-    $('summary', g).addEventListener('click', (e) => {
-      if (wide.matches && g.open) e.preventDefault();
-    });
 
   // Every note, and every part of a long one, has an address: #d-names, #coffee.
   const sceneHash = () => (scenes.some((a) => `#${a.el.id}` === location.hash) ? location.hash : '');
@@ -231,9 +226,9 @@ export function navigation({
   function follow() {
     shown = location.hash;
     const n = noteAt(shown),
+      chapter = chapterAt(shown),
       stop = history.state?.stop;
     if (!stop && !curtain.entered) {
-      const chapter = chapterAt(shown);
       if (chapter || n) straight(chapter);
     }
     if (!n) visit(null);
@@ -255,7 +250,12 @@ export function navigation({
       const entry = Number.isInteger(stop.entry) ? entries[stop.entry] : null,
         dialog = entry?.closest('dialog');
       if (n && stop.noteTop !== null) $('.inside', n.d).scrollTop = stop.noteTop;
+      if (!n && entry?.closest('main .beat')) land(entry, true);
       if (!n || dialog === n.d) entry?.focus({ preventScroll: true });
+    } else if (chapter?.matches('.act') && Math.abs(chapter.getBoundingClientRect().top) < 1) {
+      // The browser has followed a fragment. Leave its restored scroll
+      // position alone when Back returned to a later part of the chapter.
+      land(chapter);
     }
   }
   for (const a of $$('a.note', menu))
@@ -285,6 +285,14 @@ export function navigation({
       follow();
     });
   };
+  // Re-selecting the current chapter scrolls without a hashchange. A note's
+  // old return point must not override this explicit trip to the beginning.
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('a[href^="#"]');
+    if (!plain(e) || a?.hash !== location.hash || !chapterAt(a.hash)?.matches('.act')) return;
+    if (history.state?.stop) history.replaceState({ ...history.state, stop: null }, '');
+    resume();
+  });
   addEventListener('popstate', resume);
   addEventListener('hashchange', () => {
     if (shown !== location.hash) resume();
@@ -324,9 +332,9 @@ export function navigation({
     dive,
     shut,
     follow,
-    showProgramme() {
+    showProgramme(link) {
       dive('d-contents');
-      unfold(null);
+      unfold(link);
     },
   };
 }

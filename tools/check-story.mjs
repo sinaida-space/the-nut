@@ -1,6 +1,8 @@
 // Open a desktop story first, then resize the window without changing the screen.
 import assert from 'node:assert/strict';
 import { browser, localPage, site, errors } from './browser.mjs';
+import { checkSlowGlobe } from './check-atlas.mjs';
+import { checkWheel } from './check-wheel.mjs';
 
 async function checkTitles(page, width, height) {
   await page.setViewportSize({ width, height });
@@ -53,6 +55,25 @@ async function checkKeys(page) {
   await page.waitForFunction((before) => document.querySelector('.round span').textContent !== before, first);
 }
 
+// Changing stills copies the opaque canvas for a dissolve. A failed copy
+// leaves the captions working while the picture fades in from black.
+async function checkDissolve(room) {
+  const page = await localPage(350, 610, true, false, { deviceScaleFactor: 0.5 });
+  page.setDefaultTimeout(45000);
+  try {
+    await page.goto(site + '/' + room + '.html?still');
+    await page.waitForFunction(() => document.querySelector('main section').style.visibility === 'visible');
+    await page.evaluate(() => scrollBy(0, innerHeight * 4.5));
+    await page.waitForFunction(() => document.querySelector('main section').style.visibility === 'hidden');
+    const error = await page
+      .locator('html.ready #flight, html.ready #snow')
+      .evaluate((canvas) => canvas.getContext('webgl2').getError());
+    assert.equal(error, 0, room + ' could not transition to its next still');
+  } finally {
+    await page.close();
+  }
+}
+
 try {
   for (const path of ['/', '/index.ru.html']) {
     const page = await localPage(1440, 900);
@@ -66,14 +87,22 @@ try {
       [1366, 650],
       [1366, 768],
       [1440, 700],
+      [1536, 720],
+      [1536, 721],
+      [1536, 730],
+      [1536, 760],
+      [1920, 730],
     ]) {
       await checkTitles(page, w, h);
     }
     await checkKeys(page);
     await page.close();
   }
+  await checkWheel(localPage, site);
+  await checkSlowGlobe(localPage, site);
+  for (const room of ['flight', 'snowfall']) await checkDissolve(room);
   assert.deepEqual(errors, []);
-  console.log('Both WebGL stories passed layout and keyboard checks.');
+  console.log('Both WebGL stories passed layout and keyboard checks. Flight and Snowfall stills passed.');
 } finally {
   await browser.close();
 }

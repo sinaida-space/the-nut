@@ -420,6 +420,7 @@ export async function snowfall(canvas, home = 'media/snowfall/', version = 1) {
     const i = Math.min(719, Math.floor((0.5 - Math.asin(Math.max(-1, Math.min(1, Y))) / Math.PI) * 720)) * 1440 + Math.min(1439, Math.floor((Math.atan2(X, W) / (2 * Math.PI) + 0.5) * 1440));
     return countries[cellOf[i] - 1] ?? null;
   };
-  const keep = () => { past ??= texture(width, height, gl.RGBA8); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.bindTexture(gl.TEXTURE_2D, past); gl.copyTexSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 0, 0, width, height); };
+  // The canvas has no alpha channel. Copy its RGB pixels for the next dissolve.
+  const keep = () => { past ??= texture(width, height, gl.RGB8); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.bindTexture(gl.TEXTURE_2D, past); gl.copyTexSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 0, 0, width, height); };
   return { draw, keep, gl, under, countries, look: (turn, tip) => { look = [turn, tip]; }, get ball() { return ball; }, version, get scale() { return scale; }, set scale(v) { scale = v; }, get size() { return [width, height]; } };
 }

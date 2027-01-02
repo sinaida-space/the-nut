@@ -1,15 +1,19 @@
-/* Stahlbaum Tale, cut by script: a page loads only the letters it uses */
+/* Use each WOFF2 file's actual character set (fc-query -f '%{charset}').
+   A wider range makes the browser fetch a file even for glyphs it lacks. */
 @font-face {
   font-family: Tale;
   src: url('../fonts/tale/StahlbaumTale-Regular-1.000-latin.woff2') format('woff2');
   font-display: swap;
-  unicode-range: U+20-FF, U+152-153, U+2009-203F, U+20AC, U+2122;
+  unicode-range:
+    U+20-7E, U+A0-FF, U+152-153, U+2009-200A, U+2010, U+2012-2015, U+2018-201A, U+201C-201E, U+2020-2022,
+    U+2026, U+2030, U+2032-2033, U+2039-203A, U+20AC, U+2122;
 }
 @font-face {
   font-family: Tale;
   src: url('../fonts/tale/StahlbaumTale-Regular-1.000-ext.woff2') format('woff2');
   font-display: swap;
-  unicode-range: U+100-151, U+154-3FF, U+2190-2212;
+  unicode-range:
+    U+100-131, U+134-148, U+14A-151, U+154-17E, U+2C6, U+2DC, U+300-301, U+306, U+308, U+2190-2193, U+2212;
 }
 @font-face {
   font-family: Tale;
@@ -22,14 +26,17 @@
   src: url('../fonts/tale/StahlbaumTale-Italic-1.000-latin.woff2') format('woff2');
   font-style: italic;
   font-display: swap;
-  unicode-range: U+20-FF, U+152-153, U+2009-203F, U+20AC, U+2122;
+  unicode-range:
+    U+20-7E, U+A0-FF, U+152-153, U+2009-200A, U+2010, U+2012-2015, U+2018-201A, U+201C-201E, U+2020-2022,
+    U+2026, U+2030, U+2032-2033, U+2039-203A, U+20AC, U+2122;
 }
 @font-face {
   font-family: Tale;
   src: url('../fonts/tale/StahlbaumTale-Italic-1.000-ext.woff2') format('woff2');
   font-style: italic;
   font-display: swap;
-  unicode-range: U+100-151, U+154-3FF, U+2190-2212;
+  unicode-range:
+    U+100-131, U+134-148, U+14A-151, U+154-17E, U+2C6, U+2DC, U+300-301, U+306, U+308, U+2190-2193, U+2212;
 }
 @font-face {
   font-family: Tale;
@@ -43,14 +50,17 @@
   src: url('../fonts/tale/StahlbaumTale-Bold-1.000-latin.woff2') format('woff2');
   font-weight: 600 900;
   font-display: swap;
-  unicode-range: U+20-FF, U+152-153, U+2009-203F, U+20AC, U+2122;
+  unicode-range:
+    U+20-7E, U+A0-FF, U+152-153, U+2009-200A, U+2010, U+2012-2015, U+2018-201A, U+201C-201E, U+2020-2022,
+    U+2026, U+2030, U+2032-2033, U+2039-203A, U+20AC, U+2122;
 }
 @font-face {
   font-family: Tale;
   src: url('../fonts/tale/StahlbaumTale-Bold-1.000-ext.woff2') format('woff2');
   font-weight: 600 900;
   font-display: swap;
-  unicode-range: U+100-151, U+154-3FF, U+2190-2212;
+  unicode-range:
+    U+100-131, U+134-148, U+14A-151, U+154-17E, U+2C6, U+2DC, U+300-301, U+306, U+308, U+2190-2193, U+2212;
 }
 @font-face {
   font-family: Tale;
@@ -63,18 +73,57 @@
   font-family: 'Old Standard';
   src: url('../fonts/oldstandard/OldStandard-Regular-v1.woff2') format('woff2');
   font-display: swap;
+  unicode-range:
+    U+20-7E, U+A0-131, U+134-148, U+14A-17E, U+18F, U+192, U+1A0-1A1, U+1AF-1B0, U+1C4-1CC, U+1EA-1EB,
+    U+1F1-1F3, U+1FA-21B, U+232-233, U+237, U+259, U+2BB-2BC, U+2BE-2BF, U+2C6-2C7, U+2D8-2DD, U+300-304,
+    U+306-30C, U+30F, U+311-312, U+31B, U+323-324, U+326-328, U+32E, U+331, U+335-336, U+3C0, U+400-489,
+    U+490-49D, U+4A0-4A5, U+4AA-4AB, U+4AE-4B1, U+4B6-4BB, U+4C0-4C2, U+4CB-4CC, U+4CF-4D9, U+4DC-4DF,
+    U+4E2-4E9, U+4EE-4F9, U+510-511, U+51A-51D, U+524-525, U+1E08-1E09, U+1E0C-1E0F, U+1E14-1E17, U+1E1C-1E1D,
+    U+1E20-1E21, U+1E24-1E25, U+1E2A-1E2B, U+1E2E-1E2F, U+1E36-1E37, U+1E3A-1E3B, U+1E42-1E49, U+1E4C-1E53,
+    U+1E5A-1E5B, U+1E5E-1E69, U+1E6C-1E6F, U+1E78-1E7B, U+1E80-1E85, U+1E8E-1E8F, U+1E92-1E93, U+1E97, U+1E9E,
+    U+1EA0-1EF9, U+2007-200B, U+2010, U+2012-2015, U+2018-201A, U+201C-201E, U+2020-2022, U+2026, U+2030,
+    U+2032-2033, U+2039-203A, U+2044, U+2070, U+2074-2079, U+2080-2089, U+20AC, U+20AE, U+20B4, U+20B8,
+    U+20BD, U+2116, U+2122, U+2126, U+2150-215F, U+2189, U+2190-2193, U+2202, U+2205-2206, U+220F,
+    U+2211-2212, U+2215, U+2219-221A, U+221E, U+222B, U+2248, U+2260, U+2264-2265, U+25A1, U+25CA,
+    U+A64C-A64D, U+FB01-FB02;
 }
 @font-face {
   font-family: 'Old Standard';
   src: url('../fonts/oldstandard/OldStandard-Italic-v1.woff2') format('woff2');
   font-style: italic;
   font-display: swap;
+  unicode-range:
+    U+20-7E, U+A0-131, U+134-148, U+14A-17E, U+18F, U+192, U+1A0-1A1, U+1AF-1B0, U+1C4-1CC, U+1EA-1EB,
+    U+1F1-1F3, U+1FA-21B, U+232-233, U+237, U+259, U+2BB-2BC, U+2BE-2BF, U+2C6-2C7, U+2D8-2DD, U+300-304,
+    U+306-30C, U+30F, U+311-312, U+31B, U+323-324, U+326-328, U+32E, U+331, U+335-336, U+3C0, U+400-489,
+    U+490-49D, U+4A0-4A5, U+4AA-4AB, U+4AE-4B1, U+4B6-4BB, U+4C0-4C2, U+4CB-4CC, U+4CF-4D9, U+4DC-4DF,
+    U+4E2-4E9, U+4EE-4F9, U+510-511, U+51A-51D, U+524-525, U+1E08-1E09, U+1E0C-1E0F, U+1E14-1E17, U+1E1C-1E1D,
+    U+1E20-1E21, U+1E24-1E25, U+1E2A-1E2B, U+1E2E-1E2F, U+1E36-1E37, U+1E3A-1E3B, U+1E42-1E49, U+1E4C-1E53,
+    U+1E5A-1E5B, U+1E5E-1E69, U+1E6C-1E6F, U+1E78-1E7B, U+1E80-1E85, U+1E8E-1E8F, U+1E92-1E93, U+1E97, U+1E9E,
+    U+1EA0-1EF9, U+2007-200B, U+2010, U+2012-2015, U+2018-201A, U+201C-201E, U+2020-2022, U+2026, U+2030,
+    U+2032-2033, U+2039-203A, U+2044, U+2070, U+2074-2079, U+2080-2089, U+20AC, U+20AE, U+20B4, U+20B8,
+    U+20BD, U+2116, U+2122, U+2126, U+2150-215F, U+2189, U+2190-2193, U+2202, U+2205-2206, U+220F,
+    U+2211-2212, U+2215, U+2219-221A, U+221E, U+222B, U+2248, U+2260, U+2264-2265, U+25A1, U+25CA,
+    U+A64C-A64D, U+FB01-FB02;
 }
 @font-face {
   font-family: 'Old Standard';
   src: url('../fonts/oldstandard/OldStandard-Bold-v1.woff2') format('woff2');
   font-weight: 600 900;
   font-display: swap;
+  unicode-range:
+    U+20-7E, U+A0-131, U+134-148, U+14A-17E, U+18F, U+192, U+1A0-1A1, U+1AF-1B0, U+1C4-1CC, U+1EA-1EB,
+    U+1F1-1F3, U+1FA-21B, U+232-233, U+237, U+259, U+2BB-2BC, U+2BE-2BF, U+2C6-2C7, U+2D8-2DD, U+300-304,
+    U+306-30C, U+30F, U+311-312, U+31B, U+323-324, U+326-328, U+32E, U+331, U+335-336, U+3C0, U+400-489,
+    U+490-49D, U+4A0-4A5, U+4AA-4AB, U+4AE-4B1, U+4B6-4BB, U+4C0-4C2, U+4CB-4CC, U+4CF-4D9, U+4DC-4DF,
+    U+4E2-4E9, U+4EE-4F9, U+510-511, U+51A-51D, U+524-525, U+1E08-1E09, U+1E0C-1E0F, U+1E14-1E17, U+1E1C-1E1D,
+    U+1E20-1E21, U+1E24-1E25, U+1E2A-1E2B, U+1E2E-1E2F, U+1E36-1E37, U+1E3A-1E3B, U+1E42-1E49, U+1E4C-1E53,
+    U+1E5A-1E5B, U+1E5E-1E69, U+1E6C-1E6F, U+1E78-1E7B, U+1E80-1E85, U+1E8E-1E8F, U+1E92-1E93, U+1E97, U+1E9E,
+    U+1EA0-1EF9, U+2007-200B, U+2010, U+2012-2015, U+2018-201A, U+201C-201E, U+2020-2022, U+2026, U+2030,
+    U+2032-2033, U+2039-203A, U+2044, U+2070, U+2074-2079, U+2080-2089, U+20AC, U+20AE, U+20B4, U+20B8,
+    U+20BD, U+2116, U+2122, U+2126, U+2150-215F, U+2189, U+2190-2193, U+2202, U+2205-2206, U+220F,
+    U+2211-2212, U+2215, U+2219-221A, U+221E, U+222B, U+2248, U+2260, U+2264-2265, U+25A1, U+25CA,
+    U+A64C-A64D, U+FB01-FB02;
 }
 @font-face {
   font-family: Initials;
@@ -90,6 +139,17 @@
 }
 :root body {
   letter-spacing: 0.012em;
+}
+/* Tale lacks the ʻokina (U+02BB) in Hawaiʻi. The display face already on
+   these pages supplies it without loading Old Standard for one character. */
+.tree,
+.chapter .body,
+.sources {
+  font-family: Tale, Stahlbaum, 'Old Standard', Georgia, serif;
+}
+/* The link arrow would otherwise fetch Tale's entire bold extended subset. */
+.door::after {
+  font-family: Stahlbaum, Georgia, serif;
 }
 /* Stahlbaum Tale sets running text and nothing else: headings, navigation and the things one presses are Stahlbaum */
 :root body :is(h1, h2, h3, h4, caption, summary),

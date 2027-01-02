@@ -43,6 +43,7 @@ if ('gate' in document.currentScript.dataset) {
     document.documentElement.dataset.entry = 'unavailable';
     document.documentElement.classList.remove('waiting', 'asking');
     document.body.classList.add('unavailable');
+    document.getElementById('retry').onclick = () => location.reload();
     for (const dialog of document.querySelectorAll('dialog[open]')) dialog.close();
     recovery.classList.remove('loading');
     recovery.hidden = false;

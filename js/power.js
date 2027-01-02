@@ -20,6 +20,10 @@ const device = navigator;
 const saveData = !!device.connection?.saveData;
 const weak = saveData || (device.deviceMemory ?? 8) <= 2 || (device.hardwareConcurrency ?? 8) <= 2;
 let tired = false;
+// During a redraw Chromium can observe a new media query value before it
+// delivers the change event. Keep every renderer on the same preference
+// until we can switch them together.
+let reduced = motion.matches;
 export const power = {
   phone,
   tablet,
@@ -35,7 +39,7 @@ export const power = {
 // Data Saver starts with stills. The reader can always turn motion on in the programme.
 export const quiet = {
   get matches() {
-    return own ? own === 'calm' : motion.matches || saveData || tired;
+    return own ? own === 'calm' : reduced || saveData || tired;
   },
   /** @param {'change'} _ @param {() => void} f */
   addEventListener(_, f) {
@@ -52,7 +56,10 @@ const tell = () => {
   document.documentElement.classList.toggle('calm', (calm = quiet.matches));
   for (const f of [...heard]) f();
 };
-motion.addEventListener('change', tell);
+motion.addEventListener('change', (event) => {
+  reduced = event.matches;
+  tell();
+});
 export const rest = () => {
   tired = true;
   tell();

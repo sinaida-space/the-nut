@@ -117,9 +117,6 @@ html:not(.ready) main .year.long { line-height: 0.95; padding-bottom: 0.12em; }
   html.ready main .year { font-size: clamp(7rem, 10vw, 11rem); line-height: 0.82; }
   html:not(.ready) main section { padding-inline: var(--gutter); }
 }
-@media screen and (max-width: 999px) {
-  html:not(.ready) main .year { order: -2; font-size: 6.5rem; line-height: 0.9; margin-bottom: 1.5rem; }
-}
 /* Every road: the year in its own field, everything about it on one axis beside it */
 main dl { display: flex; flex-direction: column; gap: 0.9rem; }
 main dl > div { display: grid; grid-template-columns: 9rem minmax(0, 1fr); column-gap: 1.5rem; align-items: baseline; }
@@ -129,14 +126,18 @@ main dt, main dd { margin: 0; line-height: 1.5; }
   html:not(.ready) main section { max-width: none; margin-inline: 0; padding: 5rem var(--gutter); display: grid; grid-template: none / minmax(0, 4fr) minmax(0, 8fr); grid-auto-rows: min-content; column-gap: 3rem; row-gap: 1.8rem; align-items: start; }
   html:not(.ready) main section > * { order: 0; grid-area: auto; grid-column: 2; margin: 0 !important; max-width: 38rem; justify-self: start; }
   html:not(.ready) main section > :is(h1, h2) { max-width: 16em; }
-  html:not(.ready) main section > .year { grid-column: 1; grid-row: 1 / span 4; justify-self: end; font-size: clamp(7rem, 11vw, 12rem); line-height: 0.82; padding-top: 0.45rem; }
+  html:not(.ready) main section > .year { grid-column: 1; grid-row: 1 / span 4; justify-self: end; font-size: min(11vw, 12rem); line-height: 0.82; padding-top: 0.45rem; }
   html:not(.ready) main section > h2 { grid-row: 1; font-size: clamp(3.6rem, 5.4vw, 6rem); line-height: 0.95; }
 }
 @media screen and (max-width: 999px) {
   html:not(.ready) main section { padding-block: 4rem; }
-  html:not(.ready) main .year { margin: 0 0 1rem; }
+  html:not(.ready) main .year { font-size: min(6.5rem, 32vw); white-space: normal; margin: 0 0 1rem; }
   html:not(.ready) main section h2 { margin: 0 0 1.25rem !important; }
   html:not(.ready) main .say { margin: 0 0 1.75rem; }
   main dl > div { grid-template-columns: 6.5rem minmax(0, 1fr); column-gap: 1rem; }
+  /* Stack the facts when a label and a readable value no longer fit side by side. */
+  html:not(.ready) main dl > div { display: flex; flex-wrap: wrap; }
+  html:not(.ready) main dt { flex-basis: 6.5rem; }
+  html:not(.ready) main dd { flex: 1 1 9rem; }
   html:not(.ready) main .plots-btn { margin-top: 1.75rem; }
 }

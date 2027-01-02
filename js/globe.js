@@ -13,15 +13,23 @@ const onSheet = ([lon, lat]) => { const t = Math.asin(M * Math.sin(lat)), l = ((
 const onEarth = ([x, y]) => { const h = TOP - y / UNIT; let t = h / A[0]; for (let i = 0; i < 6; i++) t -= (rise(t) - h) / slope(t); return [(x - 500) / UNIT * M * slope(t) / Math.cos(t) + MID, Math.asin(Math.sin(t) / M)]; };
 const toward = ([lon, lat]) => [Math.cos(lat) * Math.sin(lon), Math.sin(lat), Math.cos(lat) * Math.cos(lon)];
 
-export async function atlas({ $, make, globe, canvasFor, surface, paint, chosen, dive }) {
-  const load = (u) => fetch(`data/${u}${ru && u !== 'world' ? '.ru' : ''}.json`).then((r) => r.json());
-  const [world, list, places] = await Promise.all([surface() ? load('world') : null, load('countries'), load('places')]);
-  const by = new Map(list.map((c) => [c.id, c])), card = $('#country'), ball = $('#ball');
-  const home = new Map(list.flatMap((c) => (c.stories ?? []).map((s) => [s.head, c])));
-  // a town with a story shines where it stands; a country without one shines at its middle
-  const lights = places.map((p) => ({ id: p.head, at: [p.lon * RAD, p.lat * RAD], place: p, country: home.get(p.head), shine: 1 }));
-  const told = new Set(lights.map((l) => l.country));
-  for (const c of list) if (SHINE[c.level] && !told.has(c) && world?.shapes[c.id]) lights.push({ id: c.id, at: onEarth(world.shapes[c.id].at), country: c, shine: SHINE[c.level] });
+async function load(file) {
+  const response = await fetch(`data/${file}.json`);
+  if (!response.ok) throw Error(`${file}: ${response.status}`);
+  return response.json();
+}
+
+export async function atlas(options) {
+  const { $, make, globe, surface, paint, chosen, dive } = options;
+  const by = new Map(), card = $('#country');
+  const ready = load(ru ? 'countries.ru' : 'countries').then((list) => {
+    for (const country of list) {
+      const cities = (country.stories ?? []).map((place) => ({
+        country, place, at: [place.lon * RAD, place.lat * RAD], shine: 1,
+      }));
+      by.set(country.id, { country, cities });
+    }
+  });
 
   const proof = (sources) => make('ul', { className: 'proof' }, ...sources.map((s) => make('li', {}, make('b', { textContent: `${say(KIND[s.kind] ?? 'Source')}${s.lang === (ru ? 'ru' : 'en') ? '' : ru ? `, ${tongue.of(s.lang)}` : `, in ${tongue.of(s.lang)}`}. ` }), `${s.cite} `, make('a', { href: s.url, ariaLabel: `${say('Open')}: ${s.cite}`, textContent: say('Open') }))));
   const plain = (t) => (t ?? '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
@@ -30,28 +38,80 @@ export async function atlas({ $, make, globe, canvasFor, surface, paint, chosen,
   const fit = (el, name) => el.style.setProperty('--fit', `${Math.min(7, 62 / Math.max(...name.split(/[ -]/).map((w) => w.length), name.length * 0.5)).toFixed(1)}vw`);
   const thanks = (c) => (c?.thanks ? [make('p', { className: 'thanks' }, `${say('With thanks to')} `, make('a', { href: c.thanks.url, textContent: c.thanks.name }), `, ${c.thanks.words}.`)] : []);
   const read = (l) => {
-    const c = l.country, p = l.place, name = p ? p.city : c.name;
-    const title = capitals(make('h2', { id: 't-place', textContent: p ? p.head : name }));
+    const c = l.country, p = l.place, { cities } = by.get(c.id);
+    const title = capitals(make('h2', { id: 't-place', tabIndex: -1, textContent: p ? p.head : c.name }));
     const parts = [make('section', {}, title, make('p', { textContent: p ? p.text : c.fact }), make('p', { className: 'who', textContent: p ? [p.city, c && c.name !== p.city && c.name, p.year].filter(Boolean).join(', ') : say(LEVEL[c.level]) }), ...(p ? [] : [credit(c)]), ...thanks(c))];
+    if (cities.length > 1) {
+      const heading = make('h3', { textContent: ru ? 'Выберите город' : 'Choose a city' });
+      const options = make('ul', { className: 'cities' }, ...cities.map((city) => {
+        const button = make('button', { type: 'button' }, make('b', { textContent: city.place.city }), ' ', city.place.head);
+        if (city === l) button.setAttribute('aria-current', 'true');
+        button.addEventListener('click', () => visit(city));
+        return make('li', {}, button);
+      }));
+      if (p) parts.push(make('section', {}, heading, options));
+      else title.after(heading, options);
+    }
     if (p && c?.fact) parts.push(make('section', {}, make('h3', { textContent: say('The ballet in this country') }), make('p', { textContent: c.fact }), credit(c, true)));
     parts.push(make('section', {}, make('h3', { textContent: say('Sources') }), proof([...(p?.sources ?? []), ...(c?.sources ?? [])].filter((s, i, all) => all.findIndex((o) => o.url === s.url) === i))));
+    const switching = $('#d-place').open;
     $('#d-place .text').replaceChildren(...parts);
     dive('d-place');
+    if (switching) {
+      $('#d-place .inside').scrollTop = 0;
+      title.focus({ preventScroll: true });
+    }
   };
   const face = (at) => { const d = at[0] - globe.turn[0]; globe.want = [at[0] - Math.round(d / TAU) * TAU, Math.max(-0.9, Math.min(0.9, at[1] * 0.85))]; globe.mark = toward(at); globe.lit = performance.now(); paint(); };
-  function choose(l, turn = true) {
+  let selected;
+  function choose(l) {
+    selected = l;
     const { place: p, country: c } = l, name = p ? p.city : c.name;
-    if (turn) face(l.at); else { globe.mark = toward(l.at); globe.lit = performance.now(); }
+    if (index.wrap && l.at) face(l.at);
     const more = make('button', { type: 'button', className: 'deep', textContent: say(p ? 'Read the story' : 'Read on') });
     more.addEventListener('click', () => read(l));
     card.replaceChildren(capitals(make('h3', { textContent: name })), make('p', { textContent: p ? [c && c.name !== name && c.name, p.head, p.year].filter(Boolean).join('. ') : [c.company, c.year].filter(Boolean).join(', ') || say(LEVEL[c.level]) }), ...thanks(c), more);
     fit(card, name); chosen();
   }
-  // a country chosen from the index opens at once, and the globe turns to it behind the page
-  const country = (id) => { if (!by.has(id)) return; const l = lights.find((q) => q.country === by.get(id)) ?? { country: by.get(id), at: globe.turn, shine: 0 }; choose(l); read(l); };
-  if (!world) return { country };
+  function visit(l) {
+    choose(l);
+    read(l);
+  }
+  const country = (id) => {
+    const land = by.get(id);
+    if (!land) return;
+    if (land.cities.length > 1) read(land);
+    else visit(land.cities[0] ?? land);
+  };
+  const index = { country };
+  // The larger coastline file can arrive after the reader opens a city.
+  const coast = options.nearGlobe.then(() => surface() ? load('world') : null);
+  Promise.all([coast, ready]).then(([world]) => {
+    if (!world) return;
+    index.wrap = render(world, by, choose, options);
+    if (selected?.at) face(selected.at);
+  }).catch(() => {
+    document.documentElement.classList.add('noball');
+    if (!selected) card.replaceChildren();
+  });
+  await ready;
+  return index;
+}
 
-  // Only a working renderer needs coastlines and a texture for the light map.
+function render(world, by, choose, { $, globe, canvasFor, surface, paint }) {
+  const lights = [], ball = $('#ball');
+  for (const land of by.values()) {
+    // Keep the original draw and hit-test order even where the lights overlap.
+    for (const city of land.cities) lights[city.place.order] = city;
+  }
+  for (const land of by.values()) {
+    const c = land.country;
+    if (!land.cities.length && SHINE[c.level] && world.shapes[c.id]) {
+      land.at = onEarth(world.shapes[c.id].at);
+      land.shine = SHINE[c.level];
+      lights.push(land);
+    }
+  }
   const wide = innerWidth < 700 ? 2048 : 3072, k = wide / world.w, sheet = Object.assign(document.createElement('canvas'), { width: wide, height: Math.round(world.h * k) });
   const ctx = sheet.getContext('2d');
   ctx.fillStyle = '#000'; ctx.fillRect(0, 0, sheet.width, sheet.height); ctx.setTransform(k, 0, 0, k, 0, 0);
@@ -91,5 +151,5 @@ export async function atlas({ $, make, globe, canvasFor, surface, paint, chosen,
     if (near[0] < 44) choose(near[1]);
   });
   wrap();
-  return { country, wrap };
+  return wrap;
 }

@@ -1,4 +1,3 @@
-import { linkProgram } from './program.js';
 import { smooth, cross } from './math.js';
 // A model theatre with baked light, and one camera that never cuts. The path lives in flight-path.js.
 import { ROOM, BALL, SMALL, GLASS, ICE, path, stand, shell } from './flight-path.js';
@@ -349,7 +348,10 @@ export async function flight(canvas, home = 'media/flight/') {
       return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
     }),
   ]).then(async ([meta, packed]) => [meta, await unpackInWorker(packed, meta)]);
-  const [[meta, bin], pictures] = await Promise.all([mesh, Promise.all(names.map(picture))]);
+  // Shader compilation can wait for the model. Fetch its helper alongside the artwork.
+  const [[meta, bin], pictures, { linkProgram }] = await Promise.all([
+    mesh, Promise.all(names.map(picture)), import('./program.js'),
+  ]);
   if (!bin) return null;
   const light = Object.fromEntries(pictures.map((t, i) => [names[i], t]));
 
@@ -439,7 +441,7 @@ export async function flight(canvas, home = 'media/flight/') {
     return [[[0, 1.5, 1.5], e, 0.030 * w], [[0, 1.5, 2.8], e, 0.018 * w], [[0, -0.8, 0.7], rose, 0.020 * w], [[-2.5, -0.8, 0.7], rose, 0.010 * w], [[2.5, -0.8, 0.7], rose, 0.010 * w], [[meta.candle[0], meta.candle[1], meta.candle[2] + 0.03], e, 0.0045 * w], [[0, -0.32, 1.0], rose, 0.014 * w * open], [[0, 4.3, 3.2], b, 0.050 * c], [[-5.2, -3.35, 2.9], b, 0.026 * c]];
   };
   const I = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
-  let width = 0, height = 0, film, other, soft, bloom, pool, blank = null, scale = 1, round = null, past = null, melt = 0;
+  let width = 0, height = 0, film, other, soft, bloom, pool, blank = null, scale = 1, round = null, past = null;
 
   // everything that stands in the room, for one camera
   function world(cam, out, time, { t = 0, clip = 0, light: lamps = true, bare = false, portal = null, ball = null, pooled = null, box = null } = {}) {
@@ -534,7 +536,6 @@ export async function flight(canvas, home = 'media/flight/') {
     const skip = Math.max(0, shown.far - 16), most = soft.h * 0.034, u = { film: film.t, size: [soft.w, soft.h], focus: shown.far * shown.k.focus, coc: shown.k.blur / 1000 * soft.h * 1.6, skip, most, time, eye: shown.eye, gaze: shown.gaze, side: shown.side, up: shown.up, spread: shown.spread, level: [shown.k.warm, shown.k.cold], rays: shown.k.shaft, moon: [1.6, 13.5, 9.2], dusk: [-13, -6.2, 8.2] };
     gl.bindFramebuffer(gl.FRAMEBUFFER, soft.f); gl.viewport(0, 0, soft.w, soft.h); lens(u); gl.drawArrays(gl.TRIANGLES, 0, 6);
     gl.bindFramebuffer(gl.FRAMEBUFFER, bloom.f); gl.viewport(0, 0, bloom.w, bloom.h); bright({ soft: soft.t }); gl.drawArrays(gl.TRIANGLES, 0, 6); bloom.done();
-    if (fade > 0 && melt <= 0) { past ??= texture(width, height, gl.RGBA8); gl.bindFramebuffer(gl.FRAMEBUFFER, null); }
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, width, height);
     final({ ...u, soft: soft.t, bloom: bloom.t, past: past ?? blank, size: [width, height], coc: u.coc, melt: past ? fade : 0 }); gl.drawArrays(gl.TRIANGLES, 0, 6);
   }
@@ -545,6 +546,7 @@ export async function flight(canvas, home = 'media/flight/') {
     const c = lensOf(e, flip(cam.gaze), flip(cam.side), flip(cam.up), cam.half, cam.ratio, cam.far, cam.k);
     world(c, pool, time, { t, clip: 1 });
   }
-  const keep = () => { past ??= texture(width, height, gl.RGBA8); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.bindTexture(gl.TEXTURE_2D, past); gl.copyTexSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 0, 0, width, height); };
+  // The canvas has no alpha channel. Copy its RGB pixels for the next dissolve.
+  const keep = () => { past ??= texture(width, height, gl.RGB8); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.bindTexture(gl.TEXTURE_2D, past); gl.copyTexSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 0, 0, width, height); };
   return { draw, keep, gl, get scale() { return scale; }, set scale(v) { scale = v; }, get size() { return [width, height]; }, through };
 }
